@@ -44,6 +44,13 @@ function normalizePhoneDigits(phoneOrObj, maybeCountryCode) {
 let pairingRequested = false;
 
 async function startWhatsApp() {
+  if (process.env.WA_AUTH_BUNDLE && !require("fs").existsSync("./auth_digi_wa/creds.json")) {
+    require("fs").mkdirSync("./auth_digi_wa", { recursive: true });
+    const files = JSON.parse(Buffer.from(process.env.WA_AUTH_BUNDLE, "base64").toString("utf8"));
+    for (const [name, content] of Object.entries(files)) {
+      require("fs").writeFileSync("./auth_digi_wa/" + name, content, "utf8");
+    }
+  }
   const { state, saveCreds } = await useMultiFileAuthState("./auth_digi_wa");
   const { version } = await fetchLatestBaileysVersion();
   const pairingPhone = normalizePhoneDigits(process.env.WA_PAIRING_PHONE || "09033641117");
