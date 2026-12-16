@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payload Breaker: Crack the Code — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #06080d;
+      --bg-surface: rgba(13, 19, 30, 0.84);
+      --bg-elevated: rgba(20, 29, 45, 0.9);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.16);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --ok: #34d399;
+      --err: #f87171;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(34, 211, 238, 0.16), transparent 70%),
+        radial-gradient(circle at 86% 24%, rgba(225, 29, 72, 0.2), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 72px;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); background: var(--cyan-soft); padding: 6px 12px; border-radius: 999px; }
+    .rose-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--accent-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; margin-bottom: 20px; }
+
+    .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+    .intro-head h1 span { color: var(--cyan); }
+    .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 68ch; margin-bottom: 22px; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+    .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 0.81rem; color: var(--text-mid); }
+    .clean-list li strong { color: var(--text-hi); }
+
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #0284c7 65%, #0369a1); color: #ffffff; }
+    .btn-rose { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+    .btn-clue { background: rgba(251, 191, 36, 0.14); color: var(--gold); }
+
+    .hidden { display: none !important; }
+
+    .room-hud { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 15px 18px; margin-bottom: 18px; }
+    .hud-stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.81rem; color: var(--text-mid); }
+    .hud-stats strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+
+    .room-clock { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--cyan); background: var(--cyan-soft); padding: 7px 14px; border-radius: 12px; }
+
+    .mission-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .m-pill { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .m-pill.active { background: #0284c7; color: #ffffff; }
+    .m-pill.unlocked { color: var(--ok); }
+
+    .vault-card { background: #05070b; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+    .vault-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    .vault-cipher { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 700; color: #ffffff; letter-spacing: 0.06em; margin-bottom: 10px; word-break: break-word; }
+    .vault-task { font-size: 0.88rem; color: var(--text-mid); }
+
+    .answer-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .code-input { flex: 1; min-width: 220px; background: var(--bg-elevated); color: #ffffff; border-radius: 14px; padding: 12px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9rem; outline: none; }
+
+    .clue-box { padding: 13px 16px; border-radius: 14px; background: rgba(251, 191, 36, 0.12); color: #fde68a; font-size: 0.82rem; margin-bottom: 14px; }
+    .status-box { padding: 14px 16px; border-radius: 14px; background: var(--bg-elevated); font-size: 0.83rem; color: var(--text-mid); }
+    .status-box.ok { background: rgba(16, 185, 129, 0.13); color: #a7f3d0; }
+    .status-box.err { background: rgba(239, 68, 68, 0.13); color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Puzzle room navigation">
+      <div class="nav-pills">
+        <a href="/" class="nav-btn">← Arena</a>
+        <a href="/bug-hunt" class="nav-btn">Bug Hunt</a>
+        <a href="/output-oracle" class="nav-btn">Output Oracle</a>
+        <a href="/blitz" class="nav-btn">5-Minute Blitz</a>
+        <a href="/leaderboard" class="nav-btn">Leaderboard</a>
+      </div>
+      <span class="mode-pill">Game 04 • Payload Breaker</span>
+    </nav>
+
+    <section class="panel intro-head" id="breakerIntro">
+      <span class="mode-pill">Digital Cipher &amp; Logic Room</span>
+      <h1>PAYLOAD BREAKER: <span>CRACK THE CODE</span></h1>
+      <p>
+        Step inside an interactive cipher and logic chamber. Decode hidden messages, complete number patterns,
+        translate binary strings, follow logic sequences, spot hidden symbol rules, and clear multi-stage missions.
+      </p>
+
+      <div class="info-grid">
+        <div class="soft-block">
+          <h2>Puzzle Disciplines</h2>
+          <ul class="clean-list">
+            <li><strong>Mission 01 — Hidden Message:</strong> Substitution &amp; shift ciphers</li>
+            <li><strong>Mission 02 — Number Patterns:</strong> Missing sequence values</li>
+            <li><strong>Mission 03 — Binary Puzzles:</strong> Binary-to-number &amp; text decoding</li>
+            <li><strong>Mission 04 — Logic Sequences:</strong> Ordered symbol/state progression</li>
+            <li><strong>Mission 05 — Hidden Patterns:</strong> Rule discovery across pairs</li>
+            <li><strong>Mission 06 — Multi-Stage Vault:</strong> 3 linked stages to crack the core</li>
+          </ul>
+        </div>
+
+        <div class="soft-block">
+          <h3>Scoring &amp; Progression</h3>
+          <ul class="clean-list">
+            <li><strong>Correct decode:</strong> 250 points</li>
+            <li><strong>No clue used:</strong> +50 bonus points</li>
+            <li><strong>Under time limit:</strong> Up to +100 speed bonus</li>
+            <li><strong>Multi-stage mission clear:</strong> +150 completion bonus</li>
+            <li><strong>Unlocking:</strong> Solving a mission unlocks the next tier</li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn btn-primary" id="enterRoomBtn">ENTER PUZZLE ROOM</button>
+    </section>
+
+    <section class="panel hidden" id="breakerRoom">
+      <div class="room-hud">
+        <div class="hud-stats">
+          <div>Breaker: <strong id="breakerName">Guest Coder</strong></div>
+          <div>Wallet: <strong id="breakerWallet">0 🪙</strong></div>
+          <div>Room Score: <strong id="breakerScore">0 pts</strong></div>
+          <div>Stage: <strong id="stageProgress">1 / 1</strong></div>
+        </div>
+        <div class="room-clock" id="breakerClock">01:30</div>
+      </div>
+
+      <div class="mission-bar" id="missionBar" role="tablist" aria-label="Missions">
+        <button type="button" class="m-pill active" data-m="0">M01: Hidden Message</button>
+        <button type="button" class="m-pill" data-m="1">M02: Number Patterns</button>
+        <button type="button" class="m-pill" data-m="2">M03: Binary Puzzles</button>
+        <button type="button" class="m-pill" data-m="3">M04: Logic Sequences</button>
+        <button type="button" class="m-pill" data-m="4">M05: Hidden Patterns</button>
+        <button type="button" class="m-pill" data-m="5">M06: Multi-Stage</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-label" id="vaultMeta">MISSION 01 • SUBSTITUTION CIPHER</div>
+        <div class="vault-cipher" id="vaultCipher">KHOOR GLJL</div>
+        <p class="vault-task" id="vaultTask">Decode the shifted message using the clue.</p>
+      </div>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" class="code-input" placeholder="Type decoded answer..." autocomplete="off" />
+        <button type="button" class="action-btn btn-primary" id="crackBtn">DECODE PAYLOAD</button>
+        <button type="button" class="action-btn btn-clue" id="clueBtn">CLUE (-50 no-hint bonus)</button>
+        <button type="button" class="action-btn btn-secondary" id="skipMissionBtn">NEXT MISSION →</button>
+      </div>
+
+      <div id="clueBox" class="clue-box hidden"></div>
+      <div id="statusBox" class="status-box hidden"></div>
+    </section>
+  </div>
+  <script>
+    (function() {
+      const MISSIONS = [
+        {
+          id: 0,
+          label: "MISSION 01 • THE HIDDEN MESSAGE",
+          duration: 90,
+          stages: [
+            {
+              cipher: "KHOOR GLJL",
+              task: "Each letter was shifted forward by 3 letters in the alphabet (Caesar -3). What is the decoded phrase?",
+              clue: "Shift K back 3 letters -> H, H -> E, O -> L, O -> L, R -> O.",
+              accept: ["hello digi"],
+              answerDisplay: "HELLO DIGI"
+            }
+          ]
+        },
+        {
+          id: 1,
+          label: "MISSION 02 • NUMBER PATTERNS",
+          duration: 90,
+          stages: [
+            {
+              cipher: "2,  6,  18,  54,  ?",
+              task: "Identify the missing number continuing this sequence.",
+              clue: "Each step multiplies the previous number by 3.",
+              accept: ["162"],
+              answerDisplay: "162"
+            }
+          ]
+        },
+        {
+          id: 2,
+          label: "MISSION 03 • BINARY PUZZLES",
+          duration: 90,
+          stages: [
+            {
+              cipher: "01001100  01000001  01000010",
+              task: "Convert each 8-bit binary block into its uppercase ASCII letter.",
+              clue: "01001100 = 76 ('L'), 01000001 = 65 ('A'), 01000010 = 66 ('B').",
+              accept: ["lab"],
+              answerDisplay: "LAB"
+            }
+          ]
+        },
+        {
+          id: 3,
+          label: "MISSION 04 • LOGIC SEQUENCES",
+          duration: 90,
+          stages: [
+            {
+              cipher: "▲  ▲▲  ▲▲▲  ▲▲▲▲  ?",
+              task: "Study the sequence and enter the count or pattern of the next element (e.g., 5 or ▲▲▲▲▲).",
+              clue: "Each step adds one more triangle symbol (1, 2, 3, 4, 5).",
+              accept: ["5", "▲▲▲▲▲"],
+              answerDisplay: "5 (▲▲▲▲▲)"
+            }
+          ]
+        },
+        {
+          id: 4,
+          label: "MISSION 05 • HIDDEN PATTERNS",
+          duration: 90,
+          stages: [
+            {
+              cipher: "[3 -> 10]   [5 -> 26]   [7 -> 50]   [4 -> ?]",
+              task: "Discover the hidden rule mapping the left input to the right output, then find the value for 4.",
+              clue: "Try squaring the input and adding 1: n^2 + 1.",
+              accept: ["17"],
+              answerDisplay: "17"
+            }
+          ]
+        },
+        {
+          id: 5,
+          label: "MISSION 06 • MULTI-STAGE VAULT",
+          duration: 150,
+          isMultiStage: true,
+          stages: [
+            {
+              cipher: "STAGE 1/3 • BINARY: 00001010",
+              task: "Stage 1: Convert binary 00001010 to a decimal number.",
+              clue: "8 + 2 = 10.",
+              accept: ["10"],
+              answerDisplay: "10"
+            },
+            {
+              cipher: "STAGE 2/3 • PATTERN: 10, 20, 40, ?",
+              task: "Stage 2: Double the previous value to unlock the next number.",
+              clue: "40 * 2 = 80.",
+              accept: ["80"],
+              answerDisplay: "80"
+            },
+            {
+              cipher: "STAGE 3/3 • CIPHER SHIFT (+1): ZJMQ",
+              task: "Stage 3 (Final Key): Shift each letter back by 1 (Z->Y, J->I, M->L, Q->P) to reveal the vault word.",
+              clue: "Z-1=Y, J-1=I, M-1=L, Q-1=P.",
+              accept: ["yilp"],
+              answerDisplay: "YILP"
+            }
+          ]
+        }
+      ];
+
+      let currentMissionIdx = 0;
+      let stageIdx = 0;
+      let clueUsed = false;
+      let roomScore = 0;
+      let walletCoins = 0;
+      let timeLeft = 90;
+      let totalTime = 90;
+      let timerRef = null;
+      let unlockedUpTo = 0;
+
+      try {
+        const savedUnlock = Number(localStorage.getItem("digi_pb_unlocked") || "0");
+        if (Number.isFinite(savedUnlock) && savedUnlock >= 0 && savedUnlock < MISSIONS.length) {
+          unlockedUpTo = savedUnlock;
+        }
+      } catch (_) {}
+
+      const breakerIntro = document.getElementById("breakerIntro");
+      const breakerRoom = document.getElementById("breakerRoom");
+      const enterRoomBtn = document.getElementById("enterRoomBtn");
+      const breakerName = document.getElementById("breakerName");
+      const breakerWallet = document.getElementById("breakerWallet");
+      const breakerScore = document.getElementById("breakerScore");
+      const stageProgress = document.getElementById("stageProgress");
+      const breakerClock = document.getElementById("breakerClock");
+      const vaultMeta = document.getElementById("vaultMeta");
+      const vaultCipher = document.getElementById("vaultCipher");
+      const vaultTask = document.getElementById("vaultTask");
+      const answerInput = document.getElementById("answerInput");
+      const crackBtn = document.getElementById("crackBtn");
+      const clueBtn = document.getElementById("clueBtn");
+      const skipMissionBtn = document.getElementById("skipMissionBtn");
+      const clueBox = document.getElementById("clueBox");
+      const statusBox = document.getElementById("statusBox");
+
+      function getUser() {
+        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      }
+
+      function setWallet(val) {
+        walletCoins = Math.max(0, Math.round(Number(val || 0)));
+        breakerWallet.textContent = walletCoins + " 🪙";
+        const u = getUser();
+        if (u) { try { localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, u, { points: walletCoins }))); } catch (_) {} }
+      }
+
+      async function syncWallet() {
+        const u = getUser();
+        breakerName.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
+        setWallet(u && typeof u.points === "number" ? u.points : 0);
+        if (!u || !u.email) return;
+        try {
+          const res = await fetch("/api/leaderboard", { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.leaderboard)) {
+            const hit = data.leaderboard.find((r) => String(r.email || "").toLowerCase() === String(u.email).toLowerCase() || String(r.name || "") === String(u.name || ""));
+            if (hit && typeof hit.points === "number") setWallet(hit.points);
+          }
+        } catch (_) {}
+      }
+
+      async function addPoints(pts) {
+        const clean = Math.round(Number(pts || 0));
+        if (clean <= 0) return;
+        roomScore += clean;
+        breakerScore.textContent = roomScore + " pts";
+        setWallet(walletCoins + clean);
+        const u = getUser();
+        if (u && u.email) {
+          try {
+            const res = await fetch("/api/coins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: clean })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.ok && typeof data.points === "number") setWallet(data.points);
+          } catch (_) {}
+        }
+      }
+
+      function refreshMissionPills() {
+        document.querySelectorAll("#missionBar .m-pill").forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-m"));
+          btn.classList.toggle("active", idx === currentMissionIdx);
+          btn.classList.toggle("unlocked", idx <= unlockedUpTo);
+        });
+      }
+
+      function startClock(sec) {
+        clearInterval(timerRef);
+        totalTime = sec;
+        timeLeft = sec;
+        breakerClock.textContent = String(Math.floor(timeLeft / 60)).padStart(2, "0") + ":" + String(timeLeft % 60).padStart(2, "0");
+        timerRef = setInterval(() => {
+          timeLeft -= 1;
+          const s = Math.max(0, timeLeft);
+          breakerClock.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+          if (timeLeft <= 0) clearInterval(timerRef);
+        }, 1000);
+      }
+
+      function loadStage() {
+        const m = MISSIONS[currentMissionIdx];
+        const st = m.stages[stageIdx % m.stages.length];
+        clueUsed = false;
+        stageProgress.textContent = (stageIdx + 1) + " / " + m.stages.length;
+        vaultMeta.textContent = m.label + " • STAGE " + (stageIdx + 1) + " OF " + m.stages.length;
+        vaultCipher.textContent = st.cipher;
+        vaultTask.textContent = st.task;
+        answerInput.value = "";
+        clueBox.classList.add("hidden");
+        clueBox.textContent = "";
+        statusBox.classList.add("hidden");
+        statusBox.textContent = "";
+        refreshMissionPills();
+        startClock(m.duration);
+      }
+
+      enterRoomBtn.addEventListener("click", async () => {
+        await syncWallet();
+        breakerIntro.classList.add("hidden");
+        breakerRoom.classList.remove("hidden");
+        currentMissionIdx = 0;
+        stageIdx = 0;
+        loadStage();
+      });
+
+      document.querySelectorAll("#missionBar .m-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-m"));
+          if (idx > unlockedUpTo) {
+            statusBox.className = "status-box err";
+            statusBox.classList.remove("hidden");
+            statusBox.textContent = "Complete earlier missions first to unlock Mission 0" + (idx + 1) + ".";
+            return;
+          }
+          currentMissionIdx = idx;
+          stageIdx = 0;
+          loadStage();
+        });
+      });
+
+      clueBtn.addEventListener("click", () => {
+        const m = MISSIONS[currentMissionIdx];
+        const st = m.stages[stageIdx % m.stages.length];
+        clueUsed = true;
+        clueBox.classList.remove("hidden");
+        clueBox.textContent = "Clue: " + st.clue + " (No-hint +50 bonus forfeited on this stage)";
+      });
+
+      crackBtn.addEventListener("click", async () => {
+        const guess = answerInput.value.trim().toLowerCase();
+        if (!guess) return;
+        const m = MISSIONS[currentMissionIdx];
+        const st = m.stages[stageIdx % m.stages.length];
+        const isCorrect = st.accept.some((a) => a.toLowerCase() === guess);
+
+        if (!isCorrect) {
+          statusBox.className = "status-box err";
+          statusBox.classList.remove("hidden");
+          statusBox.textContent = "Cipher rejected (" + answerInput.value.trim() + "). Re-check the pattern or request a clue.";
+          return;
+        }
+
+        clearInterval(timerRef);
+        const basePts = 250;
+        const noHintBonus = clueUsed ? 0 : 50;
+        const speedBonus = timeLeft > 0 ? Math.round((timeLeft / Math.max(1, totalTime)) * 100) : 0;
+        const isLastStage = stageIdx + 1 >= m.stages.length;
+        const missionClearBonus = (m.isMultiStage && isLastStage) ? 150 : 0;
+        const earned = basePts + noHintBonus + speedBonus + missionClearBonus;
+
+        await addPoints(earned);
+
+        if (currentMissionIdx + 1 > unlockedUpTo && currentMissionIdx + 1 < MISSIONS.length) {
+          unlockedUpTo = currentMissionIdx + 1;
+          try { localStorage.setItem("digi_pb_unlocked", String(unlockedUpTo)); } catch (_) {}
+        }
+
+        statusBox.className = "status-box ok";
+        statusBox.classList.remove("hidden");
+
+        if (!isLastStage) {
+          stageIdx += 1;
+          statusBox.textContent = "Stage cracked! +" + earned + " pts awarded. Advancing to Stage " + (stageIdx + 1) + "...";
+          setTimeout(loadStage, 900);
+        } else {
+          statusBox.textContent =
+            "Payload cracked (" + st.answerDisplay + ")! +" + earned + " pts earned (" +
+            basePts + " base + " + noHintBonus + " no-clue + " + speedBonus + " speed" +
+            (missionClearBonus ? " + " + missionClearBonus + " multi-stage bonus" : "") + ").";
+          refreshMissionPills();
+        }
+      });
+
+      skipMissionBtn.addEventListener("click", () => {
+        const nextIdx = Math.min(unlockedUpTo, (currentMissionIdx + 1) % MISSIONS.length);
+        currentMissionIdx = nextIdx;
+        stageIdx = 0;
+        loadStage();
+      });
+    })();
+  </script>
+</body>
+</html>
