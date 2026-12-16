@@ -219,6 +219,45 @@ app.get("/bug-hunt", (req, res) => {
   res.sendFile(path.join(__dirname, "bug-hunt.html"));
 });
 
+
+app.get("/bug-hunt-win", (req, res) => {
+  res.sendFile(path.join(__dirname, "bug-hunt-win.html"));
+});
+
+
+app.post("/api/coins", (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+    const delta = Number((req.body && req.body.delta) || 0);
+    if (!email || !Number.isFinite(delta)) {
+      return res.status(400).json({ ok: false, error: "Invalid payload" });
+    }
+    const dbPath = path.join(__dirname, "data", "leaderboard.json");
+    let raw = { users: [] };
+    if (fs.existsSync(dbPath)) {
+      raw = JSON.parse(fs.readFileSync(dbPath, "utf8") || "{}");
+    }
+    const list = Array.isArray(raw) ? raw : (Array.isArray(raw.users) ? raw.users : []);
+    let target = list.find((u) => String(u.email || "").toLowerCase() === email);
+    if (!target) {
+      target = { email, name: email.split("@")[0], track: "Open Track", points: 0 };
+      list.push(target);
+    }
+    const currentPts = Math.max(0, Number(target.points || 0));
+    const nextPts = Math.max(0, currentPts + Math.round(delta));
+    target.points = nextPts;
+    if (Array.isArray(raw)) {
+      fs.writeFileSync(dbPath, JSON.stringify(list, null, 2), "utf8");
+    } else {
+      raw.users = list;
+      fs.writeFileSync(dbPath, JSON.stringify(raw, null, 2), "utf8");
+    }
+    return res.json({ ok: true, points: nextPts, appliedDelta: nextPts - currentPts });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: "Failed to sync coins" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });

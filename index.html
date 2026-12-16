@@ -1320,6 +1320,12 @@
     margin: 0;
   }
 </style>
+<style id="digi-borderless-coin-style">
+    .arena-dossier, .dossier-panel, .dossier-cta-bar, .pro-footer, .card, .mode-card, .tag, .dossier-eyebrow {
+      border: none !important;
+      box-shadow: none !important;
+    }
+  </style>
 </head>
 <body>
   <div class="bg-animated"></div>
@@ -1929,7 +1935,7 @@
         } else {
           const titleEl = card.querySelector("h3");
           const label = titleEl ? titleEl.textContent.trim() : "This game mode";
-          alert(label + " is scheduled next in our game rollout—Bug Hunt: Patch & Conquer is live now!");
+          alert(label + " is coming next—Bug Hunt: Patch & Conquer is live now!");
         }
       });
     });
