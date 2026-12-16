@@ -800,11 +800,37 @@
 
 
 
+<script id="digi-leaderboard-nav-script">
+(function() {
+  function wireLeaderboardButtons() {
+    const candidates = Array.from(document.querySelectorAll("a, button"));
+    candidates.forEach((el) => {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt.includes("leaderboard")) {
+        if (el.tagName === "A") {
+          el.setAttribute("href", "/leaderboard");
+        } else if (!el.dataset.lbWired) {
+          el.dataset.lbWired = "1";
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.location.href = "/leaderboard";
+          });
+        }
+      }
+    });
+  }
+  window.addEventListener("DOMContentLoaded", wireLeaderboardButtons);
+})();
+</script>
+
+
 <script id="digi-google-main-script">
 (function() {
   const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
   const AUTH_URL = window.location.origin + "/api/auth/google";
   const G_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>`;
+
+  let gsiInitialized = false;
 
   function getUser() {
     try {
@@ -823,9 +849,65 @@
     }
   }
 
+  function ensureAuthSheet() {
+    let sheet = document.getElementById("digiGoogleSheet");
+    if (!sheet) {
+      sheet = document.createElement("div");
+      sheet.id = "digiGoogleSheet";
+      sheet.style.cssText = "display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:16px;";
+      sheet.innerHTML = `
+        <div style="background:#171921;color:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center;">
+          <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">Continue with Google</div>
+          <div id="digiAuthMsg" style="font-size:0.84rem;color:#cbd5e1;margin-bottom:14px;">Tap the Google button below to sign in.</div>
+          <div id="digiActiveGsiButton" style="display:flex;justify-content:center;min-height:42px;"></div>
+          <button type="button" id="digiCloseAuthSheet" style="margin-top:14px;background:#3a3d45;color:#fff;border-radius:8px;padding:7px 14px;font-size:0.82rem;font-weight:700;cursor:pointer;">Cancel</button>
+        </div>
+      `;
+      document.body.appendChild(sheet);
+      sheet.addEventListener("click", (e) => {
+        if (e.target === sheet) sheet.style.display = "none";
+      });
+      document.getElementById("digiCloseAuthSheet").addEventListener("click", () => {
+        sheet.style.display = "none";
+      });
+    }
+    return sheet;
+  }
+
+  function renderGoogleButtons() {
+    if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+    const sheet = ensureAuthSheet();
+    const activeBtnBox = document.getElementById("digiActiveGsiButton");
+    if (!gsiInitialized) {
+      gsiInitialized = true;
+      window.google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: onGoogleCredential
+      });
+    }
+    if (activeBtnBox && !activeBtnBox.dataset.rendered) {
+      activeBtnBox.dataset.rendered = "1";
+      window.google.accounts.id.renderButton(activeBtnBox, {
+        theme: "filled_black",
+        size: "large",
+        text: "signin_with",
+        width: 260
+      });
+    }
+    return true;
+  }
+
   function openGoogleSignIn() {
-    if (window.google && window.google.accounts && window.google.accounts.id) {
-      window.google.accounts.id.prompt();
+    const sheet = ensureAuthSheet();
+    const msgEl = document.getElementById("digiAuthMsg");
+    sheet.style.display = "flex";
+    if (renderGoogleButtons()) {
+      if (msgEl) msgEl.textContent = "Select your Gmail account below.";
+      try {
+        window.google.accounts.id.prompt();
+      } catch (_) {}
+    } else if (msgEl) {
+      msgEl.textContent = "Loading Google Sign-In... check your connection and try again.";
     }
   }
 
@@ -889,13 +971,6 @@
       bottomLoc.parent.insertBefore(bottomLeftSlot, bottomLoc.before);
     }
 
-    let gsiTarget = document.getElementById("digiGsiRenderTarget");
-    if (!gsiTarget) {
-      gsiTarget = document.createElement("div");
-      gsiTarget.id = "digiGsiRenderTarget";
-      document.body.appendChild(gsiTarget);
-    }
-
     let picker = document.getElementById("digiDpInput");
     if (!picker) {
       picker = document.createElement("input");
@@ -928,6 +1003,9 @@
       return;
     }
 
+    const sheet = document.getElementById("digiGoogleSheet");
+    if (sheet) sheet.style.display = "none";
+
     const dp = getCustomDp() || user.picture || "";
     const displayName = String(user.name || user.email || "Player").replace(/</g, "&lt;");
 
@@ -951,69 +1029,35 @@
   }
 
   async function onGoogleCredential(resp) {
+    const msgEl = document.getElementById("digiAuthMsg");
     try {
+      if (msgEl) msgEl.textContent = "Verifying with server...";
       const res = await fetch(AUTH_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ credential: resp.credential })
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok || !data.user) return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.user) {
+        if (msgEl) msgEl.textContent = data.error || "Sign-in verification failed.";
+        return;
+      }
       localStorage.setItem("digi_user", JSON.stringify(data.user));
       renderUI();
-    } catch (_) {}
-  }
-
-  function initGsi() {
-    if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
-    const host = document.getElementById("digiGsiRenderTarget");
-    if (host && !host.dataset.ready) {
-      host.dataset.ready = "1";
-      window.google.accounts.id.initialize({
-        client_id: CLIENT_ID,
-        callback: onGoogleCredential
-      });
-      window.google.accounts.id.renderButton(host, {
-        theme: "filled_black",
-        size: "large"
-      });
+    } catch (_) {
+      if (msgEl) msgEl.textContent = "Network error while verifying sign-in.";
     }
-    return true;
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     renderUI();
-    if (!initGsi()) {
+    if (!renderGoogleButtons()) {
       const iv = setInterval(() => {
-        if (initGsi()) clearInterval(iv);
+        if (renderGoogleButtons()) clearInterval(iv);
       }, 250);
-      setTimeout(() => clearInterval(iv), 8000);
+      setTimeout(() => clearInterval(iv), 10000);
     }
   });
-})();
-</script>
-
-
-<script id="digi-leaderboard-nav-script">
-(function() {
-  function wireLeaderboardButtons() {
-    const candidates = Array.from(document.querySelectorAll("a, button"));
-    candidates.forEach((el) => {
-      const txt = (el.textContent || "").trim().toLowerCase();
-      if (txt.includes("leaderboard")) {
-        if (el.tagName === "A") {
-          el.setAttribute("href", "/leaderboard");
-        } else if (!el.dataset.lbWired) {
-          el.dataset.lbWired = "1";
-          el.addEventListener("click", (e) => {
-            e.preventDefault();
-            window.location.href = "/leaderboard";
-          });
-        }
-      }
-    });
-  }
-  window.addEventListener("DOMContentLoaded", wireLeaderboardButtons);
 })();
 </script>
 
