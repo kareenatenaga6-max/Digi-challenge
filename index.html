@@ -879,12 +879,41 @@
 
 
 
+<script id="digi-live-leaderboard-script">
+(function() {
+  async function loadLeaderboardRows() {
+    const tbody = document.getElementById("leaderboardBody");
+    if (!tbody) return;
+    try {
+      const res = await fetch(window.location.origin + "/api/leaderboard");
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.leaderboard) || data.leaderboard.length === 0) {
+        tbody.innerHTML = "<tr><td colspan=\x274\x27>No members on the leaderboard yet. Sign in with Google to join.</td></tr>";
+        return;
+      }
+      tbody.innerHTML = data.leaderboard.map((row) => {
+        const safeName = String(row.name || "Member").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[m]));
+        const safeTrack = String(row.track || "Open Track").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[m]));
+        return `<tr><td>#${row.rank}</td><td>${safeName}</td><td>${safeTrack}</td><td>${row.points || 0}</td></tr>`;
+      }).join("");
+    } catch (_) {
+      tbody.innerHTML = "<tr><td colspan=\x274\x27>Could not load leaderboard right now.</td></tr>";
+    }
+  }
+  window.addEventListener("DOMContentLoaded", loadLeaderboardRows);
+})();
+</script>
+
 <script id="digi-google-main-script">
 (function() {
   const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
   const AUTH_URL = window.location.origin + "/api/auth/google";
   const NAME_URL = window.location.origin + "/api/profile/name";
-  const G_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>`;
+  const G_ICON = "<svg width=\x2716\x27 height=\x2716\x27 viewBox=\x270 0 24 24\x27 aria-hidden=\x27true\x27><path fill=\x27#4285F4\x27 d=\x27M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z\x27/><path fill=\x27#34A853\x27 d=\x27M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z\x27/><path fill=\x27#FBBC05\x27 d=\x27M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z\x27/><path fill=\x27#EA4335\x27 d=\x27M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z\x27/></svg>";
 
   let gsiInitialized = false;
   let editingName = false;
@@ -907,9 +936,9 @@
   }
 
   function esc(str) {
-    return String(str || "").replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
-    }[m]));
+    return String(str || "").replace(/[&<>"\x27]/g, function(m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "\x27": "&#39;" }[m];
+    });
   }
 
   function initGoogleAuth() {
@@ -970,12 +999,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: user.email, name: cleaned })
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(function() { return {}; });
       if (!res.ok || !data.ok || !data.user) {
         alert(data.error || "Could not update name.");
         return;
       }
-      localStorage.setItem("digi_user", JSON.stringify({ ...user, ...data.user }));
+      localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, user, data.user)));
       editingName = false;
       renderUI();
     } catch (_) {
@@ -1045,11 +1074,11 @@
       picker.id = "digiDpInput";
       picker.accept = "image/*";
       picker.style.display = "none";
-      picker.addEventListener("change", (ev) => {
+      picker.addEventListener("change", function(ev) {
         const file = ev.target.files && ev.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = function() {
           if (typeof reader.result === "string") {
             localStorage.setItem("digi_custom_dp", reader.result);
             renderUI();
@@ -1064,7 +1093,7 @@
     if (!user) {
       greenSlot.innerHTML = "";
       bottomLeftSlot.innerHTML = "";
-      topRightSlot.innerHTML = `<button type="button" class="digi-g-btn" id="digiSignInTrigger">${G_ICON}<span>Sign in</span></button>`;
+      topRightSlot.innerHTML = "<button type=\x27button\x27 class=\x27digi-g-btn\x27 id=\x27digiSignInTrigger\x27>" + G_ICON + "<span>Sign in</span></button>";
       const btn = document.getElementById("digiSignInTrigger");
       if (btn) btn.addEventListener("click", triggerGoogleSignIn);
       return;
@@ -1074,36 +1103,21 @@
     const displayName = String(user.name || user.email || "Player");
 
     const namePartHtml = editingName
-      ? `
-        <span id="digiNameWrap">
-          <input id="digiNameInput" type="text" maxlength="32" value="${esc(displayName)}" aria-label="Leaderboard display name" />
-          <button type="button" id="digiSaveNameBtn">Save</button>
-          <button type="button" id="digiCancelNameBtn">Cancel</button>
-        </span>
-      `
-      : `
-        <span id="digiNameWrap">
-          <span class="digi-name-bold">${esc(displayName)}</span>
-          <button type="button" id="digiEditPencilBtn" title="Edit leaderboard name" aria-label="Edit leaderboard name">✎</button>
-        </span>
-      `;
+      ? "<span id=\x27digiNameWrap\x27><input id=\x27digiNameInput\x27 type=\x27text\x27 maxlength=\x2732\x27 value=\x27" + esc(displayName) + "\x27 aria-label=\x27Leaderboard display name\x27 /><button type=\x27button\x27 id=\x27digiSaveNameBtn\x27>Save</button><button type=\x27button\x27 id=\x27digiCancelNameBtn\x27>Cancel</button></span>"
+      : "<span id=\x27digiNameWrap\x27><span class=\x27digi-name-bold\x27>" + esc(displayName) + "</span><button type=\x27button\x27 id=\x27digiEditPencilBtn\x27 title=\x27Edit leaderboard name\x27 aria-label=\x27Edit leaderboard name\x27>&#9998;</button></span>";
 
-    greenSlot.innerHTML = `
-      <div id="digiLeftProfile">
-        <div class="digi-dp-box" id="digiChangeDpBtn" title="Change profile picture">
-          ${dp ? `<img class="digi-dp-avatar" src="${esc(dp)}" alt="Profile picture">` : `<div class="digi-dp-avatar"></div>`}
-          <span class="digi-dp-change">DP</span>
-        </div>
-        ${namePartHtml}
-      </div>
-    `;
+    const avatarHtml = dp
+      ? "<img class=\x27digi-dp-avatar\x27 src=\x27" + esc(dp) + "\x27 alt=\x27Profile picture\x27>"
+      : "<div class=\x27digi-dp-avatar\x27></div>";
+
+    greenSlot.innerHTML = "<div id=\x27digiLeftProfile\x27><div class=\x27digi-dp-box\x27 id=\x27digiChangeDpBtn\x27 title=\x27Change profile picture\x27>" + avatarHtml + "<span class=\x27digi-dp-change\x27>DP</span></div>" + namePartHtml + "</div>";
 
     const dpBtn = document.getElementById("digiChangeDpBtn");
-    if (dpBtn) dpBtn.addEventListener("click", () => picker.click());
+    if (dpBtn) dpBtn.addEventListener("click", function() { picker.click(); });
 
     const pencilBtn = document.getElementById("digiEditPencilBtn");
     if (pencilBtn) {
-      pencilBtn.addEventListener("click", (e) => {
+      pencilBtn.addEventListener("click", function(e) {
         e.stopPropagation();
         editingName = true;
         renderUI();
@@ -1119,7 +1133,7 @@
     const saveBtn = document.getElementById("digiSaveNameBtn");
     const cancelBtn = document.getElementById("digiCancelNameBtn");
     if (nameInput) {
-      nameInput.addEventListener("keydown", (e) => {
+      nameInput.addEventListener("keydown", function(e) {
         if (e.key === "Enter") {
           e.preventDefault();
           saveDisplayName(nameInput.value);
@@ -1130,18 +1144,18 @@
       });
     }
     if (saveBtn && nameInput) {
-      saveBtn.addEventListener("click", () => saveDisplayName(nameInput.value));
+      saveBtn.addEventListener("click", function() { saveDisplayName(nameInput.value); });
     }
     if (cancelBtn) {
-      cancelBtn.addEventListener("click", () => {
+      cancelBtn.addEventListener("click", function() {
         editingName = false;
         renderUI();
       });
     }
 
-    topRightSlot.innerHTML = `<button type="button" class="digi-g-only-btn" id="digiGoogleBadgeBtn" title="Signed in with Google">${G_ICON}</button>`;
+    topRightSlot.innerHTML = "<button type=\x27button\x27 class=\x27digi-g-only-btn\x27 id=\x27digiGoogleBadgeBtn\x27 title=\x27Signed in with Google\x27>" + G_ICON + "</button>";
 
-    bottomLeftSlot.innerHTML = `<button type="button" id="digiAshLogoutBtn">LOG OUT</button>`;
+    bottomLeftSlot.innerHTML = "<button type=\x27button\x27 id=\x27digiAshLogoutBtn\x27>LOG OUT</button>";
     const outBtn = document.getElementById("digiAshLogoutBtn");
     if (outBtn) outBtn.addEventListener("click", logoutUser);
   }
@@ -1153,7 +1167,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ credential: resp.credential })
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(function() { return {}; });
       if (!res.ok || !data.ok || !data.user) {
         alert(data.error || "Google sign-in failed.");
         return;
@@ -1165,48 +1179,16 @@
     }
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("DOMContentLoaded", function() {
     renderUI();
     if (!initGoogleAuth()) {
-      const iv = setInterval(() => {
+      const iv = setInterval(function() {
         if (initGoogleAuth()) clearInterval(iv);
       }, 250);
-      setTimeout(() => clearInterval(iv), 10000);
+      setTimeout(function() { clearInterval(iv); }, 10000);
     }
   });
 })();
 </script>
-
-
-
-<script id="digi-live-leaderboard-script">
-(function() {
-  async function loadLeaderboardRows() {
-    const tbody = document.getElementById("leaderboardBody");
-    if (!tbody) return;
-    try {
-      const res = await fetch(window.location.origin + "/api/leaderboard");
-      const data = await res.json();
-      if (!data.ok || !Array.isArray(data.leaderboard) || data.leaderboard.length === 0) {
-        tbody.innerHTML = "<tr><td colspan=\x274\x27>No members on the leaderboard yet. Sign in with Google to join.</td></tr>";
-        return;
-      }
-      tbody.innerHTML = data.leaderboard.map((row) => {
-        const safeName = String(row.name || "Member").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-        }[m]));
-        const safeTrack = String(row.track || "Open Track").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-        }[m]));
-        return `<tr><td>#${row.rank}</td><td>${safeName}</td><td>${safeTrack}</td><td>${row.points || 0}</td></tr>`;
-      }).join("");
-    } catch (_) {
-      tbody.innerHTML = "<tr><td colspan=\x274\x27>Could not load leaderboard right now.</td></tr>";
-    }
-  }
-  window.addEventListener("DOMContentLoaded", loadLeaderboardRows);
-})();
-</script>
-
 </body>
 </html>
