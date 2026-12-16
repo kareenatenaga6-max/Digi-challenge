@@ -1,4 +1,5 @@
 const path = require("path");
+const crypto = require("crypto");
 const express = require("express");
 const qrcode = require("qrcode-terminal");
 const { Boom } = require("@hapi/boom");
@@ -70,23 +71,60 @@ async function sendViaWhatsApp(digits, code) {
   return "whatsapp-baileys";
 }
 
-app.post("/api/request-code", async (req, res) => {
-  const { phone, code } = req.body || {};
-  const digits = normalizePhoneDigits(phone);
-  const validCode = /^\d{4}$/.test(String(code || ""));
 
-  if (digits.length < 8 || !validCode) {
+const otpStore = new Map();
+const OTP_TTL_MS = 5 * 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+function issueOtp(digits) {
+  const otp = String(crypto.randomInt(1000, 10000));
+  otpStore.set(digits, {
+    code: otp,
+    expiresAt: Date.now() + OTP_TTL_MS,
+    attempts: 0
+  });
+  return otp;
+}
+
+function verifyStoredOtp(digits, candidate) {
+  const entry = otpStore.get(digits);
+  if (!entry) {
+    return { ok: false, error: "No active OTP found. Request a new code." };
+  }
+  if (Date.now() > entry.expiresAt) {
+    otpStore.delete(digits);
+    return { ok: false, error: "OTP has expired. Request a new code." };
+  }
+  if (entry.attempts >= MAX_OTP_ATTEMPTS) {
+    otpStore.delete(digits);
+    return { ok: false, error: "Too many invalid attempts. Request a new code." };
+  }
+  if (String(candidate || "").trim() !== entry.code) {
+    entry.attempts += 1;
+    return { ok: false, error: "Invalid OTP code." };
+  }
+  otpStore.delete(digits);
+  return { ok: true };
+}
+
+app.post("/api/request-code", async (req, res) => {
+  const { phone } = req.body || {};
+  const digits = normalizePhoneDigits(phone);
+
+  if (digits.length < 8) {
     return res.status(400).json({
       ok: false,
-      error: "Provide a valid phone number with country code and a 4-digit code."
+      error: "Provide a valid phone number with country code."
     });
   }
 
+  const otpCode = issueOtp(digits);
+
   try {
-    const channel = (await sendViaWhatsApp(digits, String(code))) || "console-test";
+    const channel = (await sendViaWhatsApp(digits, otpCode)) || "console-test";
 
     if (channel === "console-test") {
-      console.log(`[DIGI.LIMITED OTP - WA Not Linked Yet] To: +${digits} | Code: ${code}`);
+      console.log(`[DIGI.LIMITED OTP - WA Not Linked Yet] To: +${digits} | Code: ${otpCode}`);
     }
 
     return res.json({
@@ -104,6 +142,32 @@ app.post("/api/request-code", async (req, res) => {
       error: "Could not send code over WhatsApp."
     });
   }
+});
+
+
+app.post("/api/verify-code", (req, res) => {
+  const { phone, code } = req.body || {};
+  const digits = normalizePhoneDigits(phone);
+  const validCode = /^\d{4}$/.test(String(code || ""));
+
+  if (digits.length < 8 || !validCode) {
+    return res.status(400).json({
+      ok: false,
+      error: "Provide a valid phone number and 4-digit OTP code."
+    });
+  }
+
+  const result = verifyStoredOtp(digits, code);
+  if (!result.ok) {
+    return res.status(400).json(result);
+  }
+
+  return res.json({
+    ok: true,
+    verified: true,
+    phone: "+" + digits,
+    message: "OTP verified successfully."
+  });
 });
 
 app.get("/", (_req, res) => {
