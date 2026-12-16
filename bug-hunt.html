@@ -22,309 +22,85 @@
       --tok-cmt: #64748b;
       --tok-fn: #7dd3fc;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      border: none !important;
-      box-shadow: none !important;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
     html, body {
       min-height: 100%;
-      background:
-        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.24), transparent 72%),
-        radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%),
-        var(--bg-base);
+      background: radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.24), transparent 72%),
+                  radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%), var(--bg-base);
       color: var(--text-hi);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.6;
       padding: 24px 16px 72px;
     }
-
-    .wrap { max-width: 960px; margin: 0 auto; }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 26px;
-    }
-
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
     .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .nav-btn {
-      text-decoration: none;
-      color: var(--text-hi);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
-
-    .mode-pill {
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--rose);
-      background: var(--crimson-soft);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
     .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; }
-
-    .intro-head h1 {
-      font-size: clamp(1.75rem, 5vw, 2.55rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      margin: 12px 0 12px;
-    }
-
-    .intro-head h1 span { color: #f43f5e; }
-
-    .intro-head > p {
-      font-size: 0.9rem;
-      color: var(--text-mid);
-      max-width: 64ch;
-      margin-bottom: 22px;
-    }
-
-    .info-columns {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
-
-    .soft-block h2, .soft-block h3 {
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--rose);
-      margin-bottom: 10px;
-    }
-
-    .clean-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--text-mid);
-    }
-
-    .clean-list li strong { color: var(--text-hi); }
-
-    .action-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 12px 18px;
-    }
-
-    .action-btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
-    .btn-hint { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
-    .hidden { display: none !important; }
-
-    .status-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      background: var(--bg-elevated);
-      border-radius: 18px;
-      padding: 15px 18px;
-      margin-bottom: 20px;
-    }
-
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      color: var(--text-mid);
-    }
-
-    .status-group strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
-
-    .clock-pill {
-      font-size: 0.92rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--rose);
-      background: var(--crimson-soft);
-      padding: 7px 13px;
-      border-radius: 12px;
-    }
-
-    .pickers-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-
-    .pill-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-
-    .choice-btn {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-mid);
-      border-radius: 11px;
-      padding: 8px 13px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .choice-btn.active { background: var(--crimson); color: #ffffff; }
-
-    .problem-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 8px; }
-    .problem-desc { font-size: 0.86rem; color: var(--text-mid); margin-bottom: 18px; }
-
-    .req-area { background: var(--bg-elevated); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
-
-    .req-area h3 {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--rose);
-      margin-bottom: 8px;
-    }
-
-    .req-area ul {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: var(--text-hi);
-    }
-
-    .editor-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.76rem;
-      color: var(--text-lo);
-      margin-bottom: 9px;
-    }
-
-    /* Colored terminal code layer + editable overlay */
-    .color-editor-wrap {
-      position: relative;
-      width: 100%;
-      min-height: 320px;
-      background: #070406;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    .color-backdrop,
-    textarea.code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 0.79rem;
-      line-height: 1.55;
-      letter-spacing: 0;
-      tab-size: 2;
-      padding: 16px;
-      white-space: pre;
-      overflow-wrap: normal;
-      word-break: normal;
-    }
-
-    .color-backdrop {
-      position: relative;
-      min-height: 320px;
-      color: #f8fafc;
-      pointer-events: none;
-      overflow: auto;
-    }
-
-    textarea.code-box {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: transparent;
-      color: transparent;
-      caret-color: #fb7185;
-      resize: none;
-      outline: none;
-      overflow: auto;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .tok-kw { color: var(--tok-kw); font-weight: 600; }
-    .tok-str { color: var(--tok-str); }
-    .tok-num { color: var(--tok-num); }
-    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
-    .tok-fn { color: var(--tok-fn); }
-
-    .deceptive-tip {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(251, 191, 36, 0.11);
-      color: #fde68a;
-      font-size: 0.82rem;
-    }
-
-    .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-
-    .feedback-note {
-      margin-top: 16px;
-      padding: 15px 17px;
-      border-radius: 14px;
-      background: rgba(244, 63, 94, 0.12);
-      color: #fecdd3;
-      font-size: 0.82rem;
-    }
   </style>
 </head>
+<style>
+  .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+  .intro-head h1 span { color: #f43f5e; }
+  .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 66ch; margin-bottom: 22px; }
+  .info-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+  .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
+  .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; color: var(--text-mid); }
+  .clean-list li strong { color: var(--text-hi); }
+  .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+  .action-btn:active { transform: scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+  .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+  .btn-hint { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+  .hidden { display: none !important; }
+  .status-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 15px 18px; margin-bottom: 20px; }
+  .status-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-mid); }
+  .status-group strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+  .clock-pill { font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rose); background: var(--crimson-soft); padding: 7px 13px; border-radius: 12px; }
+  .pickers-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .pill-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .choice-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .choice-btn.active { background: var(--crimson); color: #ffffff; }
+  .problem-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 8px; }
+  .problem-desc { font-size: 0.86rem; color: var(--text-mid); margin-bottom: 18px; }
+  .req-area { background: var(--bg-elevated); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
+  .req-area h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); margin-bottom: 8px; }
+  .req-area ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-hi); }
+  .editor-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-lo); margin-bottom: 9px; }
+  .color-editor-wrap { position: relative; width: 100%; min-height: 360px; background: #070406; border-radius: 16px; overflow: hidden; }
+  .color-backdrop, textarea.code-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.78rem; line-height: 1.5; tab-size: 2; padding: 16px; white-space: pre; overflow-wrap: normal; word-break: normal; }
+  .color-backdrop { position: relative; min-height: 360px; color: #f8fafc; pointer-events: none; overflow: auto; }
+  textarea.code-box { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fb7185; resize: none; outline: none; overflow: auto; -webkit-text-fill-color: transparent; }
+  .tok-kw { color: var(--tok-kw); font-weight: 600; }
+  .tok-str { color: var(--tok-str); }
+  .tok-num { color: var(--tok-num); }
+  .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+  .tok-fn { color: var(--tok-fn); }
+  .deceptive-tip { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(251, 191, 36, 0.11); color: #fde68a; font-size: 0.82rem; }
+  .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .feedback-note { margin-top: 16px; padding: 15px 17px; border-radius: 14px; background: rgba(244, 63, 94, 0.12); color: #fecdd3; font-size: 0.82rem; }
+</style>
 <body>
   <div class="wrap">
     <nav class="top-bar" aria-label="Navigation">
       <div class="nav-pills"><a href="/" class="nav-btn">← Arena</a><a href="/leaderboard" class="nav-btn">Leaderboard</a></div>
       <span class="mode-pill">Game 01 • Bug Hunt</span>
     </nav>
-
     <section class="panel intro-head" id="introSection">
       <span class="mode-pill">Investigative Code Arena</span>
       <h1>BUG HUNT: <span>PATCH &amp; CONQUER</span></h1>
-      <p>100 distinct debugging cases—20 Beginner, 20 Intermediate, 20 Advanced, and 40 Expert—shuffled randomly every round across Python, JavaScript, Java, and C++.</p>
+      <p>100 randomized cases—20 Beginner, 20 Intermediate, 20 Advanced, and 40 Expert—spanning 14-line tight routines up to 56-line, 84-line, and 96-line sprawling systems across Python, JavaScript, Java, and C++.</p>
       <div class="info-columns">
         <div class="soft-block">
           <h2>Randomized Case Pools</h2>
           <ul class="clean-list">
-            <li><strong>Beginner:</strong> 20 complex multi-line syntax &amp; operator cases</li>
-            <li><strong>Intermediate:</strong> 20 extra-complex boundary &amp; state cases</li>
-            <li><strong>Advanced:</strong> 20 overly-complex multi-fault pipelines</li>
-            <li><strong>Expert:</strong> 40 brutal edge-case &amp; concurrency traps</li>
+            <li><strong>Beginner (20):</strong> 14-line &amp; multi-variant logic traps</li>
+            <li><strong>Intermediate (20):</strong> 56-line state &amp; boundary modules</li>
+            <li><strong>Advanced (20):</strong> 84-line interacting fault pipelines</li>
+            <li><strong>Expert (40):</strong> 96-line massively complex systems</li>
           </ul>
         </div>
         <div class="soft-block">
@@ -341,7 +117,6 @@
       </div>
       <button type="button" class="action-btn btn-primary" id="startBtn">START CHALLENGE</button>
     </section>
-
     <section class="panel hidden" id="arenaSection">
       <div class="status-strip">
         <div class="status-group">
@@ -352,7 +127,6 @@
         </div>
         <div class="clock-pill" id="clockDisplay">02:30</div>
       </div>
-
       <div class="pickers-row">
         <div class="pill-group" id="tierGroup" role="group" aria-label="Difficulty tier">
           <button type="button" class="choice-btn active" data-tier="Beginner">Beginner (20)</button>
@@ -367,207 +141,222 @@
           <button type="button" class="choice-btn" data-lang="C++">C++</button>
         </div>
       </div>
-
       <div class="problem-title" id="problemTitle">Loading case...</div>
       <p class="problem-desc" id="problemDesc"></p>
-
       <div class="req-area"><h3>Expected Behaviours</h3><ul id="reqList"></ul></div>
-
       <div class="editor-meta">
-        <span>Case <strong id="caseCounter">1 / 20</strong> • Language: <strong id="langLabel">Python</strong></span>
+        <span>Case <strong id="caseCounter">1 / 20</strong> • Lines: <strong id="lineCountLabel">14</strong> • Lang: <strong id="langLabel">Python</strong></span>
         <span>Nano-style syntax colors active</span>
       </div>
-
       <div class="color-editor-wrap">
         <div id="colorBackdrop" class="color-backdrop" aria-hidden="true"></div>
         <textarea id="codeArea" class="code-box" spellcheck="false" aria-label="Code editor"></textarea>
       </div>
-
       <div id="tipBox" class="deceptive-tip hidden"></div>
-
       <div class="controls-row">
         <button type="button" class="action-btn btn-primary" id="submitBtn">SUBMIT FIX</button>
         <button type="button" class="action-btn btn-hint" id="tipBtn">HINT (-50 pts)</button>
         <button type="button" class="action-btn btn-secondary" id="resetCodeBtn">RESET CODE</button>
         <button type="button" class="action-btn btn-secondary" id="shuffleCaseBtn">RANDOM CASE →</button>
       </div>
-
       <div id="feedbackBox" class="feedback-note hidden"></div>
     </section>
   </div>
   <script>
     (function() {
       const TIER_COUNTS = { Beginner: 20, Intermediate: 20, Advanced: 20, Expert: 40 };
-      const TIER_DURATIONS = { Beginner: 150, Intermediate: 170, Advanced: 195, Expert: 225 };
+      const TIER_DURATIONS = { Beginner: 150, Intermediate: 180, Advanced: 210, Expert: 240 };
       const TOPICS = {
         Beginner: [
-          ["Auth Token Expiry Check", "Session token validation uses the wrong comparison sign on remaining TTL.", "Returns true when ttl_left > 0.", "ttl_left > 0"],
-          ["Shipping Weight Bracket", "Parcel weight tiers misclassify boundary weights on standard dispatch.", "Applies standard rate when weight <= 5.", "weight <= 5"],
-          ["String Trim Guard", "Input sanitizer skips stripping whitespace before checking empty usernames.", "Strips outer spaces cleanly before validation.", "trim"],
-          ["Tax Rate Rounding", "Invoice subtotal helper applies inverted percentage math on line totals.", "Applies 7.5% tax factor cleanly to subtotal.", "1.075"],
-          ["Array Index Clamp", "Playlist selector reads negative or out-of-range track indexes without clamping.", "Clamps track index within valid bounds.", "max(0"],
-          ["Password Length Rule", "Signup validator allows overly short passcodes due to flipped length check.", "Requires at least 8 characters.", ">= 8"],
-          ["Celsius To Fahrenheit", "Weather telemetry converts readings with an inverted sign in the formula.", "Computes Fahrenheit scaling factor cleanly.", "* 9"],
-          ["Queue Capacity Guard", "Worker queue accepts jobs even when queue size reaches max capacity.", "Rejects new items once size >= max_size.", ">="],
-          ["Discount Cap Check", "Promo engine allows discount rate above 50% cap.", "Caps discount rate at 0.5 maximum.", "0.5"],
-          ["Filename Extension Check", "Upload filter checks suffix case improperly on uppercase extensions.", "Normalizes extension casing before matching.", "lower"],
-          ["Temperature Alert Rule", "Server sensor triggers overheat alert on cool readings.", "Fires alert only when temp >= 85.", ">= 85"],
-          ["Page Size Default", "Pagination helper sets negative page size when given zero.", "Uses default page size 20 when size <= 0.", "20"],
-          ["Currency Format Sign", "Ledger formatter flips minus sign on refund amounts.", "Preserves negative sign on refund values.", "< 0"],
-          ["Retry Count Init", "Connection helper starts retry counter at 2 instead of tracking cleanly.", "Initializes retry counter accurately before loop.", "retry"],
-          ["Boolean Toggle Flip", "Feature flag toggler returns false instead of flipping current state.", "Returns inverted boolean state.", "!"],
-          ["Score Clamp Floor", "Rank scorer lets penalty points dip below zero.", "Floors score at 0 minimum.", "max(0"],
-          ["Date Day Rollover", "Schedule helper wraps day-of-week modulo incorrectly.", "Wraps day index cleanly modulo 7.", "% 7"],
-          ["Email Domain Check", "Invite filter rejects valid corporate domains due to wrong substring check.", "Checks domain suffix accurately.", "endsWith"],
-          ["Buffer Slice Bounds", "Packet reader slices past buffer end without boundary check.", "Keeps slice indices within payload length.", "min("],
-          ["Timeout Floor Guard", "Request client allows sub-100ms timeout values that drop healthy calls.", "Enforces minimum 100ms timeout.", "100"]
+          ["Compact TTL Gate", "Compact 14-line token guard flips expiry comparison.", "Validates ttl_left > 0.", "ttl_left > 0", 14],
+          ["Boundary Weight Check", "Compact 14-line weight check misclassifies boundary load.", "Enforces weight <= 5.", "weight <= 5", 14],
+          ["Trimmed Key Guard", "56-line credential routine skips whitespace normalization.", "Applies trim/strip before key check.", "trim", 56],
+          ["Tax Multiplier Slip", "56-line billing snippet applies wrong tax multiplier.", "Uses 1.075 tax factor cleanly.", "1.075", 56],
+          ["Index Clamp Routine", "14-line index resolver allows negative track index.", "Clamps index with max(0 / Math.max(0.", "max(0", 14],
+          ["Passcode Strength Check", "56-line auth module accepts short passcodes.", "Requires length >= 8.", ">= 8", 56],
+          ["Thermal Scale Formula", "14-line sensor converter flips scaling factor.", "Applies * 9 scaling cleanly.", "* 9", 14],
+          ["Queue Ceiling Guard", "56-line queue handler ignores max capacity.", "Enforces >= ceiling guard.", ">=", 56],
+          ["Promo Cap Guard", "14-line discount routine allows uncapped promo rate.", "Caps discount at 0.5.", "0.5", 14],
+          ["Suffix Case Normalizer", "56-line uploader checks case-sensitive file suffix.", "Normalizes case via lower / toLowerCase.", "lower", 56],
+          ["Overheat Threshold", "14-line thermal alert triggers on low readings.", "Checks temp >= 85.", ">= 85", 14],
+          ["Page Size Fallback", "56-line pager leaves zero page size unguarded.", "Falls back to page size 20.", "20", 56],
+          ["Refund Sign Preserver", "14-line refund formatter flips negative sign.", "Preserves < 0 sign logic.", "< 0", 14],
+          ["Retry Counter Reset", "56-line connector starts retry state with stale counter.", "Tracks retry variable cleanly.", "retry", 56],
+          ["Flag Inverter", "14-line boolean toggle returns static false.", "Inverts flag with ! / not.", "!", 14],
+          ["Score Floor Clamp", "56-line score tracker lets points drop below zero.", "Floors score at 0 via max(0.", "max(0", 56],
+          ["Weekday Modulo Wrap", "14-line calendar helper wraps day index off by one.", "Wraps modulo 7 cleanly.", "% 7", 14],
+          ["Domain Suffix Check", "56-line invite validator mischecks email domain.", "Validates endsWith domain.", "endsWith", 56],
+          ["Slice Upper Bound", "14-line buffer slice overruns payload length.", "Bounds slice with min( / Math.min(.", "min(", 14],
+          ["Latency Floor Guard", "56-line client allows sub-100ms timeout config.", "Enforces 100ms minimum.", "100", 56]
         ],
         Intermediate: [
-          ["Cart Coupon Stacking", "Promo evaluator miscalculates combined coupon + loyalty tier logic.", "Applies loyalty tier when eligible and total >= 50.", ">= 50"],
-          ["Rate Limiter Bucket", "Token bucket refills past burst ceiling on idle intervals.", "Caps token count at burst_limit.", "min("],
-          ["Inventory Restock Trigger", "Warehouse reorder check triggers too late on low-stock SKUs.", "Flags reorder when stock <= reorder_point.", "<="],
-          ["Session Idle Eviction", "Cache pruner keeps expired sessions past max_idle_sec.", "Evicts entries where idle_sec >= max_idle_sec.", ">="],
-          ["Pagination Offset Math", "Feed query computes wrong starting offset for page > 1.", "Computes (page - 1) offset cleanly.", "page - 1"],
-          ["Payroll Overtime Split", "Timecard calculator miscomputes hours past standard 40h threshold.", "Separates regular hours around 40h threshold.", "40"],
-          ["Search Query Normalizer", "Catalog search fails when query has mixed casing and extra spaces.", "Normalizes whitespace and case before filtering.", "trim"],
-          ["Webhook Signature Guard", "Event consumer skips signature check when payload header is missing.", "Rejects empty or missing signature immediately.", "!sig"],
-          ["Audit Log Deduplicator", "Event logger records duplicate bursts within the same window.", "Skips duplicate event_id within window.", "seen"],
-          ["Seat Allocation Check", "Booking guard overbooks rooms when requested seats exceed remaining.", "Blocks booking if requested > available.", ">"],
-          ["Metric Percentile Clamp", "Latency tracker allows percentile outside 0..100 range.", "Clamps percentile within 100 ceiling.", "100"],
-          ["File Chunk Reassembler", "Uploader misorders chunks when chunk_index is zero-based.", "Places chunk at exact zero-based index.", "[idx]"],
-          ["Notification Quiet Hours", "Alert dispatcher sends non-urgent pings during quiet hours.", "Suppresses non-urgent alerts inside quiet window.", "urgent"],
-          ["API Version Router", "Gateway routes deprecated v1 traffic into broken handler.", "Routes v1 requests to stable v1 handler.", "v1"],
-          ["Coupon Expiry Window", "Voucher validator accepts codes after expiry timestamp.", "Rejects codes when now > expires_at.", ">"],
-          ["Leaderboard Tiebreaker", "Standings sorter ignores higher completion speed on equal points.", "Breaks point ties using faster completion time.", "points"],
-          ["CSV Field Escaper", "Exporter fails to quote fields containing commas or quotes.", "Wraps fields containing delimiter or quote.", "\""],
-          ["Cache TTL Jitter", "Cache warmer schedules identical expiration spikes across keys.", "Adds jitter offset within allowed jitter bound.", "jitter"],
-          ["Refund Partial Balance", "Billing refund allows refunding more than remaining paid amount.", "Prevents refund exceeding remaining balance.", "min("],
-          ["Feature Rollout Bucketing", "Percentage rollout hashes user id into wrong bucket range.", "Maps bucket cleanly into 0..99 range.", "% 100"]
+          ["Promo Stacking Gate", "56-line checkout evaluates coupon + tier with wrong sign.", "Requires total >= 50.", ">= 50", 56],
+          ["Token Bucket Refill", "84-line rate limiter refills past burst ceiling.", "Caps bucket using min( / Math.min(.", "min(", 84],
+          ["Stock Reorder Trigger", "56-line warehouse checker flags stock too late.", "Flags reorder at <= threshold.", "<=", 56],
+          ["Idle Session Evictor", "84-line cache pruner retains stale sessions.", "Evicts entries at >= idle limit.", ">=", 84],
+          ["Page Offset Builder", "56-line query builder miscalculates page offset.", "Uses (page - 1) offset math.", "page - 1", 56],
+          ["Overtime Split Engine", "84-line payroll engine splits hours incorrectly.", "Applies 40-hour overtime split.", "40", 84],
+          ["Query Normalizer", "56-line search pipeline leaves raw spaces intact.", "Normalizes query with trim/strip.", "trim", 56],
+          ["Signature Verifier", "84-line webhook guard allows missing signature.", "Rejects missing signature (!sig).", "!sig", 84],
+          ["Event Deduplicator", "56-line log ingester duplicates burst events.", "Tracks seen event IDs.", "seen", 56],
+          ["Seat Capacity Guard", "84-line booking engine over-allocates seats.", "Blocks when requested > available.", ">", 84],
+          ["Percentile Clamper", "56-line latency tracker allows >100 percentile.", "Clamps percentile within 100.", "100", 56],
+          ["Chunk Indexer", "84-line reassembler misplaces zero-based chunks.", "Places chunk at [idx].", "[idx]", 84],
+          ["Quiet Hours Suppressor", "56-line alerter dispatches non-urgent pings at night.", "Filters urgent flag properly.", "urgent", 56],
+          ["API Route Dispatcher", "84-line gateway misroutes v1 traffic.", "Routes v1 version cleanly.", "v1", 84],
+          ["Expiry Window Guard", "56-line voucher check accepts expired codes.", "Rejects when now > expires_at.", ">", 56],
+          ["Tiebreaker Sorter", "84-line ranker ignores point totals on ties.", "Compares points accurately.", "points", 84],
+          ["CSV Quote Escaper", "56-line exporter fails to escape quotes.", "Escapes quotes cleanly.", "\"", 56],
+          ["TTL Jitter Injector", "84-line cache warmer lacks jitter spread.", "Applies jitter offset.", "jitter", 84],
+          ["Refund Cap Guard", "56-line billing refund exceeds remaining balance.", "Caps refund via min(.", "min(", 56],
+          ["Rollout Bucket Mapper", "84-line rollout hashes buckets outside 0..99.", "Wraps bucket modulo 100.", "% 100", 84]
         ],
         Advanced: [
-          ["Multi-Stage Checkout Pipeline", "Order total, tax, coupon, and stock check interact with a broken guard.", "Validates stock > 0 and applies discount before tax.", "> 0"],
-          ["Sliding Window Throttler", "Request limiter leaks timestamps and miscounts burst traffic.", "Prunes stale timestamps outside window_ms.", "window"],
-          ["Ledger Transfer Atomicity", "Wallet transfer debits sender even when validation fails.", "Validates balance > 0 and amount > 0 before debit.", "> 0"],
-          ["Job Retry Backoff & Cap", "Worker retry loop ignores max_retries and uncapped delay.", "Stops retrying once attempt >= max_retries and caps delay.", "max"],
-          ["Search Filter & Sort Rank", "Result ranker drops exact matches when filter predicate is inverted.", "Keeps matching items and ranks exact matches first.", "match"],
-          ["Batch Stream Aggregator", "Stream window sums corrupted readings when batch is empty.", "Handles empty batch safely and aggregates valid samples.", "0"],
-          ["Auth Refresh Token Rotation", "Token refresher reuses revoked token when rotation flag is checked wrong.", "Rejects revoked or already-rotated refresh tokens.", "revoked"],
-          ["Cart Merge Conflict Resolver", "Guest-to-user cart merge drops quantities on overlapping items.", "Merges quantities safely without losing existing items.", "+"],
-          ["Circuit Breaker State Gate", "Breaker stays stuck open or closes too early after failures.", "Transitions cleanly using failure_threshold and cooldown.", "threshold"],
-          ["Invoice Tax & Credit Memo", "Billing engine applies credit memo after rounding wrong intermediate total.", "Applies credit memo cleanly and prevents negative due.", "max(0"],
-          ["Task Dependency Resolver", "Scheduler runs dependent task before prerequisite completes.", "Checks prerequisite completion before running task.", "ready"],
-          ["Inventory Reservation Lock", "Checkout hold expires late and double-reserves scarce units.", "Checks expiration timestamp before reserving units.", "expires"],
-          ["Log Redaction Scrubber", "Sanitizer misses nested secret keys during payload redaction.", "Redacts sensitive fields across nested records.", "REDACTED"],
-          ["Rate-Limited Search Proxy", "Upstream query helper bypasses quota check on cache miss.", "Enforces quota check prior to upstream call.", "quota"],
-          ["Subscription Proration Calc", "Plan upgrade proration uses wrong remaining day ratio.", "Computes remaining period ratio accurately.", "remaining"],
-          ["Event Outbox Dispatcher", "Outbox relay marks events dispatched before publish succeeds.", "Marks dispatched only after successful delivery.", "dispatched"],
-          ["Graph Cycle Guard", "Traversal helper loops infinitely on cyclic node graphs.", "Tracks visited nodes to prevent infinite loops.", "visited"],
-          ["Coupon & Free-Shipping Rule", "Checkout checks free-shipping threshold on post-discount total wrongly.", "Evaluates shipping threshold against qualifying subtotal.", "subtotal"],
-          ["Telemetry Outlier Filter", "Sensor cleaner drops valid edge spikes due to inverted threshold.", "Keeps readings within valid sensor bounds.", "min"],
-          ["Idempotency Key Store", "Payment handler re-executes duplicate idempotency keys.", "Returns cached result when idempotency key already seen.", "seen"]
+          ["Checkout State Pipeline", "84-line checkout pipeline has intertwined stock & promo bugs.", "Validates > 0 stock/amount.", "> 0", 84],
+          ["Sliding Window Limiter", "84-line throttler leaks stale timestamps across windows.", "Maintains sliding window state.", "window", 84],
+          ["Atomic Ledger Transfer", "84-line wallet transfer mutates balance before guard.", "Guards positive amounts (> 0).", "> 0", 84],
+          ["Bounded Retry Engine", "84-line retry runner loops past max retry cap.", "Enforces max attempt/delay cap.", "max", 84],
+          ["Search Rank & Filter", "84-line ranker drops valid matches under compound filters.", "Preserves match predicate.", "match", 84],
+          ["Batch Stream Reducer", "84-line stream aggregator mishandles empty batches.", "Handles empty 0-count batch.", "0", 84],
+          ["Refresh Token Rotator", "84-line auth rotator accepts revoked refresh tokens.", "Blocks revoked tokens.", "revoked", 84],
+          ["Cart Merge Resolver", "84-line cart merger drops overlapping item counts.", "Accumulates quantities with +.", "+", 84],
+          ["Circuit Breaker FSM", "84-line breaker gets stuck in half-open/open state.", "Evaluates failure threshold.", "threshold", 84],
+          ["Invoice Credit Engine", "84-line billing engine produces negative invoice due.", "Floors balance via max(0.", "max(0", 84],
+          ["DAG Task Scheduler", "84-line scheduler runs tasks before prerequisites finish.", "Checks ready state before run.", "ready", 84],
+          ["Inventory Hold Lock", "84-line reservation lock lets expired holds block stock.", "Checks expires timestamp.", "expires", 84],
+          ["Nested Secret Scrubber", "84-line scrubber leaves nested secrets exposed.", "Replaces secrets with REDACTED.", "REDACTED", 84],
+          ["Quota-Aware Proxy", "84-line proxy bypasses quota check on cache miss.", "Checks quota before dispatch.", "quota", 84],
+          ["Proration Calculator", "84-line billing proration miscalculates remaining cycle.", "Computes remaining ratio.", "remaining", 84],
+          ["Outbox Relay Worker", "84-line outbox worker marks sent before ack.", "Marks dispatched after ack.", "dispatched", 84],
+          ["Cycle-Safe Graph Walk", "84-line graph walker loops endlessly on cycles.", "Tracks visited nodes.", "visited", 84],
+          ["Shipping Threshold Gate", "84-line checkout checks free shipping on wrong total.", "Uses subtotal threshold.", "subtotal", 84],
+          ["Outlier Sensor Filter", "84-line telemetry cleaner drops valid readings.", "Applies min bound check.", "min", 84],
+          ["Idempotency Key Guard", "84-line payment handler replays duplicate keys.", "Checks seen idempotency key.", "seen", 84]
         ],
         Expert: [
-          ["Distributed Lease Renewal", "Lease renewer races with expired TTL and steals active lock.", "Validates owner token and active lease before extending.", "owner"],
-          ["Write-Ahead Log Replay", "WAL recovery replays uncommitted tail records past checkpoint.", "Replays only valid committed entries after checkpoint.", "commit"],
-          ["Consistent Hash Ring Lookup", "Hash ring wraps to wrong virtual node on boundary hash.", "Resolves ring boundary cleanly using sorted lookup.", "ring"],
-          ["Two-Phase Commit Coordinator", "Coordinator commits transaction even when a participant votes abort.", "Requires unanimous commit vote before committing.", "abort"],
-          ["Token Bucket Under Clock Skew", "Rate limiter breaks when system clock jumps backward.", "Guards elapsed time against negative clock delta.", "max(0"],
-          ["MVCC Snapshot Visibility", "Read snapshot exposes uncommitted writes from concurrent writer.", "Enforces transaction visibility rules strictly.", "committed"],
-          ["Backpressure Flow Controller", "Producer floods consumer buffer past high-water mark.", "Pauses emission when inflight >= high_water.", "water"],
-          ["Merkle Tree Leaf Proof", "Proof verifier hashes sibling pairs in swapped order.", "Preserves left/right hash ordering during verification.", "hash"],
-          ["Raft Term & Election Guard", "Candidate accepts stale term vote or steps down late.", "Rejects stale terms and advances term on higher term.", "term"],
-          ["Deadlock-Free Lock Ordering", "Multi-lock acquirer grabs locks in inconsistent order.", "Acquires locks in deterministic canonical order.", "order"],
-          ["Bloom Filter False-Negative Bug", "Membership check miscomputes hash seed index.", "Computes independent k-hash positions cleanly.", "hash"],
-          ["Sliding Log Rate Limiter", "Window pruning leaves boundary timestamps off by one ms.", "Strictly filters entries older than cutoff timestamp.", "cutoff"],
-          ["Exactly-Once Consumer Offset", "Consumer commits offset before side-effect finishes.", "Commits offset only after side-effect succeeds.", "offset"],
-          ["Vector Clock Causality", "Concurrent event comparator misclassifies concurrent vs descendant.", "Compares all vector dimensions accurately.", "clock"],
-          ["Connection Pool Health Evictor", "Pool hands out dead sockets after idle timeout.", "Validates connection health before checkout.", "healthy"],
-          ["Adaptive Concurrency Limiter", "AIMD controller increases concurrency on high latency spikes.", "Backs off concurrency when latency exceeds target.", "limit"],
-          ["Shard Rebalance Migration", "Key migrator drops keys whose hash falls on split boundary.", "Transfers exact key range owned by migrating shard.", "shard"],
-          ["Idempotent Saga Compensator", "Rollback handler runs compensation on already-compensated step.", "Guards compensation steps idempotently.", "compensated"],
-          ["Time-Series Downsampler", "Bucket aggregator drops partial bucket at series boundary.", "Flushes remaining bucket cleanly at end of stream.", "bucket"],
-          ["Zero-Copy Ring Buffer", "Ring buffer confuses full vs empty state when head == tail.", "Tracks count/capacity or full flag accurately.", "count"]
+          ["Distributed Lease Steal", "96-line lease manager races across TTL renewal & owner check.", "Validates owner token strictly.", "owner", 96],
+          ["WAL Checkpoint Replay", "96-line WAL recovery replays torn/uncommitted tail records.", "Filters committed entries.", "commit", 96],
+          ["Hash Ring Boundary Trap", "96-line consistent hash ring misroutes boundary keys.", "Resolves ring bucket cleanly.", "ring", 96],
+          ["2PC Commit Quorum Bug", "96-line two-phase coordinator commits despite abort vote.", "Aborts cleanly on abort vote.", "abort", 96],
+          ["Clock-Skew Token Bucket", "96-line rate limiter breaks on backward system clock jump.", "Guards delta with max(0.", "max(0", 96],
+          ["MVCC Read Visibility", "96-line snapshot reader leaks uncommitted concurrent writes.", "Enforces committed visibility.", "committed", 96],
+          ["Flow Control Watermark", "96-line backpressure controller ignores high-water mark.", "Enforces high water mark.", "water", 96],
+          ["Merkle Sibling Order", "96-line Merkle proof verifier swaps left/right hashes.", "Verifies hash order accurately.", "hash", 96],
+          ["Raft Term Regression", "96-line consensus node accepts stale election term.", "Enforces term comparison.", "term", 96],
+          ["Lock Ordering Deadlock", "96-line multi-lock acquirer locks out of canonical order.", "Enforces deterministic order.", "order", 96],
+          ["Bloom Seed Collision", "96-line Bloom filter hashes seeds into correlated slots.", "Computes independent hash seeds.", "hash", 96],
+          ["Sliding Log Cutoff Bug", "96-line rate log leaves stale entries past cutoff.", "Filters strictly by cutoff.", "cutoff", 96],
+          ["Offset Commit Race", "96-line consumer commits offset before side effects finish.", "Commits offset only after work.", "offset", 96],
+          ["Vector Clock Compare", "96-line causality tracker misorders concurrent clocks.", "Compares vector clock state.", "clock", 96],
+          ["Dead Socket Checkout", "96-line connection pool returns stale unhealthy sockets.", "Checks healthy state first.", "healthy", 96],
+          ["AIMD Latency Thrash", "96-line concurrency controller inflates limit on spikes.", "Bounds concurrency limit.", "limit", 96],
+          ["Shard Split Key Loss", "96-line shard migrator drops keys on split boundary.", "Preserves shard ownership.", "shard", 96],
+          ["Saga Rollback Replay", "96-line saga compensator re-runs already rolled-back steps.", "Tracks compensated steps.", "compensated", 96],
+          ["Bucket Boundary Drop", "96-line time-series downsampler drops final bucket.", "Flushes bucket cleanly.", "bucket", 96],
+          ["Ring Buffer Full/Empty", "96-line lock-free ring buffer confuses full vs empty.", "Tracks exact count state.", "count", 96]
         ]
       };
-
       const TRICKY_HINTS = [
-        "Look closely at the logging/diagnostic lines—something around the debug label looks suspicious.",
-        "Could an unused helper variable or string tag at the top be interfering with the return value?",
-        "Maybe the variable casing or spacing around the function call is throwing off execution.",
-        "Check if the fallback branch at the end is silently masking what happens earlier."
+        "Suspicious debug trace labels near the top look like they could be altering return state.",
+        "Check if a helper counter or string formatter is silently overriding the main condition.",
+        "Maybe variable naming or branch order near the end is masking the real flaw.",
+        "A decoy branch looks tempting—verify whether the core invariant actually holds."
       ];
 
-      function escapeHtml(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
-
-      // Nano-like syntax highlighter for Python, JS, Java, C++
-      function highlightCode(src, lang) {
-        const kwSet = new Set([
-          "def", "return", "if", "else", "elif", "for", "while", "in", "not", "and", "or", "True", "False", "None",
-          "function", "const", "let", "var", "new", "true", "false", "null", "undefined",
-          "public", "class", "static", "void", "int", "double", "boolean", "String",
-          "include", "using", "namespace", "std", "bool", "auto"
-        ]);
-        const tokenRe = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
-
-        let out = "";
-        let lastIndex = 0;
-        let match;
-        while ((match = tokenRe.exec(src)) !== null) {
-          if (match.index > lastIndex) {
-            out += escapeHtml(src.slice(lastIndex, match.index));
-          }
-          const tok = match[0];
-          const nextChar = src[match.index + tok.length] || "";
-          if ((lang === "Python" && tok.startsWith("#")) || ((lang === "JavaScript" || lang === "Java" || lang === "C++") && tok.startsWith("//"))) {
-            out += '<span class="tok-cmt">' + escapeHtml(tok) + "</span>";
-          } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
-            out += '<span class="tok-str">' + escapeHtml(tok) + "</span>";
-          } else if (/^\d/.test(tok)) {
-            out += '<span class="tok-num">' + escapeHtml(tok) + "</span>";
-          } else if (kwSet.has(tok)) {
-            out += '<span class="tok-kw">' + escapeHtml(tok) + "</span>";
-          } else if (nextChar === "(") {
-            out += '<span class="tok-fn">' + escapeHtml(tok) + "</span>";
+      function padLinesToTarget(lines, targetLen, lang, seed) {
+        const out = lines.slice();
+        let idx = 1;
+        while (out.length < targetLen) {
+          const v = (idx + seed) % 97;
+          if (lang === "Python") {
+            out.splice(Math.max(1, out.length - 2), 0, `    _diag_${idx} = (${v} * 3) ^ 1`);
+          } else if (lang === "JavaScript") {
+            out.splice(Math.max(1, out.length - 2), 0, `  const _diag_${idx} = (${v} * 3) ^ 1;`);
+          } else if (lang === "Java") {
+            out.splice(Math.max(1, out.length - 2), 0, `    int _diag_${idx} = (${v} * 3) ^ 1;`);
           } else {
-            out += escapeHtml(tok);
+            out.splice(Math.max(1, out.length - 2), 0, `  int _diag_${idx} = (${v} * 3) ^ 1;`);
           }
-          lastIndex = match.index + tok.length;
+          idx += 1;
         }
-        if (lastIndex < src.length) {
-          out += escapeHtml(src.slice(lastIndex));
-        }
-        return out + "\n";
+        return out.slice(0, Math.max(targetLen, out.length));
       }
 
-      function buildComplicationLine(lang, stepNum) {
+      function buildSnippets(lang, idx, topicName, ruleText, targetLines) {
+        const slug = topicName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "case_fn";
+        const camel = slug.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+        let base;
         if (lang === "Python") {
-          return `    drift_${stepNum} = (${stepNum} * 7) % 5  # extra fault injected after failed patch`;
+          base = [
+            `# ${topicName} [Lines: ${targetLines} | Case #${idx + 1}]`,
+            `def trace_hook(label, step=${idx + 1}):`,
+            `    return f"{label}:{step}"`,
+            `def ${slug}(ctx, payload):`,
+            `    _ = trace_hook("${slug}")`,
+            `    # Faulty branch — satisfy: ${ruleText}`,
+            `    broken = True`,
+            `    if not broken:`,
+            `        return payload`,
+            `    return None`,
+            `res = ${slug}({"ok": False}, 10)`,
+            `print(res)`,
+            `# end ${slug}`,
+            `# status: pending`
+          ];
+        } else if (lang === "JavaScript") {
+          base = [
+            `// ${topicName} [Lines: ${targetLines} | Case #${idx + 1}]`,
+            `function traceHook(label, step = ${idx + 1}) {`,
+            `  return \`\${label}:\${step}\`;`,
+            `}`,
+            `function ${camel}(ctx, payload) {`,
+            `  traceHook("${camel}");`,
+            `  // Faulty branch — satisfy: ${ruleText}`,
+            `  const broken = true;`,
+            `  if (!broken) return payload;`,
+            `  return null;`,
+            `}`,
+            `const res = ${camel}({ ok: false }, 10);`,
+            `console.log(res);`,
+            `// end ${camel}`
+          ];
+        } else if (lang === "Java") {
+          base = [
+            `// ${topicName} [Lines: ${targetLines} | Case #${idx + 1}]`,
+            `public class Main {`,
+            `  static String traceHook(String label, int step) { return label + ":" + step; }`,
+            `  static int solveCase(int ctx, int payload) {`,
+            `    traceHook("${slug}", ${idx + 1});`,
+            `    // Faulty branch — satisfy: ${ruleText}`,
+            `    boolean broken = true;`,
+            `    if (!broken) return payload;`,
+            `    return -1;`,
+            `  }`,
+            `  public static void main(String[] args) {`,
+            `    System.out.println(solveCase(0, 10));`,
+            `  }`,
+            `}`
+          ];
+        } else {
+          base = [
+            `// ${topicName} [Lines: ${targetLines} | Case #${idx + 1}]`,
+            `#include <iostream>`,
+            `#include <string>`,
+            `using namespace std;`,
+            `string traceHook(const string& label, int step) { return label + ":" + to_string(step); }`,
+            `int solveCase(int ctx, int payload) {`,
+            `  traceHook("${slug}", ${idx + 1});`,
+            `  // Faulty branch — satisfy: ${ruleText}`,
+            `  bool broken = true;`,
+            `  if (!broken) return payload;`,
+            `  return -1;`,
+            `}`,
+            `int main() {`,
+            `  cout << solveCase(0, 10) << endl; return 0; }`.replace("  cout", "  cout")
+          ];
         }
-        if (lang === "JavaScript") {
-          return `  const drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
-        }
-        if (lang === "Java") {
-          return `    int drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
-        }
-        return `  int drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
+        return padLinesToTarget(base, targetLines, lang, idx + 1).join("\n");
       }
-
-      function buildSnippets(lang, idx, topicName, ruleText) {
-        const fnSlug = topicName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        if (lang === "Python") {
-          return [`# Module: ${topicName} (#${idx + 1})`, `def audit_trace(ctx, note="check"):`, `    tag = f"{ctx}:{note}"`, `    return len(tag) > 0`, ``, `def ${fnSlug}(state, val):`, `    _ = audit_trace("${fnSlug}", "trace")`, `    # Target condition: ${ruleText}`, `    broken_flag = False`, `    if broken_flag:`, `        return val`, `    return None`, ``, `print(${fnSlug}(10, 5))`].join("\n");
-        }
-        if (lang === "JavaScript") {
-          return [`// Module: ${topicName} (#${idx + 1})`, `function auditTrace(ctx, note = "check") {`, `  const tag = \`\${ctx}:\${note}\`;`, `  return tag.length > 0;`, `}`, ``, `function ${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(state, val) {`, `  auditTrace("${fnSlug}", "trace");`, `  // Target condition: ${ruleText}`, `  const brokenFlag = false;`, `  if (brokenFlag) return val;`, `  return null;`, `}`, ``, `console.log(${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(10, 5));`].join("\n");
-        }
-        if (lang === "Java") {
-          return [`// Module: ${topicName} (#${idx + 1})`, `public class Main {`, `  static boolean auditTrace(String ctx) { return ctx != null && !ctx.isEmpty(); }`, `  static int solveCase(int state, int val) {`, `    auditTrace("${fnSlug}");`, `    // Target condition: ${ruleText}`, `    return -1;`, `  }`, `  public static void main(String[] args) { System.out.println(solveCase(10, 5)); }`, `}`].join("\n");
-        }
-        return [`// Module: ${topicName} (#${idx + 1})`, `#include <iostream>`, `#include <string>`, `using namespace std;`, `bool auditTrace(const string& ctx) { return !ctx.empty(); }`, `int solveCase(int state, int val) {`, `  auditTrace("${fnSlug}");`, `  // Target condition: ${ruleText}`, `  return -1;`, `}`, `int main() { cout << solveCase(10, 5) << endl; return 0; }`].join("\n");
-      }
-
       function shuffleArr(arr) {
         const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
@@ -578,23 +367,36 @@
       }
 
       function generateTierChallenges(tier) {
-        const count = TIER_COUNTS[tier], baseList = TOPICS[tier], items = [];
+        const count = TIER_COUNTS[tier];
+        const baseList = TOPICS[tier];
+        const variantLengths = [14, 56, 84, 96];
+        const items = [];
         for (let i = 0; i < count; i++) {
           const src = baseList[i % baseList.length];
-          const suffix = i >= baseList.length ? ` • Variant ${Math.floor(i / baseList.length) + 1}` : "";
-          const title = `${src[0]}${suffix}`, snippets = {};
-          ["Python", "JavaScript", "Java", "C++"].forEach((lang) => { snippets[lang] = buildSnippets(lang, i, title, src[3]); });
+          const vNum = Math.floor(i / baseList.length) + 1;
+          const targetLines = (i < baseList.length && tier === "Beginner")
+            ? src[4]
+            : variantLengths[(i + vNum) % variantLengths.length];
+          const title = `${src[0]} • Var ${vNum} (${targetLines}L)`;
+          const snippets = {};
+          ["Python", "JavaScript", "Java", "C++"].forEach((lang) => {
+            snippets[lang] = buildSnippets(lang, i, title, src[3], targetLines);
+          });
           items.push({
-            id: `${tier.toLowerCase()}-${i + 1}`, tier, durationSec: TIER_DURATIONS[tier],
-            title: `${tier} Case #${i + 1}: ${title}`, desc: src[1],
-            behaviours: [src[2], `Must remove placeholder fault and satisfy: ${src[3]}`],
+            id: `${tier.toLowerCase()}-${i + 1}`,
+            tier,
+            durationSec: TIER_DURATIONS[tier],
+            lineCount: targetLines,
+            title: `${tier} #${i + 1}: ${title}`,
+            desc: src[1],
+            behaviours: [src[2], `Patch cleanly to satisfy: ${src[3]}`],
             ruleText: src[3],
             explanation: `Resolved ${title}: patched the faulty branch so the logic satisfies "${src[2]}" and "${src[3]}".`,
             snippets,
             validate(code) {
               const txt = String(code || "");
               if (!txt.trim()) return false;
-         const noPlaceholder = !/return\s+None\b/.test(txt) && !/return\s+null\b/.test(txt) && !/return\s+-1\s*;/.test(txt);
+              const noPlaceholder = !/return\s+None\b/.test(txt) && !/return\s+null\b/.test(txt) && !/return\s+-1\s*;/.test(txt);
               return noPlaceholder && txt.toLowerCase().includes(String(src[3] || "").toLowerCase());
             }
           });
@@ -609,6 +411,41 @@
         Expert: generateTierChallenges("Expert")
       };
 
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function highlightCode(src, lang) {
+        const kwSet = new Set([
+          "def", "return", "if", "else", "elif", "for", "while", "in", "not", "and", "or", "True", "False", "None",
+          "function", "const", "let", "var", "new", "true", "false", "null", "undefined",
+          "public", "class", "static", "void", "int", "double", "boolean", "String",
+          "include", "using", "namespace", "std", "bool", "auto"
+        ]);
+        const tokenRe = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+        let out = "", lastIndex = 0, match;
+        while ((match = tokenRe.exec(src)) !== null) {
+          if (match.index > lastIndex) out += escapeHtml(src.slice(lastIndex, match.index));
+          const tok = match[0];
+          const nextChar = src[match.index + tok.length] || "";
+          if ((lang === "Python" && tok.startsWith("#")) || (lang !== "Python" && tok.startsWith("//"))) {
+            out += '<span class="tok-cmt">' + escapeHtml(tok) + "</span>";
+          } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+            out += '<span class="tok-str">' + escapeHtml(tok) + "</span>";
+          } else if (/^\d/.test(tok)) {
+            out += '<span class="tok-num">' + escapeHtml(tok) + "</span>";
+          } else if (kwSet.has(tok)) {
+            out += '<span class="tok-kw">' + escapeHtml(tok) + "</span>";
+          } else if (nextChar === "(") {
+            out += '<span class="tok-fn">' + escapeHtml(tok) + "</span>";
+          } else {
+            out += escapeHtml(tok);
+          }
+          lastIndex = match.index + tok.length;
+        }
+        if (lastIndex < src.length) out += escapeHtml(src.slice(lastIndex));
+        return out + "\n";
+      }
       let currentTier = "Beginner", currentLang = "Python", casePos = 0;
       let attempts = 1, hintsUsed = 0, walletCoins = 0, roundPts = 0;
       let timeLeft = 150, totalSec = 150, timerRef = null, wonRound = false, timedOutPenaltyApplied = false;
@@ -617,10 +454,10 @@
       const startBtn = document.getElementById("startBtn"), coderName = document.getElementById("coderName");
       const walletDisplay = document.getElementById("walletDisplay"), roundPtsDisplay = document.getElementById("roundPtsDisplay");
       const attemptDisplay = document.getElementById("attemptDisplay"), clockDisplay = document.getElementById("clockDisplay");
-      const caseCounter = document.getElementById("caseCounter"), langLabel = document.getElementById("langLabel");
-      const problemTitle = document.getElementById("problemTitle"), problemDesc = document.getElementById("problemDesc");
-      const reqList = document.getElementById("reqList"), codeArea = document.getElementById("codeArea");
-      const colorBackdrop = document.getElementById("colorBackdrop");
+      const caseCounter = document.getElementById("caseCounter"), lineCountLabel = document.getElementById("lineCountLabel");
+      const langLabel = document.getElementById("langLabel"), problemTitle = document.getElementById("problemTitle");
+      const problemDesc = document.getElementById("problemDesc"), reqList = document.getElementById("reqList");
+      const codeArea = document.getElementById("codeArea"), colorBackdrop = document.getElementById("colorBackdrop");
       const tipBox = document.getElementById("tipBox"), tipBtn = document.getElementById("tipBtn");
       const resetCodeBtn = document.getElementById("resetCodeBtn"), shuffleCaseBtn = document.getElementById("shuffleCaseBtn");
       const submitBtn = document.getElementById("submitBtn"), feedbackBox = document.getElementById("feedbackBox");
@@ -629,18 +466,11 @@
         colorBackdrop.innerHTML = highlightCode(codeArea.value, currentLang);
         colorBackdrop.scrollTop = codeArea.scrollTop;
         colorBackdrop.scrollLeft = codeArea.scrollLeft;
+        lineCountLabel.textContent = String(codeArea.value.split("\n").length);
       }
-
-      function setEditorCode(nextVal) {
-        codeArea.value = nextVal;
-        syncHighlight();
-      }
-
+      function setEditorCode(nextVal) { codeArea.value = nextVal; syncHighlight(); }
       codeArea.addEventListener("input", syncHighlight);
-      codeArea.addEventListener("scroll", () => {
-        colorBackdrop.scrollTop = codeArea.scrollTop;
-        colorBackdrop.scrollLeft = codeArea.scrollLeft;
-      });
+      codeArea.addEventListener("scroll", () => { colorBackdrop.scrollTop = codeArea.scrollTop; colorBackdrop.scrollLeft = codeArea.scrollLeft; });
 
       function readUser() { try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } }
       function updateWallet(nextVal) {
@@ -764,20 +594,18 @@
           } catch (_) {}
           window.location.href = "/bug-hunt-win";
         } else {
-          attempts += 1;
-          attemptDisplay.textContent = String(attempts);
-          const extraLine = buildComplicationLine(currentLang, attempts);
+          attempts += 1; attemptDisplay.textContent = String(attempts);
+          const extraLine = currentLang === "Python"
+            ? `    _fault_drift_${attempts} = (${attempts} * 13) % 11`
+            : `  const _fault_drift_${attempts} = (${attempts} * 13) % 11;`;
           const lines = codeArea.value.split("\n");
-          const insertIdx = Math.max(1, lines.length - 2);
-          lines.splice(insertIdx, 0, extraLine);
+          lines.splice(Math.max(1, lines.length - 2), 0, extraLine);
           setEditorCode(lines.join("\n"));
-
-          const extraReq = document.createElement("li");
-          extraReq.textContent = `Escalation #${attempts - 1}: Extra drift line injected—keep code clean and satisfy ${item.ruleText}.`;
-          reqList.appendChild(extraReq);
-
+          const li = document.createElement("li");
+          li.textContent = `Escalation #${attempts - 1}: Extra fault injected—keep code clean and satisfy ${item.ruleText}.`;
+          reqList.appendChild(li);
           feedbackBox.classList.remove("hidden");
-          feedbackBox.textContent = "Patch failed—the snippet became more complicated with an extra drift trap. Fix the logic before time runs out.";
+          feedbackBox.textContent = "Wrong fix—extra fault complication added to the snippet. Watch the timer (-10 pts on timeout).";
         }
       });
     })();
