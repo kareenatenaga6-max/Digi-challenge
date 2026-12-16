@@ -151,6 +151,49 @@ function upsertGmailMember(profile) {
   return newMember;
 }
 
+
+app.post("/api/profile/name", (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+    const rawName = String((req.body && req.body.name) || "").trim().replace(/\s+/g, " ");
+    if (!email) {
+      return res.status(400).json({ ok: false, error: "Account email is required." });
+    }
+    if (!rawName || rawName.length < 2 || rawName.length > 32) {
+      return res.status(400).json({ ok: false, error: "Display name must be between 2 and 32 characters." });
+    }
+
+    const users = readLeaderboardUsers();
+    const idx = users.findIndex((u) => String(u.email || "").trim().toLowerCase() === email);
+    if (idx < 0) {
+      return res.status(404).json({ ok: false, error: "Member not found. Sign in with Google first." });
+    }
+
+    users[idx] = {
+      ...users[idx],
+      name: rawName,
+      customName: rawName,
+      updatedAt: new Date().toISOString()
+    };
+    writeLeaderboardUsers(users);
+
+    return res.json({
+      ok: true,
+      user: {
+        id: users[idx].id,
+        email: users[idx].email,
+        name: users[idx].name,
+        picture: users[idx].picture || "",
+        points: typeof users[idx].points === "number" ? users[idx].points : 0,
+        track: users[idx].track || "Open Track"
+      }
+    });
+  } catch (err) {
+    console.error("Update display name error:", err && err.message ? err.message : err);
+    return res.status(500).json({ ok: false, error: "Could not update display name." });
+  }
+});
+
 app.get("/api/leaderboard", (_req, res) => {
   const users = readLeaderboardUsers()
     .slice()

@@ -645,6 +645,56 @@
   }
 </style>
 
+
+<style id="digi-edit-name-style">
+  #digiEditNameBtn {
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+  #digiEditNameBtn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    opacity: 1;
+  }
+  #digiNameEditorRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #digiNameInput {
+    background: rgba(20, 22, 30, 0.9);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    width: 140px;
+    outline: none;
+  }
+  #digiSaveNameBtn, #digiCancelNameBtn {
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #digiSaveNameBtn {
+    background: #ff4d67;
+    color: #ffffff;
+  }
+  #digiCancelNameBtn {
+    background: #2b2f3a;
+    color: #e2e8f0;
+  }
+</style>
+
 </head>
 <body>
   <div class="bg-animated"></div>
@@ -1058,6 +1108,128 @@
       }, 250);
       setTimeout(() => clearInterval(iv), 10000);
     }
+  });
+})();
+</script>
+
+
+<script id="digi-edit-name-script">
+(function() {
+  let editingName = false;
+
+  function getStoredUser() {
+    try {
+      const raw = localStorage.getItem("digi_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  async function saveDisplayName(newName) {
+    const user = getStoredUser();
+    if (!user || !user.email) return;
+    const cleaned = String(newName || "").trim().replace(/\s+/g, " ");
+    if (cleaned.length < 2 || cleaned.length > 32) {
+      alert("Name must be 2 to 32 characters.");
+      return;
+    }
+
+    const res = await fetch(window.location.origin + "/api/profile/name", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: user.email, name: cleaned })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.user) {
+      alert(data.error || "Could not update name.");
+      return;
+    }
+
+    localStorage.setItem("digi_user", JSON.stringify({ ...user, ...data.user }));
+    editingName = false;
+    renderNameControls();
+  }
+
+  function renderNameControls() {
+    const profile = document.getElementById("digiLeftProfile");
+    const user = getStoredUser();
+    if (!profile || !user) return;
+
+    const existingRow = document.getElementById("digiNameEditorRow");
+    if (existingRow) existingRow.remove();
+    const existingEditBtn = document.getElementById("digiEditNameBtn");
+    if (existingEditBtn) existingEditBtn.remove();
+
+    const nameSpan = profile.querySelector(".digi-name-bold");
+    const currentName = String(user.name || user.email || "Player");
+
+    if (editingName) {
+      if (nameSpan) nameSpan.style.display = "none";
+      const row = document.createElement("span");
+      row.id = "digiNameEditorRow";
+      row.innerHTML = `
+        <input id="digiNameInput" type="text" maxlength="32" value="${escapeHtml(currentName)}" aria-label="Leaderboard display name" />
+        <button type="button" id="digiSaveNameBtn">Save</button>
+        <button type="button" id="digiCancelNameBtn">Cancel</button>
+      `;
+      profile.appendChild(row);
+
+      const input = document.getElementById("digiNameInput");
+      const saveBtn = document.getElementById("digiSaveNameBtn");
+      const cancelBtn = document.getElementById("digiCancelNameBtn");
+
+      if (input) {
+        input.focus();
+        input.select();
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveDisplayName(input.value);
+          } else if (e.key === "Escape") {
+            editingName = false;
+            renderNameControls();
+          }
+        });
+      }
+      if (saveBtn && input) {
+        saveBtn.addEventListener("click", () => saveDisplayName(input.value));
+      }
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", () => {
+          editingName = false;
+          renderNameControls();
+        });
+      }
+    } else {
+      if (nameSpan) {
+        nameSpan.style.display = "";
+        nameSpan.textContent = currentName;
+      }
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.id = "digiEditNameBtn";
+      editBtn.textContent = "Edit";
+      editBtn.title = "Change display name on leaderboard";
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editingName = true;
+        renderNameControls();
+      });
+      profile.appendChild(editBtn);
+    }
+  }
+
+  const observer = new MutationObserver(() => renderNameControls());
+  window.addEventListener("DOMContentLoaded", () => {
+    renderNameControls();
+    observer.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>
