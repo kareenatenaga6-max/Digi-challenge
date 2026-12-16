@@ -189,7 +189,6 @@
 
       <div class="btn-row">
         <button type="button" class="action-btn btn-primary" id="evaluateBtn">EVALUATE BUILD</button>
-        <button type="button" class="action-btn btn-publish" id="publishBtn">PUBLISH TO SHOWCASE GALLERY</button>
         <button type="button" class="action-btn btn-secondary" id="resetStarterBtn">RESET STARTER</button>
       </div>
 
@@ -209,14 +208,7 @@
       </div>
     </section>
 
-    <section class="panel gallery-section" id="showcaseSection">
-      <h2>Showcase Gallery</h2>
-      <p class="gallery-sub">
-        Browse community builds, view live previews, like standout creations, leave constructive feedback, check creator profiles, or share a link.
-      </p>
-      <div class="gallery-grid" id="galleryGrid"></div>
-    </section>
-  </div>
+    </div>
   <script>
     (function() {
       const BUILDS = [
@@ -317,175 +309,7 @@
       const evaluateBtn = document.getElementById("evaluateBtn");
       const publishBtn = document.getElementById("publishBtn");
       const resetStarterBtn = document.getElementById("resetStarterBtn");
-      const galleryGrid = document.getElementById("galleryGrid");
-
-      function escapeHtml(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
-
-      function buildSrcDoc(st) {
-        return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"/><style>${st.css || ""}</style></head><body>${st.html || ""}<script>${st.js || ""}<\/script></body></html>`;
-      }
-
-      function refreshPreview() {
-        livePreview.srcdoc = buildSrcDoc(codeState[activeBuildIdx]);
-      }
-
-      function loadBuild(idx) {
-        activeBuildIdx = idx;
-        const b = BUILDS[idx];
-        briefTitle.innerHTML = b.heading;
-        briefDesc.textContent = b.desc;
-        reqChips.innerHTML = b.reqs.map((r) => '<span class="req-chip">• ' + escapeHtml(r) + "</span>").join("");
-        forgeEditor.value = codeState[idx][activeTab];
-        refreshPreview();
-      }
-
-      setInterval(() => {
-        forgeSecLeft = Math.max(0, forgeSecLeft - 1);
-        const m = String(Math.floor(forgeSecLeft / 60)).padStart(2, "0");
-        const s = String(forgeSecLeft % 60).padStart(2, "0");
-        forgeTimer.textContent = m + ":" + s;
-      }, 1000);
-
-      document.querySelectorAll("#challengeBar .c-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#challengeBar .c-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          loadBuild(Number(btn.getAttribute("data-c")));
-        });
       });
-
-      document.querySelectorAll("#langTabs .lang-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll("#langTabs .lang-tab").forEach((t) => t.classList.remove("active"));
-          tab.classList.add("active");
-          activeTab = tab.getAttribute("data-tab");
-          forgeEditor.value = codeState[activeBuildIdx][activeTab];
-        });
-      });
-
-      forgeEditor.addEventListener("input", () => {
-        codeState[activeBuildIdx][activeTab] = forgeEditor.value;
-        refreshPreview();
-      });
-
-      resetStarterBtn.addEventListener("click", () => {
-        const b = BUILDS[activeBuildIdx];
-        codeState[activeBuildIdx] = { html: b.html, css: b.css, js: b.js };
-        forgeEditor.value = codeState[activeBuildIdx][activeTab];
-        refreshPreview();
-      });
-
-      function evaluateRubric() {
-        const st = codeState[activeBuildIdx];
-        const b = BUILDS[activeBuildIdx];
-        const hasJs = st.js.trim().length >= 25 && /(addEventListener|=>|function|onclick)/.test(st.js);
-        const funcPts = hasJs ? 30 : (st.js.trim().length > 0 ? 18 : 8);
-
-        const combined = (st.html + " " + st.css + " " + st.js).toLowerCase();
-        const tagCount = (st.html.match(/<[a-z0-9]+/gi) || []).length;
-        const reqPts = Math.min(25, Math.max(10, Math.round((Math.min(6, tagCount) / 6) * 25)));
-
-        const cleanLines = (st.html + st.css + st.js).split("\n").length;
-        const codePts = cleanLines >= 8 ? 15 : 10;
-
-        const hasStyle = st.css.trim().length >= 30 && /(background|color|padding|border-radius|display)/.test(st.css);
-        const designPts = hasStyle ? 15 : 8;
-
-        const hasResponsive = /(max-width|min-width|width\s*:\s*\d+%|grid|flex|clamp\()/i.test(st.css);
-        const respPts = hasResponsive ? 15 : 9;
-
-        const total = funcPts + reqPts + codePts + designPts + respPts;
-        latestScore = total;
-
-        document.getElementById("sFunc").textContent = funcPts + " / 30";
-        document.getElementById("sReq").textContent = reqPts + " / 25";
-        document.getElementById("sCode").textContent = codePts + " / 15";
-        document.getElementById("sDesign").textContent = designPts + " / 15";
-        document.getElementById("sResp").textContent = respPts + " / 15";
-        document.getElementById("sTotal").textContent = total + " / 100";
-        document.getElementById("rubricFeedback").textContent =
-          "Evaluated " + b.name + " (" + total + "/100): scored on functionality, requirement coverage, code structure, styling, and layout responsiveness.";
-      }
-
-      evaluateBtn.addEventListener("click", evaluateRubric);
-
-      function getUser() {
-        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
-      }
-
-      function loadGallery() {
-        try {
-          const raw = localStorage.getItem("digi_forge_gallery");
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length) return parsed;
-          }
-        } catch (_) {}
-        return [
-          {
-            id: "seed-1",
-            title: "Neon Profile Card",
-            creator: "David Amdii",
-            bio: "CEO • DIGI.Academy",
-            challenge: "Profile Card",
-            score: 94,
-            views: 42,
-            likes: 18,
-            comments: ["Clean card spacing and crisp button toggle."],
-            code: codeState[0]
-          },
-          {
-            id: "seed-2",
-            title: "Precision Grid Calculator",
-            creator: "Kareen Atenaga",
-            bio: "M.D. • DIGI.limited",
-            challenge: "Calculator",
-            score: 96,
-            views: 58,
-            likes: 24,
-            comments: ["Responsive layout works smoothly on mobile screens."],
-            code: codeState[2]
-          }
-        ];
-      }
-
-      let galleryItems = loadGallery();
-
-      function saveGallery() {
-        try { localStorage.setItem("digi_forge_gallery", JSON.stringify(galleryItems)); } catch (_) {}
-      }
-
-      function renderGallery() {
-        galleryGrid.innerHTML = "";
-        galleryItems.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "g-card";
-          const commentsHtml = (item.comments || []).map((c) => "<div>• " + escapeHtml(c) + "</div>").join("");
-          card.innerHTML =
-            '<div class="g-top"><div><div class="g-title">' + escapeHtml(item.title) + '</div>' +
-            '<div class="g-meta">By <strong>' + escapeHtml(item.creator) + '</strong> (' + escapeHtml(item.bio || "Creator") + ') • Rubric: ' + item.score + '/100</div></div>' +
-            '<span class="mode-pill">' + escapeHtml(item.challenge) + '</span></div>' +
-            '<div class="g-actions">' +
-            '<button type="button" class="mini-btn act-view">View (' + item.views + ')</button>' +
-            '<button type="button" class="mini-btn act-like">Like (' + item.likes + ')</button>' +
-            '<button type="button" class="mini-btn act-share">Share</button>' +
-            '</div>' +
-            '<div class="g-comments">' + commentsHtml + '</div>' +
-            '<form class="g-comment-form"><input type="text" class="g-comment-input" placeholder="Add a comment..." /><button type="submit" class="mini-btn">Post</button></form>';
-
-          card.querySelector(".act-view").addEventListener("click", () => {
-            item.views += 1;
-            saveGallery();
-            window.location.href = "/mini-build-view?id=" + encodeURIComponent(item.id);
-          });
-
-          card.querySelector(".act-like").addEventListener("click", () => {
-            item.likes += 1;
-            saveGallery();
-            renderGallery();
-          });
 
           card.querySelector(".act-share").addEventListener("click", async () => {
             const shareUrl = window.location.origin + "/mini-build?build=" + encodeURIComponent(item.id);
