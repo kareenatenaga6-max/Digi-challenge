@@ -9,8 +9,7 @@
       --bg-base: #090507;
       --bg-glow-top: rgba(185, 28, 46, 0.22);
       --bg-glow-side: rgba(127, 17, 29, 0.14);
-      --surface: rgba(18, 12, 15, 0.88);
-      --surface-row: rgba(26, 17, 21, 0.72);
+      --surface: rgba(18, 12, 15, 0.9);
       --surface-row-hover: rgba(42, 24, 30, 0.92);
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-accent: rgba(225, 29, 72, 0.35);
@@ -35,7 +34,7 @@
       background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      line-height: 1.5;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -43,11 +42,11 @@
       background-image:
         radial-gradient(ellipse 80% 45% at 50% -8%, var(--bg-glow-top), transparent 70%),
         radial-gradient(circle at 88% 22%, var(--bg-glow-side), transparent 55%);
-      padding: 28px 20px 64px;
+      padding: 24px 14px 56px;
     }
 
     .page-shell {
-      max-width: 1040px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -55,99 +54,92 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 36px;
-      padding-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .back-btn {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
       color: var(--text-primary);
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
-      padding: 10px 18px;
-      font-size: 0.9rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
     .back-btn:hover {
       background: rgba(255, 255, 255, 0.1);
       border-color: var(--border-accent);
-      transform: translateY(-1px);
     }
 
     .back-arrow {
-      font-size: 1rem;
-      line-height: 1;
       color: var(--accent);
     }
 
     .standings-kicker {
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #fb7185;
       background: var(--accent-soft);
       border: 1px solid var(--border-accent);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .hero-head {
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
 
     .hero-head h1 {
-      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.15;
       color: #ffffff;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .hero-head p {
-      max-width: 62ch;
-      font-size: 1rem;
-      line-height: 1.65;
+      font-size: 0.94rem;
       color: var(--text-secondary);
     }
 
     .board-card {
       background: var(--surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      border-radius: 18px;
       overflow: hidden;
       backdrop-filter: blur(12px);
-    }
-
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 540px;
+      table-layout: fixed;
       text-align: left;
     }
 
+    col.col-rank { width: 15%; }
+    col.col-member { width: 45%; }
+    col.col-track { width: 24%; }
+    col.col-pts { width: 16%; }
+
     thead th {
-      padding: 16px 22px;
-      font-size: 0.74rem;
+      padding: 13px 16px;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
       background: rgba(255, 255, 255, 0.025);
@@ -162,7 +154,7 @@
 
     tbody tr {
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      transition: background 0.16s ease;
+      transition: background 0.15s ease;
     }
 
     tbody tr:last-child {
@@ -174,51 +166,40 @@
     }
 
     tbody td {
-      padding: 18px 22px;
-      font-size: 0.96rem;
+      padding: 14px 16px;
+      font-size: 0.92rem;
       color: var(--text-primary);
       vertical-align: middle;
-      white-space: nowrap;
     }
 
     .rank-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 42px;
-      padding: 4px 10px;
+      min-width: 34px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-secondary);
     }
 
-    .rank-1 {
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--gold);
-    }
-
-    .rank-2 {
-      background: rgba(203, 213, 225, 0.14);
-      color: var(--silver);
-    }
-
-    .rank-3 {
-      background: rgba(251, 146, 60, 0.16);
-      color: var(--bronze);
-    }
+    .rank-1 { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+    .rank-2 { background: rgba(203, 213, 225, 0.14); color: var(--silver); }
+    .rank-3 { background: rgba(251, 146, 60, 0.16); color: var(--bronze); }
 
     .member-cell {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
@@ -227,102 +208,91 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
+      font-size: 0.78rem;
       font-weight: 700;
     }
 
     .member-name {
       font-weight: 600;
       color: #ffffff;
-      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .track-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      display: inline-block;
+      max-width: 100%;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
       font-weight: 500;
       color: var(--text-secondary);
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
     }
 
     .points-val {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
+      white-space: nowrap;
     }
 
     .state-row td {
       text-align: center;
-      padding: 36px 20px;
+      padding: 28px 16px;
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
     }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 20px 14px 48px;
-      }
-
-      .topbar {
-        margin-bottom: 26px;
-        padding-bottom: 14px;
-      }
-
-      .back-btn {
-        padding: 9px 15px;
-        font-size: 0.86rem;
-      }
-
-      .standings-kicker {
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        padding: 5px 10px;
-      }
-
-      .hero-head p {
-        font-size: 0.94rem;
-      }
-
-      table {
-        min-width: 100%;
-      }
+    @media (max-width: 520px) {
+      col.col-rank { width: 15%; }
+      col.col-member { width: 47%; }
+      col.col-track { width: 22%; }
+      col.col-pts { width: 16%; }
 
       thead th,
       tbody td {
-        padding: 14px 12px;
+        padding: 12px 10px;
       }
 
       thead th {
-        font-size: 0.68rem;
-        letter-spacing: 0.08em;
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
       }
 
       .avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 0.8rem;
+        width: 28px;
+        height: 28px;
+        font-size: 0.72rem;
       }
 
       .member-cell {
-        gap: 10px;
+        gap: 8px;
       }
 
       .member-name {
-        font-size: 0.9rem;
+        font-size: 0.84rem;
+      }
+
+      .rank-badge {
+        min-width: 28px;
+        padding: 2px 6px;
+        font-size: 0.74rem;
       }
 
       .track-pill {
-        padding: 4px 9px;
-        font-size: 0.78rem;
+        font-size: 0.7rem;
+        padding: 2px 6px;
       }
 
       .points-val {
-        font-size: 0.88rem;
+        font-size: 0.84rem;
       }
     }
   </style>
@@ -332,34 +302,38 @@
     <nav class="topbar" aria-label="Leaderboard navigation">
       <a href="/" class="back-btn">
         <span class="back-arrow" aria-hidden="true">←</span>
-        <span>Back to Arena</span>
+        <span>Arena</span>
       </a>
-      <span class="standings-kicker">DIGI.LIMITED Official Standings</span>
+      <span class="standings-kicker">DIGI.LIMITED</span>
     </nav>
 
     <header class="hero-head">
-      <h1>Official Leaderboard</h1>
-      <p>Public rankings for Gmail-registered members and their available points across the coding challenge arena.</p>
+      <h1>Leaderboard</h1>
+      <p>Top coders in the DIGI.LIMITED Arena.</p>
     </header>
 
     <main class="board-card">
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Member</th>
-              <th>Track</th>
-              <th class="num-col">Points</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboardRows">
-            <tr class="state-row">
-              <td colspan="4">Loading standings...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <table>
+        <colgroup>
+          <col class="col-rank" />
+          <col class="col-member" />
+          <col class="col-track" />
+          <col class="col-pts" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Coder</th>
+            <th>Track</th>
+            <th class="num-col">Pts</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardRows">
+          <tr class="state-row">
+            <td colspan="4">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
     </main>
   </div>
 
@@ -374,21 +348,27 @@
       }
 
       function initials(name) {
-        const clean = String(name || "M").trim();
-        return (clean[0] || "M").toUpperCase();
+        const clean = String(name || "C").trim();
+        return (clean[0] || "C").toUpperCase();
+      }
+
+      function shortTrack(track) {
+        const t = String(track || "Open").trim();
+        if (t.toLowerCase() === "open track") return "Open";
+        return t;
       }
 
       function renderRows(list) {
         if (!Array.isArray(list) || list.length === 0) {
-          tbody.innerHTML = '<tr class="state-row"><td colspan="4">No members on the leaderboard yet. Sign in on the main arena page to register.</td></tr>';
+          tbody.innerHTML = '<tr class="state-row"><td colspan="4">No coders ranked yet.</td></tr>';
           return;
         }
 
         tbody.innerHTML = list.map(function(item, idx) {
           const rank = Number(item.rank || idx + 1);
           const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
-          const name = esc(item.name || "Member");
-          const track = esc(item.track || "Open Track");
+          const name = esc(item.name || "Coder");
+          const track = esc(shortTrack(item.track));
           const points = Number(item.points || 0);
           const pic = item.picture ? String(item.picture).trim() : "";
 
@@ -401,7 +381,7 @@
             '<td><span class="rank-badge ' + rankClass + '">#' + rank + "</span></td>",
             '<td><div class="member-cell">' + avatarHtml + '<span class="member-name">' + name + "</span></div></td>",
             '<td><span class="track-pill">' + track + "</span></td>",
-            '<td class="num-col"><span class="points-val">' + points + " pts</span></td>",
+            '<td class="num-col"><span class="points-val">' + points + "</span></td>",
             "</tr>"
           ].join("");
         }).join("");
@@ -416,7 +396,7 @@
           }
           renderRows(data.leaderboard || []);
         } catch (_) {
-          tbody.innerHTML = '<tr class="state-row"><td colspan="4">Unable to load leaderboard standings right now.</td></tr>';
+          tbody.innerHTML = '<tr class="state-row"><td colspan="4">Unable to load standings.</td></tr>';
         }
       }
 
