@@ -87,10 +87,13 @@
 
     iframe.live-frame {
       width: 100%;
+      height: 290px;
       min-height: 290px;
       flex: 1;
       background: #ffffff;
       border-radius: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -303,8 +306,10 @@
 
       function refreshPreview() {
         const st = codeState[activeBuildIdx];
+        const scrollCss = "html, body { min-height: 100%; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }";
         livePreview.srcdoc =
           "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"/><style>" +
+          scrollCss + "\n" +
           (st.css || "") +
           "</style></head><body>" +
           (st.html || "") +
