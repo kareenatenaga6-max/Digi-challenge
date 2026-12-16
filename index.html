@@ -646,47 +646,51 @@
 </style>
 
 
-<style id="digi-edit-name-style">
-  #digiEditNameBtn {
-    background: transparent;
-    color: #cbd5e1;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 6px;
-    cursor: pointer;
-    opacity: 0.85;
+
+<style id="digi-profile-edit-style">
+  #digiLeftProfile {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
   }
-  #digiEditNameBtn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-    opacity: 1;
-  }
-  #digiNameEditorRow {
+  #digiNameWrap {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
   }
-  #digiNameInput {
-    background: rgba(20, 22, 30, 0.9);
+  #digiEditPencilBtn {
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #digiEditPencilBtn:hover {
     color: #ffffff;
-    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  #digiNameInput {
+    background: rgba(20, 22, 30, 0.92);
+    color: #ffffff;
+    font-size: 0.88rem;
     font-weight: 700;
     padding: 4px 8px;
     border-radius: 6px;
-    width: 140px;
+    width: 145px;
     outline: none;
   }
   #digiSaveNameBtn, #digiCancelNameBtn {
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 800;
     padding: 4px 8px;
     border-radius: 6px;
     cursor: pointer;
   }
   #digiSaveNameBtn {
-    background: #ff4d67;
+    background: #e11d48;
     color: #ffffff;
   }
   #digiCancelNameBtn {
@@ -874,13 +878,16 @@
 </script>
 
 
+
 <script id="digi-google-main-script">
 (function() {
   const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
   const AUTH_URL = window.location.origin + "/api/auth/google";
+  const NAME_URL = window.location.origin + "/api/profile/name";
   const G_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>`;
 
   let gsiInitialized = false;
+  let editingName = false;
 
   function getUser() {
     try {
@@ -899,35 +906,14 @@
     }
   }
 
-  function ensureAuthSheet() {
-    let sheet = document.getElementById("digiGoogleSheet");
-    if (!sheet) {
-      sheet = document.createElement("div");
-      sheet.id = "digiGoogleSheet";
-      sheet.style.cssText = "display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:16px;";
-      sheet.innerHTML = `
-        <div style="background:#171921;color:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center;">
-          <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">Continue with Google</div>
-          <div id="digiAuthMsg" style="font-size:0.84rem;color:#cbd5e1;margin-bottom:14px;">Tap the Google button below to sign in.</div>
-          <div id="digiActiveGsiButton" style="display:flex;justify-content:center;min-height:42px;"></div>
-          <button type="button" id="digiCloseAuthSheet" style="margin-top:14px;background:#3a3d45;color:#fff;border-radius:8px;padding:7px 14px;font-size:0.82rem;font-weight:700;cursor:pointer;">Cancel</button>
-        </div>
-      `;
-      document.body.appendChild(sheet);
-      sheet.addEventListener("click", (e) => {
-        if (e.target === sheet) sheet.style.display = "none";
-      });
-      document.getElementById("digiCloseAuthSheet").addEventListener("click", () => {
-        sheet.style.display = "none";
-      });
-    }
-    return sheet;
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+    }[m]));
   }
 
-  function renderGoogleButtons() {
+  function initGoogleAuth() {
     if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
-    const sheet = ensureAuthSheet();
-    const activeBtnBox = document.getElementById("digiActiveGsiButton");
     if (!gsiInitialized) {
       gsiInitialized = true;
       window.google.accounts.id.initialize({
@@ -935,38 +921,66 @@
         callback: onGoogleCredential
       });
     }
-    if (activeBtnBox && !activeBtnBox.dataset.rendered) {
-      activeBtnBox.dataset.rendered = "1";
-      window.google.accounts.id.renderButton(activeBtnBox, {
-        theme: "filled_black",
-        size: "large",
-        text: "signin_with",
-        width: 260
-      });
-    }
     return true;
   }
 
-  function openGoogleSignIn() {
-    const sheet = ensureAuthSheet();
-    const msgEl = document.getElementById("digiAuthMsg");
-    sheet.style.display = "flex";
-    if (renderGoogleButtons()) {
-      if (msgEl) msgEl.textContent = "Select your Gmail account below.";
-      try {
-        window.google.accounts.id.prompt();
-      } catch (_) {}
-    } else if (msgEl) {
-      msgEl.textContent = "Loading Google Sign-In... check your connection and try again.";
+  function triggerGoogleSignIn() {
+    if (!initGoogleAuth()) return;
+    let hiddenHost = document.getElementById("digiHiddenGsiHost");
+    if (!hiddenHost) {
+      hiddenHost = document.createElement("div");
+      hiddenHost.id = "digiHiddenGsiHost";
+      hiddenHost.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;";
+      document.body.appendChild(hiddenHost);
     }
+    hiddenHost.innerHTML = "";
+    window.google.accounts.id.renderButton(hiddenHost, {
+      theme: "filled_black",
+      size: "large",
+      type: "standard"
+    });
+    const gBtn = hiddenHost.querySelector("div[role=button], button");
+    if (gBtn) {
+      gBtn.click();
+      return;
+    }
+    window.google.accounts.id.prompt();
   }
 
   function logoutUser() {
+    editingName = false;
     localStorage.removeItem("digi_user");
     if (window.google && window.google.accounts && window.google.accounts.id) {
       window.google.accounts.id.disableAutoSelect();
     }
     renderUI();
+  }
+
+  async function saveDisplayName(newName) {
+    const user = getUser();
+    if (!user || !user.email) return;
+    const cleaned = String(newName || "").trim().replace(/\s+/g, " ");
+    if (cleaned.length < 2 || cleaned.length > 32) {
+      alert("Display name must be between 2 and 32 characters.");
+      return;
+    }
+    try {
+      const res = await fetch(NAME_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email, name: cleaned })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.user) {
+        alert(data.error || "Could not update name.");
+        return;
+      }
+      localStorage.setItem("digi_user", JSON.stringify({ ...user, ...data.user }));
+      editingName = false;
+      renderUI();
+    } catch (_) {
+      alert("Network error while saving display name.");
+    }
   }
 
   function findGreenAnchor() {
@@ -994,6 +1008,9 @@
   }
 
   function renderUI() {
+    const oldSheet = document.getElementById("digiGoogleSheet");
+    if (oldSheet) oldSheet.remove();
+
     const greenLoc = findGreenAnchor();
     let greenSlot = document.getElementById("digiGreenProfileSlot");
     if (!greenSlot) {
@@ -1049,27 +1066,78 @@
       bottomLeftSlot.innerHTML = "";
       topRightSlot.innerHTML = `<button type="button" class="digi-g-btn" id="digiSignInTrigger">${G_ICON}<span>Sign in</span></button>`;
       const btn = document.getElementById("digiSignInTrigger");
-      if (btn) btn.addEventListener("click", openGoogleSignIn);
+      if (btn) btn.addEventListener("click", triggerGoogleSignIn);
       return;
     }
 
-    const sheet = document.getElementById("digiGoogleSheet");
-    if (sheet) sheet.style.display = "none";
-
     const dp = getCustomDp() || user.picture || "";
-    const displayName = String(user.name || user.email || "Player").replace(/</g, "&lt;");
+    const displayName = String(user.name || user.email || "Player");
+
+    const namePartHtml = editingName
+      ? `
+        <span id="digiNameWrap">
+          <input id="digiNameInput" type="text" maxlength="32" value="${esc(displayName)}" aria-label="Leaderboard display name" />
+          <button type="button" id="digiSaveNameBtn">Save</button>
+          <button type="button" id="digiCancelNameBtn">Cancel</button>
+        </span>
+      `
+      : `
+        <span id="digiNameWrap">
+          <span class="digi-name-bold">${esc(displayName)}</span>
+          <button type="button" id="digiEditPencilBtn" title="Edit leaderboard name" aria-label="Edit leaderboard name">✎</button>
+        </span>
+      `;
 
     greenSlot.innerHTML = `
       <div id="digiLeftProfile">
         <div class="digi-dp-box" id="digiChangeDpBtn" title="Change profile picture">
-          ${dp ? `<img class="digi-dp-avatar" src="${dp}" alt="Profile picture">` : `<div class="digi-dp-avatar"></div>`}
+          ${dp ? `<img class="digi-dp-avatar" src="${esc(dp)}" alt="Profile picture">` : `<div class="digi-dp-avatar"></div>`}
           <span class="digi-dp-change">DP</span>
         </div>
-        <span class="digi-name-bold">${displayName}</span>
+        ${namePartHtml}
       </div>
     `;
+
     const dpBtn = document.getElementById("digiChangeDpBtn");
     if (dpBtn) dpBtn.addEventListener("click", () => picker.click());
+
+    const pencilBtn = document.getElementById("digiEditPencilBtn");
+    if (pencilBtn) {
+      pencilBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editingName = true;
+        renderUI();
+        const inp = document.getElementById("digiNameInput");
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      });
+    }
+
+    const nameInput = document.getElementById("digiNameInput");
+    const saveBtn = document.getElementById("digiSaveNameBtn");
+    const cancelBtn = document.getElementById("digiCancelNameBtn");
+    if (nameInput) {
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveDisplayName(nameInput.value);
+        } else if (e.key === "Escape") {
+          editingName = false;
+          renderUI();
+        }
+      });
+    }
+    if (saveBtn && nameInput) {
+      saveBtn.addEventListener("click", () => saveDisplayName(nameInput.value));
+    }
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", () => {
+        editingName = false;
+        renderUI();
+      });
+    }
 
     topRightSlot.innerHTML = `<button type="button" class="digi-g-only-btn" id="digiGoogleBadgeBtn" title="Signed in with Google">${G_ICON}</button>`;
 
@@ -1079,9 +1147,7 @@
   }
 
   async function onGoogleCredential(resp) {
-    const msgEl = document.getElementById("digiAuthMsg");
     try {
-      if (msgEl) msgEl.textContent = "Verifying with server...";
       const res = await fetch(AUTH_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1089,147 +1155,24 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.user) {
-    console.error("Auth API rejected:", res.status, data);
-    if (msgEl) msgEl.textContent = data.error || ("Sign-in verification failed (HTTP " + res.status + ").");
-    return;
-  }
+        alert(data.error || "Google sign-in failed.");
+        return;
+      }
       localStorage.setItem("digi_user", JSON.stringify(data.user));
       renderUI();
     } catch (_) {
-      if (msgEl) msgEl.textContent = "Network error while verifying sign-in.";
+      alert("Network error during Google sign-in.");
     }
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     renderUI();
-    if (!renderGoogleButtons()) {
+    if (!initGoogleAuth()) {
       const iv = setInterval(() => {
-        if (renderGoogleButtons()) clearInterval(iv);
+        if (initGoogleAuth()) clearInterval(iv);
       }, 250);
       setTimeout(() => clearInterval(iv), 10000);
     }
-  });
-})();
-</script>
-
-
-<script id="digi-edit-name-script">
-(function() {
-  let editingName = false;
-
-  function getStoredUser() {
-    try {
-      const raw = localStorage.getItem("digi_user");
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function escapeHtml(str) {
-    return String(str || "").replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
-    }[m]));
-  }
-
-  async function saveDisplayName(newName) {
-    const user = getStoredUser();
-    if (!user || !user.email) return;
-    const cleaned = String(newName || "").trim().replace(/\s+/g, " ");
-    if (cleaned.length < 2 || cleaned.length > 32) {
-      alert("Name must be 2 to 32 characters.");
-      return;
-    }
-
-    const res = await fetch(window.location.origin + "/api/profile/name", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: user.email, name: cleaned })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok || !data.user) {
-      alert(data.error || "Could not update name.");
-      return;
-    }
-
-    localStorage.setItem("digi_user", JSON.stringify({ ...user, ...data.user }));
-    editingName = false;
-    renderNameControls();
-  }
-
-  function renderNameControls() {
-    const profile = document.getElementById("digiLeftProfile");
-    const user = getStoredUser();
-    if (!profile || !user) return;
-
-    const existingRow = document.getElementById("digiNameEditorRow");
-    if (existingRow) existingRow.remove();
-    const existingEditBtn = document.getElementById("digiEditNameBtn");
-    if (existingEditBtn) existingEditBtn.remove();
-
-    const nameSpan = profile.querySelector(".digi-name-bold");
-    const currentName = String(user.name || user.email || "Player");
-
-    if (editingName) {
-      if (nameSpan) nameSpan.style.display = "none";
-      const row = document.createElement("span");
-      row.id = "digiNameEditorRow";
-      row.innerHTML = `
-        <input id="digiNameInput" type="text" maxlength="32" value="${escapeHtml(currentName)}" aria-label="Leaderboard display name" />
-        <button type="button" id="digiSaveNameBtn">Save</button>
-        <button type="button" id="digiCancelNameBtn">Cancel</button>
-      `;
-      profile.appendChild(row);
-
-      const input = document.getElementById("digiNameInput");
-      const saveBtn = document.getElementById("digiSaveNameBtn");
-      const cancelBtn = document.getElementById("digiCancelNameBtn");
-
-      if (input) {
-        input.focus();
-        input.select();
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            saveDisplayName(input.value);
-          } else if (e.key === "Escape") {
-            editingName = false;
-            renderNameControls();
-          }
-        });
-      }
-      if (saveBtn && input) {
-        saveBtn.addEventListener("click", () => saveDisplayName(input.value));
-      }
-      if (cancelBtn) {
-        cancelBtn.addEventListener("click", () => {
-          editingName = false;
-          renderNameControls();
-        });
-      }
-    } else {
-      if (nameSpan) {
-        nameSpan.style.display = "";
-        nameSpan.textContent = currentName;
-      }
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.id = "digiEditNameBtn";
-      editBtn.textContent = "Edit";
-      editBtn.title = "Change display name on leaderboard";
-      editBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        editingName = true;
-        renderNameControls();
-      });
-      profile.appendChild(editBtn);
-    }
-  }
-
-  const observer = new MutationObserver(() => renderNameControls());
-  window.addEventListener("DOMContentLoaded", () => {
-    renderNameControls();
-    observer.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>
