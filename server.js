@@ -20,8 +20,25 @@ app.use(express.static(__dirname));
 let waSocket = null;
 let waReady = false;
 
-function normalizePhoneDigits(phone) {
-  return String(phone || "").replace(/\D/g, "");
+function normalizePhoneDigits(phoneOrObj, maybeCountryCode) {
+  if (phoneOrObj && typeof phoneOrObj === "object") {
+    const cc = String(phoneOrObj.countryCode || "").replace(/\D/g, "");
+    let local = String(phoneOrObj.localPhone || "").replace(/\D/g, "").slice(0, 11);
+    if (cc && local) {
+      if (local.startsWith("0")) local = local.slice(1);
+      return cc + local;
+    }
+    return normalizePhoneDigits(phoneOrObj.phone || "", cc);
+  }
+
+  let digits = String(phoneOrObj || "").replace(/\D/g, "");
+  const cc = String(maybeCountryCode || "").replace(/\D/g, "");
+  if (cc && digits.startsWith("0")) {
+    digits = cc + digits.slice(1);
+  } else if (!cc && digits.startsWith("0") && digits.length === 11) {
+    digits = "234" + digits.slice(1);
+  }
+  return digits;
 }
 
 async function startWhatsApp() {
@@ -108,8 +125,8 @@ function verifyStoredOtp(digits, candidate) {
 }
 
 app.post("/api/request-code", async (req, res) => {
-  const { phone } = req.body || {};
-  const digits = normalizePhoneDigits(phone);
+  const body = req.body || {};
+  const digits = normalizePhoneDigits(body);
 
   if (digits.length < 8) {
     return res.status(400).json({
@@ -146,8 +163,9 @@ app.post("/api/request-code", async (req, res) => {
 
 
 app.post("/api/verify-code", (req, res) => {
-  const { phone, code } = req.body || {};
-  const digits = normalizePhoneDigits(phone);
+  const body = req.body || {};
+  const { code } = body;
+  const digits = normalizePhoneDigits(body);
   const validCode = /^\d{4}$/.test(String(code || ""));
 
   if (digits.length < 8 || !validCode) {
