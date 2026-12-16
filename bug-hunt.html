@@ -6,55 +6,304 @@
   <title>Bug Hunt: Patch &amp; Conquer — DIGI.LIMITED</title>
   <style>
     :root {
-      --bg-base: #090508; --bg-surface: rgba(22, 12, 18, 0.78); --bg-elevated: rgba(34, 18, 27, 0.86);
-      --crimson: #e11d48; --crimson-soft: rgba(225, 29, 72, 0.16); --rose: #fb7185;
-      --text-hi: #f8fafc; --text-mid: #cbd5e1; --text-lo: #94a3b8; --amber: #fbbf24;
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.78);
+      --bg-elevated: rgba(34, 18, 27, 0.86);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --amber: #fbbf24;
+      --tok-kw: #f472b6;
+      --tok-str: #86efac;
+      --tok-num: #fcd34d;
+      --tok-cmt: #64748b;
+      --tok-fn: #7dd3fc;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
     html, body {
       min-height: 100%;
-      background: radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.24), transparent 72%),
-                  radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%), var(--bg-base);
-      color: var(--text-hi); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      line-height: 1.6; padding: 24px 16px 72px;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.24), transparent 72%),
+        radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 72px;
     }
+
     .wrap { max-width: 960px; margin: 0 auto; }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
     .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
-    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .nav-btn {
+      text-decoration: none;
+      color: var(--text-hi);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rose);
+      background: var(--crimson-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
     .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; }
-    .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+
+    .intro-head h1 {
+      font-size: clamp(1.75rem, 5vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 12px 0 12px;
+    }
+
     .intro-head h1 span { color: #f43f5e; }
-    .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 64ch; margin-bottom: 22px; }
-    .info-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+    .intro-head > p {
+      font-size: 0.9rem;
+      color: var(--text-mid);
+      max-width: 64ch;
+      margin-bottom: 22px;
+    }
+
+    .info-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
     .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
-    .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
-    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; color: var(--text-mid); }
+
+    .soft-block h2, .soft-block h3 {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 10px;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-mid);
+    }
+
     .clean-list li strong { color: var(--text-hi); }
-    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 12px 18px;
+    }
+
+    .action-btn:active { transform: scale(0.98); }
     .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
     .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
     .btn-hint { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
     .hidden { display: none !important; }
-    .status-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 15px 18px; margin-bottom: 20px; }
-    .status-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-mid); }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 20px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-mid);
+    }
+
     .status-group strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
-    .clock-pill { font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rose); background: var(--crimson-soft); padding: 7px 13px; border-radius: 12px; }
-    .pickers-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+
+    .clock-pill {
+      font-size: 0.92rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--rose);
+      background: var(--crimson-soft);
+      padding: 7px 13px;
+      border-radius: 12px;
+    }
+
+    .pickers-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
     .pill-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .choice-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-mid);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .choice-btn.active { background: var(--crimson); color: #ffffff; }
+
     .problem-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 8px; }
     .problem-desc { font-size: 0.86rem; color: var(--text-mid); margin-bottom: 18px; }
+
     .req-area { background: var(--bg-elevated); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
-    .req-area h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); margin-bottom: 8px; }
-    .req-area ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-hi); }
-    .editor-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-lo); margin-bottom: 9px; }
-    textarea.code-box { width: 100%; min-height: 310px; background: #070406; color: #f8fafc; border-radius: 16px; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.79rem; line-height: 1.55; tab-size: 2; resize: vertical; outline: none; }
-    .deceptive-tip { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(251, 191, 36, 0.11); color: #fde68a; font-size: 0.82rem; }
+
+    .req-area h3 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--rose);
+      margin-bottom: 8px;
+    }
+
+    .req-area ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-hi);
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-lo);
+      margin-bottom: 9px;
+    }
+
+    /* Colored terminal code layer + editable overlay */
+    .color-editor-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      background: #070406;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .color-backdrop,
+    textarea.code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.79rem;
+      line-height: 1.55;
+      letter-spacing: 0;
+      tab-size: 2;
+      padding: 16px;
+      white-space: pre;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .color-backdrop {
+      position: relative;
+      min-height: 320px;
+      color: #f8fafc;
+      pointer-events: none;
+      overflow: auto;
+    }
+
+    textarea.code-box {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #fb7185;
+      resize: none;
+      outline: none;
+      overflow: auto;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-fn { color: var(--tok-fn); }
+
+    .deceptive-tip {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.11);
+      color: #fde68a;
+      font-size: 0.82rem;
+    }
+
     .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    .feedback-note { margin-top: 16px; padding: 15px 17px; border-radius: 14px; background: rgba(244, 63, 94, 0.12); color: #fecdd3; font-size: 0.82rem; }
+
+    .feedback-note {
+      margin-top: 16px;
+      padding: 15px 17px;
+      border-radius: 14px;
+      background: rgba(244, 63, 94, 0.12);
+      color: #fecdd3;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
@@ -63,6 +312,7 @@
       <div class="nav-pills"><a href="/" class="nav-btn">← Arena</a><a href="/leaderboard" class="nav-btn">Leaderboard</a></div>
       <span class="mode-pill">Game 01 • Bug Hunt</span>
     </nav>
+
     <section class="panel intro-head" id="introSection">
       <span class="mode-pill">Investigative Code Arena</span>
       <h1>BUG HUNT: <span>PATCH &amp; CONQUER</span></h1>
@@ -91,6 +341,7 @@
       </div>
       <button type="button" class="action-btn btn-primary" id="startBtn">START CHALLENGE</button>
     </section>
+
     <section class="panel hidden" id="arenaSection">
       <div class="status-strip">
         <div class="status-group">
@@ -101,6 +352,7 @@
         </div>
         <div class="clock-pill" id="clockDisplay">02:30</div>
       </div>
+
       <div class="pickers-row">
         <div class="pill-group" id="tierGroup" role="group" aria-label="Difficulty tier">
           <button type="button" class="choice-btn active" data-tier="Beginner">Beginner (20)</button>
@@ -115,21 +367,31 @@
           <button type="button" class="choice-btn" data-lang="C++">C++</button>
         </div>
       </div>
+
       <div class="problem-title" id="problemTitle">Loading case...</div>
       <p class="problem-desc" id="problemDesc"></p>
+
       <div class="req-area"><h3>Expected Behaviours</h3><ul id="reqList"></ul></div>
+
       <div class="editor-meta">
         <span>Case <strong id="caseCounter">1 / 20</strong> • Language: <strong id="langLabel">Python</strong></span>
-        <span>Patch the snippet and submit before time runs out</span>
+        <span>Nano-style syntax colors active</span>
       </div>
-      <textarea id="codeArea" class="code-box" spellcheck="false" aria-label="Code editor"></textarea>
+
+      <div class="color-editor-wrap">
+        <div id="colorBackdrop" class="color-backdrop" aria-hidden="true"></div>
+        <textarea id="codeArea" class="code-box" spellcheck="false" aria-label="Code editor"></textarea>
+      </div>
+
       <div id="tipBox" class="deceptive-tip hidden"></div>
+
       <div class="controls-row">
         <button type="button" class="action-btn btn-primary" id="submitBtn">SUBMIT FIX</button>
         <button type="button" class="action-btn btn-hint" id="tipBtn">HINT (-50 pts)</button>
         <button type="button" class="action-btn btn-secondary" id="resetCodeBtn">RESET CODE</button>
         <button type="button" class="action-btn btn-secondary" id="shuffleCaseBtn">RANDOM CASE →</button>
       </div>
+
       <div id="feedbackBox" class="feedback-note hidden"></div>
     </section>
   </div>
@@ -227,25 +489,85 @@
           ["Zero-Copy Ring Buffer", "Ring buffer confuses full vs empty state when head == tail.", "Tracks count/capacity or full flag accurately.", "count"]
         ]
       };
+
       const TRICKY_HINTS = [
         "Look closely at the logging/diagnostic lines—something around the debug label looks suspicious.",
         "Could an unused helper variable or string tag at the top be interfering with the return value?",
         "Maybe the variable casing or spacing around the function call is throwing off execution.",
         "Check if the fallback branch at the end is silently masking what happens earlier."
       ];
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      // Nano-like syntax highlighter for Python, JS, Java, C++
+      function highlightCode(src, lang) {
+        const kwSet = new Set([
+          "def", "return", "if", "else", "elif", "for", "while", "in", "not", "and", "or", "True", "False", "None",
+          "function", "const", "let", "var", "new", "true", "false", "null", "undefined",
+          "public", "class", "static", "void", "int", "double", "boolean", "String",
+          "include", "using", "namespace", "std", "bool", "auto"
+        ]);
+        const tokenRe = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+
+        let out = "";
+        let lastIndex = 0;
+        let match;
+        while ((match = tokenRe.exec(src)) !== null) {
+          if (match.index > lastIndex) {
+            out += escapeHtml(src.slice(lastIndex, match.index));
+          }
+          const tok = match[0];
+          const nextChar = src[match.index + tok.length] || "";
+          if ((lang === "Python" && tok.startsWith("#")) || ((lang === "JavaScript" || lang === "Java" || lang === "C++") && tok.startsWith("//"))) {
+            out += '<span class="tok-cmt">' + escapeHtml(tok) + "</span>";
+          } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+            out += '<span class="tok-str">' + escapeHtml(tok) + "</span>";
+          } else if (/^\d/.test(tok)) {
+            out += '<span class="tok-num">' + escapeHtml(tok) + "</span>";
+          } else if (kwSet.has(tok)) {
+            out += '<span class="tok-kw">' + escapeHtml(tok) + "</span>";
+          } else if (nextChar === "(") {
+            out += '<span class="tok-fn">' + escapeHtml(tok) + "</span>";
+          } else {
+            out += escapeHtml(tok);
+          }
+          lastIndex = match.index + tok.length;
+        }
+        if (lastIndex < src.length) {
+          out += escapeHtml(src.slice(lastIndex));
+        }
+        return out + "\n";
+      }
+
+      function buildComplicationLine(lang, stepNum) {
+        if (lang === "Python") {
+          return `    drift_${stepNum} = (${stepNum} * 7) % 5  # extra fault injected after failed patch`;
+        }
+        if (lang === "JavaScript") {
+          return `  const drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
+        }
+        if (lang === "Java") {
+          return `    int drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
+        }
+        return `  int drift_${stepNum} = (${stepNum} * 7) % 5; // extra fault injected after failed patch`;
+      }
+
       function buildSnippets(lang, idx, topicName, ruleText) {
         const fnSlug = topicName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
         if (lang === "Python") {
-          return [`# Module: ${topicName} (#${idx + 1})`, `def audit_trace(ctx, note="check"):`, `    tag = f"{ctx}:{note}"`, `    return len(tag) > 0`, ``, `def ${fnSlug}(state, val):`, `    _ = audit_trace("${fnSlug}", "trace")`, `    # Patch to satisfy: ${ruleText}`, `    broken_flag = False`, `    if broken_flag:`, `        return val`, `    return None`, ``, `print(${fnSlug}(10, 5))`].join("\n");
+          return [`# Module: ${topicName} (#${idx + 1})`, `def audit_trace(ctx, note="check"):`, `    tag = f"{ctx}:{note}"`, `    return len(tag) > 0`, ``, `def ${fnSlug}(state, val):`, `    _ = audit_trace("${fnSlug}", "trace")`, `    # Target condition: ${ruleText}`, `    broken_flag = False`, `    if broken_flag:`, `        return val`, `    return None`, ``, `print(${fnSlug}(10, 5))`].join("\n");
         }
         if (lang === "JavaScript") {
-          return [`// Module: ${topicName} (#${idx + 1})`, `function auditTrace(ctx, note = "check") {`, `  const tag = \`\${ctx}:\${note}\`;`, `  return tag.length > 0;`, `}`, ``, `function ${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(state, val) {`, `  auditTrace("${fnSlug}", "trace");`, `  // Patch to satisfy: ${ruleText}`, `  const brokenFlag = false;`, `  if (brokenFlag) return val;`, `  return null;`, `}`, ``, `console.log(${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(10, 5));`].join("\n");
+          return [`// Module: ${topicName} (#${idx + 1})`, `function auditTrace(ctx, note = "check") {`, `  const tag = \`\${ctx}:\${note}\`;`, `  return tag.length > 0;`, `}`, ``, `function ${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(state, val) {`, `  auditTrace("${fnSlug}", "trace");`, `  // Target condition: ${ruleText}`, `  const brokenFlag = false;`, `  if (brokenFlag) return val;`, `  return null;`, `}`, ``, `console.log(${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(10, 5));`].join("\n");
         }
         if (lang === "Java") {
-          return [`// Module: ${topicName} (#${idx + 1})`, `public class Main {`, `  static boolean auditTrace(String ctx) { return ctx != null && !ctx.isEmpty(); }`, `  static int solveCase(int state, int val) {`, `    auditTrace("${fnSlug}");`, `    // Patch to satisfy: ${ruleText}`, `    return -1;`, `  }`, `  public static void main(String[] args) { System.out.println(solveCase(10, 5)); }`, `}`].join("\n");
+          return [`// Module: ${topicName} (#${idx + 1})`, `public class Main {`, `  static boolean auditTrace(String ctx) { return ctx != null && !ctx.isEmpty(); }`, `  static int solveCase(int state, int val) {`, `    auditTrace("${fnSlug}");`, `    // Target condition: ${ruleText}`, `    return -1;`, `  }`, `  public static void main(String[] args) { System.out.println(solveCase(10, 5)); }`, `}`].join("\n");
         }
-        return [`// Module: ${topicName} (#${idx + 1})`, `#include <iostream>`, `#include <string>`, `using namespace std;`, `bool auditTrace(const string& ctx) { return !ctx.empty(); }`, `int solveCase(int state, int val) {`, `  auditTrace("${fnSlug}");`, `  // Patch to satisfy: ${ruleText}`, `  return -1;`, `}`, `int main() { cout << solveCase(10, 5) << endl; return 0; }`].join("\n");
+        return [`// Module: ${topicName} (#${idx + 1})`, `#include <iostream>`, `#include <string>`, `using namespace std;`, `bool auditTrace(const string& ctx) { return !ctx.empty(); }`, `int solveCase(int state, int val) {`, `  auditTrace("${fnSlug}");`, `  // Target condition: ${ruleText}`, `  return -1;`, `}`, `int main() { cout << solveCase(10, 5) << endl; return 0; }`].join("\n");
       }
+
       function shuffleArr(arr) {
         const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
@@ -254,6 +576,7 @@
         }
         return copy;
       }
+
       function generateTierChallenges(tier) {
         const count = TIER_COUNTS[tier], baseList = TOPICS[tier], items = [];
         for (let i = 0; i < count; i++) {
@@ -264,23 +587,28 @@
           items.push({
             id: `${tier.toLowerCase()}-${i + 1}`, tier, durationSec: TIER_DURATIONS[tier],
             title: `${tier} Case #${i + 1}: ${title}`, desc: src[1],
-            behaviours: [src[2], `Must replace placeholder fault and satisfy: ${src[3]}`],
+            behaviours: [src[2], `Must remove placeholder fault and satisfy: ${src[3]}`],
+            ruleText: src[3],
             explanation: `Resolved ${title}: patched the faulty branch so the logic satisfies "${src[2]}" and "${src[3]}".`,
             snippets,
             validate(code) {
               const txt = String(code || "");
               if (!txt.trim()) return false;
-              const noPlaceholder = !/return\s+None\b/.test(txt) && !/return\s+null\b/.test(txt) && !/return\s+-1\s*;/.test(txt);
+         const noPlaceholder = !/return\s+None\b/.test(txt) && !/return\s+null\b/.test(txt) && !/return\s+-1\s*;/.test(txt);
               return noPlaceholder && txt.toLowerCase().includes(String(src[3] || "").toLowerCase());
             }
           });
         }
         return shuffleArr(items);
       }
+
       const POOLS = {
-        Beginner: generateTierChallenges("Beginner"), Intermediate: generateTierChallenges("Intermediate"),
-        Advanced: generateTierChallenges("Advanced"), Expert: generateTierChallenges("Expert")
+        Beginner: generateTierChallenges("Beginner"),
+        Intermediate: generateTierChallenges("Intermediate"),
+        Advanced: generateTierChallenges("Advanced"),
+        Expert: generateTierChallenges("Expert")
       };
+
       let currentTier = "Beginner", currentLang = "Python", casePos = 0;
       let attempts = 1, hintsUsed = 0, walletCoins = 0, roundPts = 0;
       let timeLeft = 150, totalSec = 150, timerRef = null, wonRound = false, timedOutPenaltyApplied = false;
@@ -292,9 +620,27 @@
       const caseCounter = document.getElementById("caseCounter"), langLabel = document.getElementById("langLabel");
       const problemTitle = document.getElementById("problemTitle"), problemDesc = document.getElementById("problemDesc");
       const reqList = document.getElementById("reqList"), codeArea = document.getElementById("codeArea");
+      const colorBackdrop = document.getElementById("colorBackdrop");
       const tipBox = document.getElementById("tipBox"), tipBtn = document.getElementById("tipBtn");
       const resetCodeBtn = document.getElementById("resetCodeBtn"), shuffleCaseBtn = document.getElementById("shuffleCaseBtn");
       const submitBtn = document.getElementById("submitBtn"), feedbackBox = document.getElementById("feedbackBox");
+
+      function syncHighlight() {
+        colorBackdrop.innerHTML = highlightCode(codeArea.value, currentLang);
+        colorBackdrop.scrollTop = codeArea.scrollTop;
+        colorBackdrop.scrollLeft = codeArea.scrollLeft;
+      }
+
+      function setEditorCode(nextVal) {
+        codeArea.value = nextVal;
+        syncHighlight();
+      }
+
+      codeArea.addEventListener("input", syncHighlight);
+      codeArea.addEventListener("scroll", () => {
+        colorBackdrop.scrollTop = codeArea.scrollTop;
+        colorBackdrop.scrollLeft = codeArea.scrollLeft;
+      });
 
       function readUser() { try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } }
       function updateWallet(nextVal) {
@@ -365,8 +711,8 @@
         attemptDisplay.textContent = "1"; roundPtsDisplay.textContent = "0 pts";
         caseCounter.textContent = ((casePos % pool.length) + 1) + " / " + pool.length;
         langLabel.textContent = currentLang; problemTitle.textContent = item.title; problemDesc.textContent = item.desc;
-        reqList.innerHTML = item.behaviours.map((b) => "<li>" + b + "</li>").join("");
-        codeArea.value = item.snippets[currentLang] || item.snippets.Python;
+        reqList.innerHTML = item.behaviours.map((b) => "<li>" + escapeHtml(b) + "</li>").join("");
+        setEditorCode(item.snippets[currentLang] || item.snippets.Python);
         tipBox.textContent = ""; tipBox.classList.add("hidden");
         feedbackBox.textContent = ""; feedbackBox.classList.add("hidden");
         runTimer(item.durationSec || 150);
@@ -391,7 +737,7 @@
           currentLang = btn.getAttribute("data-lang");
           document.querySelectorAll("#langGroup .choice-btn").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active"); langLabel.textContent = currentLang;
-          codeArea.value = currentCase().snippets[currentLang] || currentCase().snippets.Python;
+          setEditorCode(currentCase().snippets[currentLang] || currentCase().snippets.Python);
         });
       });
       tipBtn.addEventListener("click", async () => {
@@ -401,7 +747,7 @@
         const paid = await adjustCoins(-50);
         tipBox.textContent = "Decoy Hint (" + Math.abs(paid) + " pts deducted): " + clue;
       });
-      resetCodeBtn.addEventListener("click", () => { codeArea.value = currentCase().snippets[currentLang] || currentCase().snippets.Python; });
+      resetCodeBtn.addEventListener("click", () => { setEditorCode(currentCase().snippets[currentLang] || currentCase().snippets.Python); });
       shuffleCaseBtn.addEventListener("click", () => { const p = activePool(); casePos = (casePos + 1 + Math.floor(Math.random() * Math.max(1, p.length - 1))) % p.length; loadCase(); });
       submitBtn.addEventListener("click", async () => {
         const item = currentCase();
@@ -418,9 +764,20 @@
           } catch (_) {}
           window.location.href = "/bug-hunt-win";
         } else {
-          attempts += 1; attemptDisplay.textContent = String(attempts);
+          attempts += 1;
+          attemptDisplay.textContent = String(attempts);
+          const extraLine = buildComplicationLine(currentLang, attempts);
+          const lines = codeArea.value.split("\n");
+          const insertIdx = Math.max(1, lines.length - 2);
+          lines.splice(insertIdx, 0, extraLine);
+          setEditorCode(lines.join("\n"));
+
+          const extraReq = document.createElement("li");
+          extraReq.textContent = `Escalation #${attempts - 1}: Extra drift line injected—keep code clean and satisfy ${item.ruleText}.`;
+          reqList.appendChild(extraReq);
+
           feedbackBox.classList.remove("hidden");
-          feedbackBox.textContent = "Fix did not pass validation yet. Check the expected condition and watch the timer (-10 pts on timeout).";
+          feedbackBox.textContent = "Patch failed—the snippet became more complicated with an extra drift trap. Fix the logic before time runs out.";
         }
       });
     })();
