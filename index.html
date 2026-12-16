@@ -762,7 +762,7 @@
             <path d="M4 13h4v7H4v-7zm6-5h4v12h-4V8zm6-4h4v16h-4V4z"/>
           </svg>
         </span>
-        <span>Sample Community Leaderboard</span>
+        <span></span>
       </h2>
       <table>
         <thead>
@@ -773,26 +773,7 @@
             <th>Points</th>
           </tr>
         </thead>
-        <tbody id="leaderboardBody">
-          <tr>
-            <td>1</td>
-            <td>Dev_Vanguard</td>
-            <td>All Rounds</td>
-            <td>420 pts</td>
-          </tr>
-          <tr>
-            <td>2</td>
-            <td>LogicPulse</td>
-            <td>Bug &amp; Speed</td>
-            <td>365 pts</td>
-          </tr>
-          <tr>
-            <td>3</td>
-            <td>SyntaxStarter</td>
-            <td>Beginner Track</td>
-            <td>290 pts</td>
-          </tr>
-        </tbody>
+        <tbody id="leaderboardBody"></tbody>
       </table>
       <p class="note">
         Beginners are always welcome—earn points steadily, stay consistent in the WhatsApp group, and aim for the prize pool.
@@ -1009,6 +990,30 @@
       setTimeout(() => clearInterval(iv), 8000);
     }
   });
+})();
+</script>
+
+
+<script id="digi-leaderboard-nav-script">
+(function() {
+  function wireLeaderboardButtons() {
+    const candidates = Array.from(document.querySelectorAll("a, button"));
+    candidates.forEach((el) => {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt.includes("leaderboard")) {
+        if (el.tagName === "A") {
+          el.setAttribute("href", "/leaderboard");
+        } else if (!el.dataset.lbWired) {
+          el.dataset.lbWired = "1";
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.location.href = "/leaderboard";
+          });
+        }
+      }
+    });
+  }
+  window.addEventListener("DOMContentLoaded", wireLeaderboardButtons);
 })();
 </script>
 

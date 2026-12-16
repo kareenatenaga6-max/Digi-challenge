@@ -38,7 +38,6 @@ function normalizePhoneDigits(phoneOrObj, maybeCountryCode) {
 let pairingRequested = false;
 
 
-async function startWhatsApp() { return null; }
 app.get("/", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
@@ -61,22 +60,112 @@ app.post("/api/auth/google", async (req, res) => {
     if (!payload || !payload.email) {
       return res.status(401).json({ ok: false, error: "Invalid Google token payload." });
     }
-    return res.json({
-      ok: true,
-      user: {
+    const savedUser = {
         id: payload.sub,
         email: payload.email,
         name: payload.name || payload.email.split("@")[0],
         picture: payload.picture || ""
-      }
-    });
+      };
+      const memberRecord = upsertGmailMember(savedUser);
+      return res.json({
+        ok: true,
+        user: {
+          ...savedUser,
+          points: memberRecord ? memberRecord.points : 0,
+          track: memberRecord ? memberRecord.track : "Open Track"
+        }
+      });
   } catch (err) {
     console.error("Google sign-in error:", err && err.message ? err.message : err);
     return res.status(401).json({ ok: false, error: "Google token verification failed." });
   }
 });
 
+
+const LEADERBOARD_FILE = path.join(__dirname, "data", "leaderboard.json");
+
+function ensureLeaderboardStore() {
+  const dir = path.dirname(LEADERBOARD_FILE);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(LEADERBOARD_FILE)) {
+    fs.writeFileSync(LEADERBOARD_FILE, JSON.stringify({ users: [] }, null, 2), "utf8");
+  }
+}
+
+function readLeaderboardUsers() {
+  ensureLeaderboardStore();
+  try {
+    const raw = fs.readFileSync(LEADERBOARD_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.users) ? parsed.users : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeLeaderboardUsers(users) {
+  ensureLeaderboardStore();
+  fs.writeFileSync(LEADERBOARD_FILE, JSON.stringify({ users }, null, 2), "utf8");
+}
+
+function upsertGmailMember(profile) {
+  const users = readLeaderboardUsers();
+  const emailKey = String(profile.email || "").trim().toLowerCase();
+  if (!emailKey) return null;
+
+  const idx = users.findIndex((u) => String(u.email || "").toLowerCase() === emailKey);
+  const now = new Date().toISOString();
+
+  if (idx >= 0) {
+    users[idx] = {
+      ...users[idx],
+      id: profile.id || users[idx].id,
+      email: profile.email,
+      name: profile.name || users[idx].name || emailKey.split("@")[0],
+      picture: profile.picture || users[idx].picture || "",
+      points: typeof users[idx].points === "number" ? users[idx].points : 0,
+      track: users[idx].track || "Open Track",
+      lastSeenAt: now
+    };
+    writeLeaderboardUsers(users);
+    return users[idx];
+  }
+
+  const newMember = {
+    id: profile.id || emailKey,
+    email: profile.email,
+    name: profile.name || emailKey.split("@")[0],
+    picture: profile.picture || "",
+    points: 0,
+    track: "Open Track",
+    joinedAt: now,
+    lastSeenAt: now
+  };
+  users.push(newMember);
+  writeLeaderboardUsers(users);
+  return newMember;
+}
+
+app.get("/api/leaderboard", (_req, res) => {
+  const users = readLeaderboardUsers()
+    .slice()
+    .sort((a, b) => (b.points || 0) - (a.points || 0) || String(a.name || "").localeCompare(String(b.name || "")))
+    .map((u, i) => ({
+      rank: i + 1,
+      id: u.id,
+      name: u.name,
+      picture: u.picture || "",
+      track: u.track || "Open Track",
+      points: typeof u.points === "number" ? u.points : 0,
+      joinedAt: u.joinedAt || u.lastSeenAt || null
+    }));
+  res.json({ ok: true, count: users.length, leaderboard: users });
+});
+
+app.get("/leaderboard", (_req, res) => {
+  res.sendFile(path.join(__dirname, "leaderboard.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
-  startWhatsApp();
 });

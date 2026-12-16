@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Official Leaderboard — DIGI.LIMITED</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #2a090e 0%, #110608 60%, #090304 100%);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px 48px;
+    }
+    .lb-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .lb-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .lb-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #242731;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .lb-back-btn:hover {
+      background: #323644;
+    }
+    .lb-brand {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ff4d67;
+      text-transform: uppercase;
+    }
+    .lb-hero {
+      margin-bottom: 24px;
+    }
+    .lb-title {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lb-subtitle {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+    .lb-panel {
+      background: rgba(20, 12, 15, 0.72);
+      border-radius: 16px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+    table.lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.lb-table th {
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ff5c77;
+    }
+    table.lb-table td {
+      padding: 14px;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      vertical-align: middle;
+    }
+    table.lb-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .lb-member-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .lb-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #262a36;
+      flex-shrink: 0;
+    }
+    .lb-points {
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .lb-empty {
+      padding: 28px 14px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="lb-wrap">
+    <div class="lb-top-bar">
+      <a class="lb-back-btn" href="/">← Back to Arena</a>
+      <span class="lb-brand">DIGI.LIMITED Official Standings</span>
+    </div>
+
+    <div class="lb-hero">
+      <h1 class="lb-title">Official Leaderboard</h1>
+      <p class="lb-subtitle">Public rankings for Gmail-registered members and their available points.</p>
+    </div>
+
+    <div class="lb-panel">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Member</th>
+            <th>Track</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody id="officialLeaderboardBody">
+          <tr>
+            <td colspan="4" class="lb-empty">Loading official standings...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (async function() {
+      const tbody = document.getElementById("officialLeaderboardBody");
+      function esc(str) {
+        return String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+      try {
+        const res = await fetch("/api/leaderboard", { cache: "no-store" });
+        const data = await res.json();
+        const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="lb-empty">No Gmail-registered members on the leaderboard yet. Sign in with Google to register.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map((row) => {
+          const avatarHtml = row.picture
+            ? '<img class="lb-avatar" src="' + esc(row.picture) + '" alt="">'
+            : '<span class="lb-avatar" style="display:inline-block;"></span>';
+          return '<tr>' +
+            '<td><strong>#' + esc(row.rank) + '</strong></td>' +
+            '<td><div class="lb-member-cell">' + avatarHtml + '<span>' + esc(row.name) + '</span></div></td>' +
+            '<td>' + esc(row.track || "Open Track") + '</td>' +
+            '<td class="lb-points">' + Number(row.points || 0) + ' pts</td>' +
+          '</tr>';
+        }).join("");
+      } catch (_) {
+        tbody.innerHTML = '<tr><td colspan="4" class="lb-empty">Could not load leaderboard right now.</td></tr>';
+      }
+    })();
+  </script>
+</body>
+</html>
