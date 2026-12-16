@@ -521,6 +521,7 @@
     .local-phone-input { flex: 1; min-width: 0; }
 
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="bg-animated"></div>
@@ -1181,5 +1182,67 @@
     });
     restoreSession();
   </script>
+
+<script>
+(function() {
+  const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
+  const AUTH_URL = window.location.origin + "/api/auth/google";
+  const statusEl = document.getElementById("loginStatus");
+  const modalEl = document.getElementById("loginModal");
+
+  function setMsg(msg, type) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.className = "status-msg" + (type ? " " + type : "");
+  }
+
+  async function onGoogleAuth(response) {
+    try {
+      setMsg("Signing in with Google...", "");
+      const res = await fetch(AUTH_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setMsg(data.error || "Google sign-in failed.", "error");
+        return;
+      }
+      localStorage.setItem("digi_user", JSON.stringify(data.user));
+      setMsg("Signed in as " + data.user.email, "success");
+      if (modalEl) modalEl.classList.remove("open");
+    } catch (e) {
+      setMsg("Network error during Google sign-in.", "error");
+    }
+  }
+
+  function mountBtn() {
+    const target = document.getElementById("g_id_signin") || (modalEl && modalEl.querySelector(".modal-card"));
+    if (!target || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
+    let box = document.getElementById("digi_google_btn");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "digi_google_btn";
+      box.style.marginTop = "14px";
+      target.appendChild(box);
+    }
+    if (!box.dataset.done) {
+      box.dataset.done = "1";
+      window.google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onGoogleAuth });
+      window.google.accounts.id.renderButton(box, { theme: "filled_black", size: "large", shape: "pill" });
+    }
+    return true;
+  }
+
+  window.addEventListener("load", () => {
+    if (!mountBtn()) {
+      const t = setInterval(() => { if (mountBtn()) clearInterval(t); }, 250);
+      setTimeout(() => clearInterval(t), 8000);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

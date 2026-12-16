@@ -1,16 +1,10 @@
+const { OAuth2Client } = require("google-auth-library");
 const path = require("path");
 const crypto = require("crypto");
 const express = require("express");
 const qrcode = require("qrcode-terminal");
 const { Boom } = require("@hapi/boom");
 const P = require("pino");
-const {
-  default: makeWASocket,
-  useMultiFileAuthState,
-  fetchLatestBaileysVersion,
-  DisconnectReason
-} = require("@whiskeysockets/baileys");
-
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -43,65 +37,8 @@ function normalizePhoneDigits(phoneOrObj, maybeCountryCode) {
 
 let pairingRequested = false;
 
-async function startWhatsApp() {
-  if (process.env.WA_AUTH_BUNDLE && !require("fs").existsSync("./auth_digi_wa/creds.json")) {
-    require("fs").mkdirSync("./auth_digi_wa", { recursive: true });
-    const files = JSON.parse(Buffer.from(process.env.WA_AUTH_BUNDLE, "base64").toString("utf8"));
-    for (const [name, content] of Object.entries(files)) {
-      require("fs").writeFileSync("./auth_digi_wa/" + name, content, "utf8");
-    }
-  }
-  const { state, saveCreds } = await useMultiFileAuthState("./auth_digi_wa");
-  const { version } = await fetchLatestBaileysVersion();
-  const pairingPhone = normalizePhoneDigits(process.env.WA_PAIRING_PHONE || "09033641117");
 
-  const sock = makeWASocket({
-    version,
-    auth: state,
-    logger: P({ level: "silent" }),
-    browser: ["Ubuntu", "Chrome", "22.04.4"]
-  });
-
-  waSocket = sock;
-  sock.ev.on("creds.update", saveCreds);
-
-  if (pairingPhone && !state.creds.registered && !pairingRequested && typeof sock.requestPairingCode === "function") {
-    pairingRequested = true;
-    setTimeout(async () => {
-      try {
-        const pairCode = await sock.requestPairingCode(pairingPhone);
-        console.log("\n==========================================");
-        console.log("PAIRING CODE FOR +" + pairingPhone + ":", pairCode);
-        console.log("==========================================\n");
-      } catch (err) {
-        pairingRequested = false;
-        console.error("Pairing code error:", err && err.message ? err.message : err);
-      }
-    }, 3000);
-  }
-
-  sock.ev.on("connection.update", ({ connection, lastDisconnect, qr }) => {
-    if (qr && !pairingPhone) {
-      console.log("Scan this WhatsApp QR code:");
-      qrcode.generate(qr, { small: true });
-    }
-    if (connection === "open") {
-      waReady = true;
-      console.log("WhatsApp connected and ready to send 4-digit login codes.");
-    } else if (connection === "close") {
-      waReady = false;
-      pairingRequested = false;
-      const statusCode =
-        lastDisconnect && lastDisconnect.error instanceof Boom
-          ? lastDisconnect.error.output && lastDisconnect.error.output.statusCode
-          : null;
-      const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      console.log("WhatsApp connection closed. Reconnecting:", shouldReconnect);
-      if (shouldReconnect) startWhatsApp();
-    }
-  });
-}
-
+async function startWhatsApp() { return null; }
 async function sendViaWhatsApp(digits, code) {
   if (!waSocket || !waReady) {
     return null;
@@ -214,6 +151,39 @@ app.post("/api/verify-code", (req, res) => {
 
 app.get("/", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
+});
+
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const credential = req.body && (req.body.credential || req.body.token || req.body.idToken);
+    if (!credential) {
+      return res.status(400).json({ ok: false, error: "Missing Google credential token." });
+    }
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: GOOGLE_CLIENT_ID
+    });
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email) {
+      return res.status(401).json({ ok: false, error: "Invalid Google token payload." });
+    }
+    return res.json({
+      ok: true,
+      user: {
+        id: payload.sub,
+        email: payload.email,
+        name: payload.name || payload.email.split("@")[0],
+        picture: payload.picture || ""
+      }
+    });
+  } catch (err) {
+    console.error("Google sign-in error:", err && err.message ? err.message : err);
+    return res.status(401).json({ ok: false, error: "Google token verification failed." });
+  }
 });
 
 app.listen(PORT, () => {
