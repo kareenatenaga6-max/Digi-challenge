@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5-Minute Blitz: Ship Fast — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.8);
+      --bg-elevated: rgba(34, 18, 27, 0.88);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --err: #f87171;
+      --tok-kw: #f472b6;
+      --tok-str: #86efac;
+      --tok-num: #fcd34d;
+      --tok-cmt: #64748b;
+      --tok-fn: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.25), transparent 72%),
+        radial-gradient(circle at 84% 24%, rgba(190, 24, 93, 0.15), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 72px;
+    }
+
+    .wrap { max-width: 1000px; margin: 0 auto; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; margin-bottom: 20px; }
+
+    .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+    .intro-head h1 span { color: #f43f5e; }
+    .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 68ch; margin-bottom: 22px; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+    .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
+
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 0.81rem; color: var(--text-mid); }
+    .clean-list li strong { color: var(--text-hi); }
+
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+    .btn-run { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+
+    .hidden { display: none !important; }
+
+    .blitz-hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 20px; padding: 16px 20px; margin-bottom: 20px; }
+    .hud-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-mid); }
+    .hud-meta strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+
+    .big-clock { font-size: clamp(1.55rem, 4.5vw, 2.25rem); font-weight: 900; font-variant-numeric: tabular-nums; color: #ffffff; background: var(--crimson-soft); padding: 8px 18px; border-radius: 16px; letter-spacing: 0.04em; }
+
+    @keyframes blitzPulse {
+      0%, 100% { background: rgba(225, 29, 72, 0.22); color: #fda4af; transform: scale(1); }
+      50% { background: rgba(244, 63, 94, 0.45); color: #ffffff; transform: scale(1.03); }
+    }
+
+    .big-clock.urgent { animation: blitzPulse 1.1s ease-in-out infinite; }
+
+    .cat-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cat-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .cat-btn.active { background: var(--crimson); color: #ffffff; }
+
+    .task-title { font-size: 1.35rem; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+    .task-desc { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 14px; }
+    .sig-box { background: var(--bg-elevated); border-radius: 14px; padding: 12px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; color: var(--rose); margin-bottom: 18px; }
+
+    .editor-shell { position: relative; width: 100%; min-height: 250px; background: #070406; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+    .code-layer, textarea.blitz-editor { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.82rem; line-height: 1.55; tab-size: 2; padding: 16px; white-space: pre; overflow-wrap: normal; word-break: normal; }
+    .code-layer { position: relative; min-height: 250px; color: #f8fafc; pointer-events: none; overflow: auto; }
+    textarea.blitz-editor { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fb7185; resize: none; outline: none; overflow: auto; -webkit-text-fill-color: transparent; }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-fn { color: var(--tok-fn); }
+
+    .action-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+
+    .results-panel { background: var(--bg-elevated); border-radius: 18px; padding: 18px; margin-bottom: 18px; }
+    .results-panel h3 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
+    .test-list { display: flex; flex-direction: column; gap: 8px; }
+    .test-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; padding: 10px 14px; font-size: 0.8rem; }
+    .pass-tag { color: var(--ok); font-weight: 800; }
+    .fail-tag { color: var(--err); font-weight: 800; }
+
+    .champs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .champ-card { background: rgba(255, 255, 255, 0.03); border-radius: 14px; padding: 14px; }
+    .champ-card small { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rose); margin-bottom: 4px; }
+    .champ-card strong { display: block; font-size: 0.92rem; color: #ffffff; }
+    .champ-card span { font-size: 0.78rem; color: var(--text-lo); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Arena navigation">
+      <div class="nav-pills">
+        <a href="/" class="nav-btn">← Arena</a>
+        <a href="/bug-hunt" class="nav-btn">Bug Hunt</a>
+        <a href="/output-oracle" class="nav-btn">Output Oracle</a>
+        <a href="/leaderboard" class="nav-btn">Leaderboard</a>
+      </div>
+      <span class="mode-pill">Game 03 • 5-Minute Blitz</span>
+    </nav>
+
+    <section class="panel intro-head" id="blitzIntro">
+      <span class="mode-pill">Hourly Blitz Tournament • 05:00 Clock</span>
+      <h1>5-MINUTE BLITZ: <span>SHIP FAST</span></h1>
+      <p>
+        Five minutes on the clock. One coding challenge. Write a real working function across strings, numbers,
+        arrays, loops, conditionals, basic algorithms, or problem-solving—and pass test cases to earn full or partial score.
+      </p>
+
+      <div class="info-grid">
+        <div class="soft-block">
+          <h2>Challenge Categories</h2>
+          <ul class="clean-list">
+            <li><strong>String Manipulation:</strong> Reversing, formatting &amp; parsing text</li>
+            <li><strong>Number Calculations:</strong> Sums, averages &amp; numeric transforms</li>
+            <li><strong>Arrays:</strong> Filtering, deduplicating &amp; indexing</li>
+            <li><strong>Loops &amp; Conditionals:</strong> Iteration &amp; rule branches</li>
+            <li><strong>Algorithms &amp; Solving:</strong> Search, clamping &amp; logic tasks</li>
+          </ul>
+        </div>
+
+        <div class="soft-block">
+          <h3>Performance Scoring</h3>
+          <ul class="clean-list">
+            <li><strong>Correct solution:</strong> Up to 500 base points scaled by pass ratio</li>
+            <li><strong>All test cases passed:</strong> Full score unlocked</li>
+            <li><strong>Partial test cases:</strong> Partial score for passing tests</li>
+            <li><strong>Fast completion:</strong> Up to +150 speed bonus</li>
+            <li><strong>Efficiency bonus:</strong> Up to +100 bonus for clean/concise code</li>
+          </ul>
+        </div>
+
+        <div class="soft-block">
+          <h3>Tournament Titles</h3>
+          <ul class="clean-list">
+            <li><strong>Hourly Blitz:</strong> Shared 5-minute sprint room every hour</li>
+            <li><strong>Daily Blitz Champion:</strong> Top 24h blitz score</li>
+            <li><strong>Weekly Coding Champion:</strong> Top 7d streak &amp; points</li>
+            <li><strong>Monthly Arena Champion:</strong> Top 30d overall standing</li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn btn-primary" id="startBlitzBtn">ENTER 5-MINUTE BLITZ</button>
+    </section>
+
+    <section class="panel hidden" id="blitzArena">
+      <div class="blitz-hud">
+        <div class="hud-meta">
+          <div>Coder: <strong id="blitzCoder">Guest Coder</strong></div>
+          <div>Wallet: <strong id="blitzWallet">0 🪙</strong></div>
+          <div>Live Score: <strong id="blitzLiveScore">0 pts</strong></div>
+          <div>Hourly Window: <strong id="blitzHourTag">Blitz #1</strong></div>
+        </div>
+        <div class="big-clock" id="blitzClock">05:00</div>
+      </div>
+
+      <div class="cat-pills" id="catPills" role="group" aria-label="Challenge categories">
+        <button type="button" class="cat-btn active" data-cat="ALL">All Categories</button>
+        <button type="button" class="cat-btn" data-cat="String Manipulation">Strings</button>
+        <button type="button" class="cat-btn" data-cat="Number Calculations">Numbers</button>
+        <button type="button" class="cat-btn" data-cat="Arrays">Arrays</button>
+        <button type="button" class="cat-btn" data-cat="Loops">Loops</button>
+        <button type="button" class="cat-btn" data-cat="Conditional statements">Conditionals</button>
+        <button type="button" class="cat-btn" data-cat="Basic algorithms">Algorithms</button>
+        <button type="button" class="cat-btn" data-cat="Simple problem-solving">Problem-Solving</button>
+      </div>
+
+      <div class="task-title" id="taskTitle">Challenge Title</div>
+      <p class="task-desc" id="taskDesc">Challenge description...</p>
+      <div class="sig-box" id="taskSig">function solve(input) { ... }</div>
+
+      <div class="editor-shell">
+        <div id="blitzBackdrop" class="code-layer" aria-hidden="true"></div>
+        <textarea id="blitzEditor" class="blitz-editor" spellcheck="false" aria-label="Blitz code editor"></textarea>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="action-btn btn-run" id="runTestsBtn">RUN CODE</button>
+        <button type="button" class="action-btn btn-primary" id="submitBlitzBtn">SUBMIT SOLUTION</button>
+        <button type="button" class="action-btn btn-secondary" id="newTaskBtn">NEW CHALLENGE →</button>
+      </div>
+
+      <div class="results-panel">
+        <h3 id="resultsSummary">Test Results Panel — Ready</h3>
+        <div class="test-list" id="testList">
+          <div class="test-item"><span>Click <strong>RUN CODE</strong> or <strong>SUBMIT SOLUTION</strong> to execute test cases.</span><span>—</span></div>
+        </div>
+      </div>
+
+      <div class="results-panel">
+        <h3>Blitz Champions Board</h3>
+        <div class="champs-grid">
+          <div class="champ-card">
+            <small>Daily Blitz Champion</small>
+            <strong id="dailyChamp">David Amdii</strong>
+            <span>24h Blitz Leader • 1,420 pts</span>
+          </div>
+          <div class="champ-card">
+            <small>Weekly Coding Champion</small>
+            <strong id="weeklyChamp">Kareen Atenaga</strong>
+            <span>7d Sprint Leader • 4,890 pts</span>
+          </div>
+          <div class="champ-card">
+            <small>Monthly Arena Champion</small>
+            <strong id="monthlyChamp">DIGI.Academy Squad</strong>
+            <span>30d Arena Leader • 16,250 pts</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function() {
+      const CHALLENGES = [
+        {
+          category: "String Manipulation",
+          title: "Reverse a Word",
+          desc: "Write reverseWord(str) that accepts a word or string and returns it reversed.",
+          fnName: "reverseWord",
+          starter: "function reverseWord(str) {\n  // Return str in reverse order\n  return \"\";\n}",
+          tests: [
+            { label: "reverseWord('hello') === 'olleh'", run: (fn) => fn("hello") === "olleh" },
+            { label: "reverseWord('DIGI') === 'IGID'", run: (fn) => fn("DIGI") === "IGID" },
+            { label: "reverseWord('racecar') === 'racecar'", run: (fn) => fn("racecar") === "racecar" },
+            { label: "reverseWord('') === ''", run: (fn) => fn("") === "" }
+          ]
+        },
+        {
+          category: "Number Calculations",
+          title: "Sum of Squares Up To N",
+          desc: "Write sumSquares(n) returning 1^2 + 2^2 + ... + n^2 for n >= 1 (or 0 if n <= 0).",
+          fnName: "sumSquares",
+          starter: "function sumSquares(n) {\n  // Return sum of squares from 1 to n\n  return 0;\n}",
+          tests: [
+            { label: "sumSquares(3) === 14", run: (fn) => fn(3) === 14 },
+            { label: "sumSquares(5) === 55", run: (fn) => fn(5) === 55 },
+            { label: "sumSquares(0) === 0", run: (fn) => fn(0) === 0 },
+            { label: "sumSquares(4) === 30", run: (fn) => fn(4) === 30 }
+          ]
+        },
+        {
+          category: "Arrays",
+          title: "Keep Even Numbers",
+          desc: "Write filterEvens(arr) returning a new array containing only even numbers in order.",
+          fnName: "filterEvens",
+          starter: "function filterEvens(arr) {\n  // Return array of even numbers\n  return [];\n}",
+          tests: [
+            { label: "filterEvens([1,2,3,4,6]) -> [2,4,6]", run: (fn) => JSON.stringify(fn([1, 2, 3, 4, 6])) === "[2,4,6]" },
+            { label: "filterEvens([1,3,5]) -> []", run: (fn) => JSON.stringify(fn([1, 3, 5])) === "[]" },
+            { label: "filterEvens([0,7,8]) -> [0,8]", run: (fn) => JSON.stringify(fn([0, 7, 8])) === "[0,8]" }
+          ]
+        },
+        {
+          category: "Loops",
+          title: "Count Multiples of K",
+          desc: "Write countMultiples(limit, k) counting numbers from 1 to limit (inclusive) divisible by k.",
+          fnName: "countMultiples",
+          starter: "function countMultiples(limit, k) {\n  // Count numbers 1..limit divisible by k\n  return 0;\n}",
+          tests: [
+            { label: "countMultiples(10, 2) === 5", run: (fn) => fn(10, 2) === 5 },
+            { label: "countMultiples(20, 5) === 4", run: (fn) => fn(20, 5) === 4 },
+            { label: "countMultiples(7, 3) === 2", run: (fn) => fn(7, 3) === 2 }
+          ]
+        },
+        {
+          category: "Conditional statements",
+          title: "Grade Classifier",
+          desc: "Write gradeScore(score) returning 'A' (>=90), 'B' (>=80), 'C' (>=70), or 'D' (<70).",
+          fnName: "gradeScore",
+          starter: "function gradeScore(score) {\n  // Return grade letter A, B, C, or D\n  return \"D\";\n}",
+          tests: [
+            { label: "gradeScore(95) === 'A'", run: (fn) => fn(95) === "A" },
+            { label: "gradeScore(82) === 'B'", run: (fn) => fn(82) === "B" },
+            { label: "gradeScore(70) === 'C'", run: (fn) => fn(70) === "C" },
+            { label: "gradeScore(54) === 'D'", run: (fn) => fn(54) === "D" }
+          ]
+        },
+        {
+          category: "Basic algorithms",
+          title: "Find Maximum Value",
+          desc: "Write findMax(nums) returning the largest number in a non-empty array.",
+          fnName: "findMax",
+          starter: "function findMax(nums) {\n  // Return largest element in nums\n  return 0;\n}",
+          tests: [
+            { label: "findMax([4, 19, 2, 11]) === 19", run: (fn) => fn([4, 19, 2, 11]) === 19 },
+            { label: "findMax([-10, -3, -25]) === -3", run: (fn) => fn([-10, -3, -25]) === -3 },
+            { label: "findMax([42]) === 42", run: (fn) => fn([42]) === 42 }
+          ]
+        },
+        {
+          category: "Simple problem-solving",
+          title: "Palindrome Word Check",
+          desc: "Write isPalindrome(word) returning true if word reads the same forward and backward.",
+          fnName: "isPalindrome",
+          starter: "function isPalindrome(word) {\n  // Return true if palindrome else false\n  return false;\n}",
+          tests: [
+            { label: "isPalindrome('level') === true", run: (fn) => fn("level") === true },
+            { label: "isPalindrome('blitz') === false", run: (fn) => fn("blitz") === false },
+            { label: "isPalindrome('noon') === true", run: (fn) => fn("noon") === true }
+          ]
+        }
+      ];
+
+      let selectedCat = "ALL";
+      let taskIdx = 0;
+      let timeLeft = 300;
+      const totalBlitzSec = 300;
+      let clockRef = null;
+      let walletCoins = 0;
+      let bestRunScore = 0;
+      let submittedCleanly = false;
+
+      const blitzIntro = document.getElementById("blitzIntro");
+      const blitzArena = document.getElementById("blitzArena");
+      const startBlitzBtn = document.getElementById("startBlitzBtn");
+      const blitzCoder = document.getElementById("blitzCoder");
+      const blitzWallet = document.getElementById("blitzWallet");
+      const blitzLiveScore = document.getElementById("blitzLiveScore");
+      const blitzHourTag = document.getElementById("blitzHourTag");
+      const blitzClock = document.getElementById("blitzClock");
+      const taskTitle = document.getElementById("taskTitle");
+      const taskDesc = document.getElementById("taskDesc");
+      const taskSig = document.getElementById("taskSig");
+      const blitzBackdrop = document.getElementById("blitzBackdrop");
+      const blitzEditor = document.getElementById("blitzEditor");
+      const runTestsBtn = document.getElementById("runTestsBtn");
+      const submitBlitzBtn = document.getElementById("submitBlitzBtn");
+      const newTaskBtn = document.getElementById("newTaskBtn");
+      const resultsSummary = document.getElementById("resultsSummary");
+      const testList = document.getElementById("testList");
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function highlightJs(src) {
+        const kws = new Set(["function", "return", "if", "else", "for", "while", "let", "const", "var", "true", "false", "new"]);
+        const re = /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+        let out = "", last = 0, m;
+        while ((m = re.exec(src)) !== null) {
+          if (m.index > last) out += escapeHtml(src.slice(last, m.index));
+          const tok = m[0];
+          const nxt = src[m.index + tok.length] || "";
+          if (tok.startsWith("//")) out += '<span class="tok-cmt">' + escapeHtml(tok) + "</span>";
+          else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) out += '<span class="tok-str">' + escapeHtml(tok) + "</span>";
+          else if (/^\d/.test(tok)) out += '<span class="tok-num">' + escapeHtml(tok) + "</span>";
+          else if (kws.has(tok)) out += '<span class="tok-kw">' + escapeHtml(tok) + "</span>";
+          else if (nxt === "(") out += '<span class="tok-fn">' + escapeHtml(tok) + "</span>";
+          else out += escapeHtml(tok);
+          last = m.index + tok.length;
+        }
+        if (last < src.length) out += escapeHtml(src.slice(last));
+        return out + "\n";
+      }
+
+      function syncEditor() {
+        blitzBackdrop.innerHTML = highlightJs(blitzEditor.value);
+        blitzBackdrop.scrollTop = blitzEditor.scrollTop;
+        blitzBackdrop.scrollLeft = blitzEditor.scrollLeft;
+      }
+
+      function setCode(val) {
+        blitzEditor.value = val;
+        syncEditor();
+      }
+
+      blitzEditor.addEventListener("input", syncEditor);
+      blitzEditor.addEventListener("scroll", () => {
+        blitzBackdrop.scrollTop = blitzEditor.scrollTop;
+        blitzBackdrop.scrollLeft = blitzEditor.scrollLeft;
+      });
+
+      function getUser() {
+        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      }
+
+      function setWallet(val) {
+        walletCoins = Math.max(0, Math.round(Number(val || 0)));
+        blitzWallet.textContent = walletCoins + " 🪙";
+        const u = getUser();
+        if (u) { try { localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, u, { points: walletCoins }))); } catch (_) {} }
+      }
+
+      async function syncWallet() {
+        const u = getUser();
+        blitzCoder.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
+        setWallet(u && typeof u.points === "number" ? u.points : 0);
+        if (!u || !u.email) return;
+        try {
+          const res = await fetch("/api/leaderboard", { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.leaderboard)) {
+            const hit = data.leaderboard.find((r) => String(r.email || "").toLowerCase() === String(u.email).toLowerCase() || String(r.name || "") === String(u.name || ""));
+            if (hit && typeof hit.points === "number") setWallet(hit.points);
+          }
+        } catch (_) {}
+      }
+
+      async function creditCoins(pts) {
+        const clean = Math.round(Number(pts || 0));
+        if (clean <= 0) return;
+        setWallet(walletCoins + clean);
+        const u = getUser();
+        if (u && u.email) {
+          try {
+            const res = await fetch("/api/coins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: clean })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.ok && typeof data.points === "number") setWallet(data.points);
+          } catch (_) {}
+        }
+      }
+
+      function pool() {
+        if (selectedCat === "ALL") return CHALLENGES;
+        const list = CHALLENGES.filter((c) => c.category === selectedCat);
+        return list.length ? list : CHALLENGES;
+      }
+
+      function currentChallenge() {
+        const p = pool();
+        return p[taskIdx % p.length];
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, sec);
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }
+
+      function startFiveMinClock() {
+        clearInterval(clockRef);
+        timeLeft = totalBlitzSec;
+        submittedCleanly = false;
+        blitzClock.classList.remove("urgent");
+        blitzClock.textContent = formatClock(timeLeft);
+        const hr = new Date().getHours();
+        blitzHourTag.textContent = "Hourly Blitz #" + (hr + 1);
+
+        clockRef = setInterval(() => {
+          if (submittedCleanly) { clearInterval(clockRef); return; }
+          timeLeft -= 1;
+          blitzClock.textContent = formatClock(timeLeft);
+          if (timeLeft <= 30 && timeLeft > 0) {
+            blitzClock.classList.add("urgent");
+          }
+          if (timeLeft <= 0) {
+            clearInterval(clockRef);
+            blitzClock.classList.remove("urgent");
+            resultsSummary.textContent = "5:00 Blitz Clock Expired — Run tests or start a new challenge.";
+          }
+        }, 1000);
+      }
+
+      function loadChallenge() {
+        const c = currentChallenge();
+        taskTitle.textContent = c.title;
+        taskDesc.textContent = c.desc;
+        taskSig.textContent = "Category: " + c.category + " • Target Function: " + c.fnName + "(...)";
+        setCode(c.starter);
+        resultsSummary.textContent = "Test Results Panel — " + c.tests.length + " test cases ready";
+        testList.innerHTML = c.tests.map((t) =>
+          '<div class="test-item"><span>' + escapeHtml(t.label) + '</span><span>Pending</span></div>'
+        ).join("");
+      }
+
+      function evaluateSolution(isFinalSubmit) {
+        const c = currentChallenge();
+        let fn = null;
+        try {
+          const factory = new Function(blitzEditor.value + "\nreturn typeof " + c.fnName + " === 'function' ? " + c.fnName + " : null;");
+          fn = factory();
+        } catch (err) {
+          resultsSummary.textContent = "Syntax / Runtime Error";
+          testList.innerHTML = '<div class="test-item"><span class="fail-tag">' + escapeHtml(err.message || "Code error") + '</span><span class="fail-tag">0 Passed</span></div>';
+          return { passed: 0, total: c.tests.length, score: 0 };
+        }
+
+        if (typeof fn !== "function") {
+          resultsSummary.textContent = "Missing function " + c.fnName;
+          testList.innerHTML = '<div class="test-item"><span class="fail-tag">Define function ' + escapeHtml(c.fnName) + '</span><span class="fail-tag">0 Passed</span></div>';
+          return { passed: 0, total: c.tests.length, score: 0 };
+        }
+
+        let passed = 0;
+        const rows = c.tests.map((t) => {
+          let ok = false;
+          try { ok = Boolean(t.run(fn)); } catch (_) { ok = false; }
+          if (ok) passed += 1;
+          return '<div class="test-item"><span>' + escapeHtml(t.label) + '</span><span class="' + (ok ? "pass-tag" : "fail-tag") + '">' + (ok ? "PASS" : "FAIL") + '</span></div>';
+        });
+
+        const total = c.tests.length;
+        const ratio = total > 0 ? passed / total : 0;
+        const perfPts = Math.round(500 * ratio);
+        const speedBonus = passed > 0 ? Math.round(Math.max(0, Math.min(1, timeLeft / totalBlitzSec)) * 150) : 0;
+        const compactBonus = (passed === total && blitzEditor.value.trim().length <= 260) ? 100 : 0;
+        const score = perfPts + speedBonus + compactBonus;
+
+        resultsSummary.textContent =
+          (passed === total ? "ALL TEST CASES PASSED — Full Score: " : "PARTIAL SCORE: ") +
+          score + " pts (" + passed + "/" + total + " passed • +" + speedBonus + " speed • +" + compactBonus + " efficiency)";
+        testList.innerHTML = rows.join("");
+
+        if (isFinalSubmit && score > 0 && !submittedCleanly) {
+          submittedCleanly = true;
+          clearInterval(clockRef);
+          blitzClock.classList.remove("urgent");
+          bestRunScore += score;
+          blitzLiveScore.textContent = bestRunScore + " pts";
+          creditCoins(score);
+        }
+
+        return { passed, total, score };
+      }
+
+      startBlitzBtn.addEventListener("click", async () => {
+        await syncWallet();
+        blitzIntro.classList.add("hidden");
+        blitzArena.classList.remove("hidden");
+        taskIdx = Math.floor(Math.random() * CHALLENGES.length);
+        loadChallenge();
+        startFiveMinClock();
+      });
+
+      document.querySelectorAll("#catPills .cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#catPills .cat-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedCat = btn.getAttribute("data-cat");
+          taskIdx = 0;
+          loadChallenge();
+        });
+      });
+
+      runTestsBtn.addEventListener("click", () => evaluateSolution(false));
+      submitBlitzBtn.addEventListener("click", () => evaluateSolution(true));
+      newTaskBtn.addEventListener("click", () => {
+        taskIdx += 1;
+        loadChallenge();
+      });
+    })();
+  </script>
+</body>
+</html>

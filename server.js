@@ -263,6 +263,11 @@ app.get("/output-oracle", (req, res) => {
   res.sendFile(path.join(__dirname, "output-oracle.html"));
 });
 
+
+app.get("/blitz", (req, res) => {
+  res.sendFile(path.join(__dirname, "blitz.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });
