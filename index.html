@@ -699,6 +699,200 @@
   }
 </style>
 
+<style id="digi-main-polish-style">
+  :root {
+    --polish-crimson: #e11d48;
+    --polish-crimson-glow: rgba(225, 29, 72, 0.28);
+    --polish-surface: rgba(20, 12, 16, 0.84);
+    --polish-surface-elevated: rgba(30, 17, 23, 0.94);
+    --polish-border: rgba(255, 255, 255, 0.1);
+  }
+
+  .container {
+    padding-top: 22px;
+    padding-bottom: 48px;
+  }
+
+  header {
+    padding-right: 54px;
+    margin-bottom: 10px;
+  }
+
+  .brand {
+    letter-spacing: 0.08em;
+    font-weight: 800;
+  }
+
+  .tag {
+    margin-top: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+  }
+
+  #digiGoogleAuthSlot {
+    top: 18px !important;
+    right: 16px !important;
+  }
+
+  .digi-g-only-btn,
+  .digi-g-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    transition: transform 0.16s ease, background 0.16s ease;
+  }
+
+  .digi-g-only-btn:hover,
+  .digi-g-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  #digiGreenProfileSlot {
+    margin: 14px 0 22px 0 !important;
+  }
+
+  #digiLeftProfile {
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    background: var(--polish-surface);
+    border: 1px solid var(--polish-border) !important;
+    gap: 11px !important;
+    backdrop-filter: blur(10px);
+  }
+
+  #digiLeftProfile .digi-dp-box {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  #digiLeftProfile .digi-dp-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  }
+
+  #digiLeftProfile .digi-dp-change {
+    background: var(--polish-crimson) !important;
+    color: #ffffff !important;
+    font-size: 8.5px !important;
+    letter-spacing: 0.04em;
+    padding: 2px 5px !important;
+    right: -4px !important;
+    bottom: -2px !important;
+  }
+
+  #digiLeftProfile .digi-name-bold {
+    font-size: 0.96rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    color: #ffffff !important;
+  }
+
+  #digiEditPencilBtn {
+    opacity: 0.82;
+    transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  }
+
+  #digiEditPencilBtn:hover {
+    opacity: 1;
+    transform: scale(1.08);
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .hero {
+    padding-top: 8px;
+    padding-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.15rem, 7.5vw, 3.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  .hero p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    max-width: 58ch;
+    margin-bottom: 24px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn {
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 55%, #be123c 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px var(--polish-crimson-glow) !important;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.22) !important;
+  }
+
+  .section-title {
+    margin-top: 34px;
+    margin-bottom: 16px;
+    letter-spacing: -0.015em;
+  }
+
+  .card {
+    background: var(--polish-surface);
+    border: 1px solid var(--polish-border) !important;
+    border-radius: 16px;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    background: var(--polish-surface-elevated);
+    border-color: rgba(225, 29, 72, 0.35) !important;
+  }
+
+  .board-wrap {
+    background: var(--polish-surface);
+    border: 1px solid var(--polish-border) !important;
+    border-radius: 18px;
+  }
+
+  #digiAshLogoutBtn {
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  #digiAshLogoutBtn:hover {
+    transform: translateY(-1px);
+  }
+</style>
 </head>
 <body>
   <div class="bg-animated"></div>
