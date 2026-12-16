@@ -522,6 +522,102 @@
 
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style id="digi-google-main-style">
+  #digiLeftProfile {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  #digiLeftProfile .digi-dp-box {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #digiLeftProfile .digi-dp-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #1e222d;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+  }
+  #digiLeftProfile .digi-dp-change {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    background: #12151c;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    font-size: 9px;
+    padding: 1px 5px;
+    line-height: 1.2;
+  }
+  #digiLeftProfile .digi-name-bold {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #ffffff;
+    line-height: 1.2;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  }
+  #digiGoogleAuthSlot {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+  }
+  .digi-g-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #ffffff;
+    color: #111318;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+  .digi-g-only-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+  #digiGsiRenderTarget {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+
 </head>
 <body>
   <div class="bg-animated"></div>
@@ -533,16 +629,6 @@
         <div class="brand">DIGI.LIMITED</div>
         <div class="tag">WhatsApp Community Coding Arena</div>
       </div>
-
-      <!-- WhatsApp Login Trigger -->
-      <button type="button" class="wa-login-trigger" id="openLoginBtn">
-        <span class="wa-logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.96 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
-          </svg>
-        </span>
-        <span>Log in with WhatsApp</span>
-      </button>
 
       <!-- Active Group Member Pill (Memory Only) -->
       <div class="member-pill" id="memberPill">
@@ -693,219 +779,6 @@
   </div>
 
   <!-- WhatsApp Group Member Login Modal -->
-  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <div class="modal-card">
-      <button type="button" class="modal-close" id="closeLoginBtn" aria-label="Close">✕</button>
-
-      <div class="modal-header">
-        <span class="wa-logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.96 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
-          </svg>
-        </span>
-        <div>
-          <h3 id="loginTitle">WhatsApp Group Login</h3>
-        </div>
-      </div>
-
-      <p class="modal-sub">
-        Enter your WhatsApp or SMS phone number registered in the DIGI.LIMITED group to receive a 4-digit verification code.
-      </p>
-
-      <label class="field-label" for="waPhoneInput">WhatsApp / Phone Number (with country code)</label>
-      <select class="country-select" id="countrySelect" aria-label="Select your country">
-        <option value="93">Afghanistan (+93)</option>
-        <option value="355">Albania (+355)</option>
-        <option value="213">Algeria (+213)</option>
-        <option value="376">Andorra (+376)</option>
-        <option value="244">Angola (+244)</option>
-        <option value="54">Argentina (+54)</option>
-        <option value="374">Armenia (+374)</option>
-        <option value="61">Australia (+61)</option>
-        <option value="43">Austria (+43)</option>
-        <option value="994">Azerbaijan (+994)</option>
-        <option value="973">Bahrain (+973)</option>
-        <option value="880">Bangladesh (+880)</option>
-        <option value="375">Belarus (+375)</option>
-        <option value="32">Belgium (+32)</option>
-        <option value="229">Benin (+229)</option>
-        <option value="591">Bolivia (+591)</option>
-        <option value="267">Botswana (+267)</option>
-        <option value="55">Brazil (+55)</option>
-        <option value="359">Bulgaria (+359)</option>
-        <option value="226">Burkina Faso (+226)</option>
-        <option value="257">Burundi (+257)</option>
-        <option value="855">Cambodia (+855)</option>
-        <option value="237">Cameroon (+237)</option>
-        <option value="1">Canada (+1)</option>
-        <option value="238">Cape Verde (+238)</option>
-        <option value="236">Central African Republic (+236)</option>
-        <option value="235">Chad (+235)</option>
-        <option value="56">Chile (+56)</option>
-        <option value="86">China (+86)</option>
-        <option value="57">Colombia (+57)</option>
-        <option value="242">Congo (+242)</option>
-        <option value="243">Congo, DR (+243)</option>
-        <option value="506">Costa Rica (+506)</option>
-        <option value="225">Côte d'Ivoire (+225)</option>
-        <option value="385">Croatia (+385)</option>
-        <option value="53">Cuba (+53)</option>
-        <option value="357">Cyprus (+357)</option>
-        <option value="420">Czech Republic (+420)</option>
-        <option value="45">Denmark (+45)</option>
-        <option value="253">Djibouti (+253)</option>
-        <option value="593">Ecuador (+593)</option>
-        <option value="20">Egypt (+20)</option>
-        <option value="503">El Salvador (+503)</option>
-        <option value="240">Equatorial Guinea (+240)</option>
-        <option value="291">Eritrea (+291)</option>
-        <option value="372">Estonia (+372)</option>
-        <option value="268">Eswatini (+268)</option>
-        <option value="251">Ethiopia (+251)</option>
-        <option value="679">Fiji (+679)</option>
-        <option value="358">Finland (+358)</option>
-        <option value="33">France (+33)</option>
-        <option value="241">Gabon (+241)</option>
-        <option value="220">Gambia (+220)</option>
-        <option value="995">Georgia (+995)</option>
-        <option value="49">Germany (+49)</option>
-        <option value="233">Ghana (+233)</option>
-        <option value="30">Greece (+30)</option>
-        <option value="502">Guatemala (+502)</option>
-        <option value="224">Guinea (+224)</option>
-        <option value="245">Guinea-Bissau (+245)</option>
-        <option value="592">Guyana (+592)</option>
-        <option value="509">Haiti (+509)</option>
-        <option value="504">Honduras (+504)</option>
-        <option value="852">Hong Kong (+852)</option>
-        <option value="36">Hungary (+36)</option>
-        <option value="354">Iceland (+354)</option>
-        <option value="91">India (+91)</option>
-        <option value="62">Indonesia (+62)</option>
-        <option value="98">Iran (+98)</option>
-        <option value="964">Iraq (+964)</option>
-        <option value="353">Ireland (+353)</option>
-        <option value="972">Israel (+972)</option>
-        <option value="39">Italy (+39)</option>
-        <option value="1876">Jamaica (+1876)</option>
-        <option value="81">Japan (+81)</option>
-        <option value="962">Jordan (+962)</option>
-        <option value="7">Kazakhstan (+7)</option>
-        <option value="254">Kenya (+254)</option>
-        <option value="965">Kuwait (+965)</option>
-        <option value="996">Kyrgyzstan (+996)</option>
-        <option value="856">Laos (+856)</option>
-        <option value="371">Latvia (+371)</option>
-        <option value="961">Lebanon (+961)</option>
-        <option value="266">Lesotho (+266)</option>
-        <option value="231">Liberia (+231)</option>
-        <option value="218">Libya (+218)</option>
-        <option value="370">Lithuania (+370)</option>
-        <option value="352">Luxembourg (+352)</option>
-        <option value="261">Madagascar (+261)</option>
-        <option value="265">Malawi (+265)</option>
-        <option value="60">Malaysia (+60)</option>
-        <option value="223">Mali (+223)</option>
-        <option value="222">Mauritania (+222)</option>
-        <option value="230">Mauritius (+230)</option>
-        <option value="52">Mexico (+52)</option>
-        <option value="373">Moldova (+373)</option>
-        <option value="976">Mongolia (+976)</option>
-        <option value="212">Morocco (+212)</option>
-        <option value="258">Mozambique (+258)</option>
-        <option value="95">Myanmar (+95)</option>
-        <option value="264">Namibia (+264)</option>
-        <option value="977">Nepal (+977)</option>
-        <option value="31">Netherlands (+31)</option>
-        <option value="64">New Zealand (+64)</option>
-        <option value="505">Nicaragua (+505)</option>
-        <option value="227">Niger (+227)</option>
-        <option value="234" selected>Nigeria (+234)</option>
-        <option value="47">Norway (+47)</option>
-        <option value="968">Oman (+968)</option>
-        <option value="92">Pakistan (+92)</option>
-        <option value="507">Panama (+507)</option>
-        <option value="675">Papua New Guinea (+675)</option>
-        <option value="595">Paraguay (+595)</option>
-        <option value="51">Peru (+51)</option>
-        <option value="63">Philippines (+63)</option>
-        <option value="48">Poland (+48)</option>
-        <option value="351">Portugal (+351)</option>
-        <option value="974">Qatar (+974)</option>
-        <option value="40">Romania (+40)</option>
-        <option value="7">Russia (+7)</option>
-        <option value="250">Rwanda (+250)</option>
-        <option value="966">Saudi Arabia (+966)</option>
-        <option value="221">Senegal (+221)</option>
-        <option value="381">Serbia (+381)</option>
-        <option value="232">Sierra Leone (+232)</option>
-        <option value="65">Singapore (+65)</option>
-        <option value="421">Slovakia (+421)</option>
-        <option value="386">Slovenia (+386)</option>
-        <option value="252">Somalia (+252)</option>
-        <option value="27">South Africa (+27)</option>
-        <option value="82">South Korea (+82)</option>
-        <option value="211">South Sudan (+211)</option>
-        <option value="34">Spain (+34)</option>
-        <option value="94">Sri Lanka (+94)</option>
-        <option value="249">Sudan (+249)</option>
-        <option value="268">Swaziland (+268)</option>
-        <option value="46">Sweden (+46)</option>
-        <option value="41">Switzerland (+41)</option>
-        <option value="963">Syria (+963)</option>
-        <option value="886">Taiwan (+886)</option>
-        <option value="255">Tanzania (+255)</option>
-        <option value="66">Thailand (+66)</option>
-        <option value="228">Togo (+228)</option>
-        <option value="216">Tunisia (+216)</option>
-        <option value="90">Turkey (+90)</option>
-        <option value="256">Uganda (+256)</option>
-        <option value="380">Ukraine (+380)</option>
-        <option value="971">United Arab Emirates (+971)</option>
-        <option value="44">United Kingdom (+44)</option>
-        <option value="1">United States (+1)</option>
-        <option value="598">Uruguay (+598)</option>
-        <option value="998">Uzbekistan (+998)</option>
-        <option value="58">Venezuela (+58)</option>
-        <option value="84">Vietnam (+84)</option>
-        <option value="967">Yemen (+967)</option>
-        <option value="260">Zambia (+260)</option>
-        <option value="263">Zimbabwe (+263)</option>
-      </select>
-      <div class="phone-row">
-        <span class="dial-badge" id="dialCodeBadge">+234</span>
-        <input
-          type="tel"
-          id="waPhoneInput"
-          class="phone-input local-phone-input"
-          placeholder="08029580490"
-          inputmode="numeric"
-          maxlength="11"
-          autocomplete="tel-national"
-        />
-      </div>
-
-      <button type="button" class="btn btn-primary" id="requestCodeBtn" style="width: 100%;">
-        Request code
-      </button>
-
-      <!-- 4-Digit Verification Bars -->
-      <div class="otp-section" id="otpSection">
-        <label class="field-label">Enter the 4-digit code sent to your number</label>
-        <div class="otp-bars" id="otpBars">
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-bar" aria-label="Digit 1" />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-bar" aria-label="Digit 2" />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-bar" aria-label="Digit 3" />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-bar" aria-label="Digit 4" />
-        </div>
-        <button type="button" class="btn btn-secondary" id="verifyCodeBtn" style="width: 100%;">
-          Verify &amp; Enter Arena
-        </button>
-      </div>
-
-      <div class="status-msg" id="loginStatus"></div>
-    </div>
-  </div>
 
   <script>
     // Set your external backend endpoint URL here when ready, e.g.:
@@ -913,332 +786,145 @@
     const VERIFY_API_URL = "https://digi-challenge-vn0g.onrender.com/api/verify-code";
     const OTP_API_URL = "https://digi-challenge-vn0g.onrender.com/api/request-code";
 
-    // In-memory state only (no localStorage or sessionStorage)
-    const arenaSession = {
-      phone: null,
-      expectedCode: null,
-      loggedIn: false
-    };
-
-    const loginModal = document.getElementById("loginModal");
-    const openLoginBtn = document.getElementById("openLoginBtn");
-    const closeLoginBtn = document.getElementById("closeLoginBtn");
-    const waPhoneInput = document.getElementById("waPhoneInput");
-
-    const countrySelect = document.getElementById("countrySelect");
-    const dialCodeBadge = document.getElementById("dialCodeBadge");
-
-    function getSelectedDialCode() {
-      return String((countrySelect && countrySelect.value) || "234").replace(/\D/g, "") || "234";
-    }
-
-    function getSanitizedLocalDigits() {
-      return String((waPhoneInput && waPhoneInput.value) || "").replace(/\D/g, "").slice(0, 11);
-    }
-
-    function buildInternationalPhone() {
-      const dial = getSelectedDialCode();
-      let local = getSanitizedLocalDigits();
-      if (local.startsWith("0")) {
-        local = local.slice(1);
-      }
-      return local ? "+" + dial + local : "";
-    }
-
-    function syncDialUI() {
-      const dial = getSelectedDialCode();
-      if (dialCodeBadge) dialCodeBadge.textContent = "+" + dial;
-      if (waPhoneInput) {
-        const cleaned = getSanitizedLocalDigits();
-        if (waPhoneInput.value !== cleaned) waPhoneInput.value = cleaned;
-      }
-    }
-
-    if (countrySelect) {
-      countrySelect.addEventListener("change", syncDialUI);
-    }
-    if (waPhoneInput) {
-      waPhoneInput.addEventListener("input", syncDialUI);
-    }
-    syncDialUI();
-
-    const requestCodeBtn = document.getElementById("requestCodeBtn");
-    const otpSection = document.getElementById("otpSection");
-    const otpInputs = Array.from(document.querySelectorAll(".otp-bar"));
-    const verifyCodeBtn = document.getElementById("verifyCodeBtn");
-    const loginStatus = document.getElementById("loginStatus");
-    const memberPill = document.getElementById("memberPill");
-    const memberLabel = document.getElementById("memberLabel");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const arenaStatus = document.getElementById("arenaStatus");
-    const leaderboardBody = document.getElementById("leaderboardBody");
+    </script>
 
 
-    const SESSION_STORAGE_KEY = "digi_challenge_member_session";
-
-    function applyLoggedInUI(phone, masked) {
-      openLoginBtn.style.display = "none";
-      memberLabel.textContent = "Group Member (" + masked + ")";
-      memberPill.classList.add("active");
-
-      arenaStatus.innerHTML =
-        "<strong>Verified Group Session Active:</strong> Logged in as <strong>" +
-        phone +
-        "</strong>. Your group points and challenge entries are active for this session.";
-      arenaStatus.classList.add("active");
-
-      const existingRow = document.getElementById("activeMemberRow");
-      if (!existingRow) {
-        const row = document.createElement("tr");
-        row.id = "activeMemberRow";
-        row.innerHTML =
-          "<td>4</td><td>" + masked + " (You)</td><td>Active Group Member</td><td>0 pts</td>";
-        leaderboardBody.appendChild(row);
-      }
-    }
-
-    function restoreSession() {
-      try {
-        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved && saved.loggedIn && saved.phone && saved.masked) {
-          arenaSession.phone = saved.phone;
-          arenaSession.loggedIn = true;
-          applyLoggedInUI(saved.phone, saved.masked);
-        }
-      } catch (_) {}
-    }
-
-    function setStatus(msg, type = "") {
-      loginStatus.textContent = msg;
-      loginStatus.className = "status-msg" + (type ? " " + type : "");
-    }
-
-    function getEndpointUrl() {
-      const configured = String(OTP_API_URL || "").trim();
-      if (configured) return configured;
-      return "/api/request-code";
-    }
-
-    openLoginBtn.addEventListener("click", () => {
-      loginModal.classList.add("open");
-      waPhoneInput.focus();
-    });
-
-    closeLoginBtn.addEventListener("click", () => {
-      loginModal.classList.remove("open");
-    });
-
-    loginModal.addEventListener("click", (e) => {
-      if (e.target === loginModal) loginModal.classList.remove("open");
-    });
-
-    // Request 4-digit code via external API URL (or /api/request-code), with preview PIN fallback
-    requestCodeBtn.addEventListener("click", async () => {
-      const localDigits = getSanitizedLocalDigits();
-      const rawPhone = buildInternationalPhone();
-
-      if (!localDigits || localDigits.length < 7 || localDigits.length > 11 || !rawPhone) {
-        setStatus("Select your country and enter a valid WhatsApp number (up to 11 digits).", "error");
-        return;
-      }
-
-      requestCodeBtn.disabled = true;
-      requestCodeBtn.textContent = "Sending code...";
-      setStatus("");
-
-      try {
-        const res = await fetch(getEndpointUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            countryCode: getSelectedDialCode(),
-            localPhone: localDigits,
-            phone: rawPhone
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-
-        requestCodeBtn.disabled = false;
-
-        if (!res.ok || !data.ok) {
-          requestCodeBtn.textContent = "Request code";
-          setStatus(data.error || "Could not send verification code.", "error");
-          return;
-        }
-
-        arenaSession.phone = rawPhone;
-        arenaSession.expectedCode = null;
-        requestCodeBtn.textContent = "Resend code";
-        otpSection.classList.add("visible");
-        otpInputs.forEach((box) => (box.value = ""));
-        otpInputs[0].focus();
-
-        if (data.channel === "whatsapp-baileys") {
-          setStatus("4-digit code sent to " + rawPhone + " via WhatsApp.", "success");
-        } else {
-          setStatus("Code queued for " + rawPhone + " (check server logs if WhatsApp is not linked yet).", "success");
-        }
-      } catch (err) {
-        requestCodeBtn.disabled = false;
-        requestCodeBtn.textContent = "Request code";
-        setStatus("Request failed: " + (err && err.message ? err.message : "Network error"), "error");
-      }
-    });
-
-    // Auto-advance & backspace across the 4 OTP bars
-    otpInputs.forEach((input, idx) => {
-      input.addEventListener("input", (e) => {
-        const val = e.target.value.replace(/\D/g, "");
-        e.target.value = val.slice(-1);
-        if (e.target.value && idx < otpInputs.length - 1) {
-          otpInputs[idx + 1].focus();
-        }
-        if (otpInputs.every((b) => b.value.length === 1)) {
-          verifyCode();
-        }
-      });
-
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !e.target.value && idx > 0) {
-          otpInputs[idx - 1].focus();
-        }
-      });
-    });
-
-    async function verifyCode() {
-      const entered = otpInputs.map((b) => b.value).join("");
-      if (entered.length < 4) {
-        setStatus("Fill all 4 code bars.", "error");
-        return;
-      }
-
-      const phone = arenaSession.phone || String(waPhoneInput.value || "").trim();
-      if (!phone) {
-        setStatus("Enter your phone number and request a code first.", "error");
-        return;
-      }
-
-      verifyCodeBtn.disabled = true;
-      setStatus("Verifying code...", "");
-
-      try {
-        const res = await fetch(VERIFY_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone, code: entered })
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok && data.ok) {
-          const cleanPhone = data.phone || phone;
-          arenaSession.phone = cleanPhone;
-          arenaSession.loggedIn = true;
-          const masked = cleanPhone.slice(0, 4) + "***" + cleanPhone.slice(-3);
-
-          try {
-            localStorage.setItem(
-              SESSION_STORAGE_KEY,
-              JSON.stringify({ loggedIn: true, phone: cleanPhone, masked })
-            );
-          } catch (_) {}
-
-          setStatus("", "");
-          loginModal.classList.remove("open");
-          applyLoggedInUI(cleanPhone, masked);
-        } else {
-          setStatus(data.error || "Code does not match. Check the 4 digits and try again.", "error");
-          otpInputs.forEach((b) => (b.value = ""));
-          otpInputs[0].focus();
-        }
-      } catch (err) {
-        setStatus("Network error while verifying code.", "error");
-      } finally {
-        verifyCodeBtn.disabled = false;
-      }
-    }
-
-    verifyCodeBtn.addEventListener("click", verifyCode);
-
-    logoutBtn.addEventListener("click", () => {
-      arenaSession.phone = null;
-      arenaSession.expectedCode = null;
-      arenaSession.loggedIn = false;
-
-      memberPill.classList.remove("active");
-      openLoginBtn.style.display = "inline-flex";
-      arenaStatus.classList.remove("active");
-      otpSection.classList.remove("visible");
-      waPhoneInput.value = "";
-      setStatus("");
-
-      try {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch (_) {}
-
-      const existingRow = document.getElementById("activeMemberRow");
-      if (existingRow) existingRow.remove();
-    });
-    restoreSession();
-  </script>
-
-<script>
+<script id="digi-google-main-script">
 (function() {
   const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
   const AUTH_URL = window.location.origin + "/api/auth/google";
-  const statusEl = document.getElementById("loginStatus");
-  const modalEl = document.getElementById("loginModal");
+  const G_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.3 7.28 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26C.46 8.2 0 10.04 0 12s.46 3.8 1.26 5.39l4.02-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>`;
 
-  function setMsg(msg, type) {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    statusEl.className = "status-msg" + (type ? " " + type : "");
+  function getUser() {
+    try {
+      const raw = localStorage.getItem("digi_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
   }
 
-  async function onGoogleAuth(response) {
+  function getCustomDp() {
     try {
-      setMsg("Signing in with Google...", "");
+      return localStorage.getItem("digi_custom_dp") || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function openGoogleSignIn() {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      window.google.accounts.id.prompt();
+    }
+  }
+
+  function renderUI() {
+    let leftEl = document.getElementById("digiLeftProfile");
+    if (!leftEl) {
+      leftEl = document.createElement("div");
+      leftEl.id = "digiLeftProfile";
+      document.body.appendChild(leftEl);
+    }
+
+    let rightEl = document.getElementById("digiGoogleAuthSlot");
+    if (!rightEl) {
+      rightEl = document.createElement("div");
+      rightEl.id = "digiGoogleAuthSlot";
+      document.body.appendChild(rightEl);
+    }
+
+    let gsiTarget = document.getElementById("digiGsiRenderTarget");
+    if (!gsiTarget) {
+      gsiTarget = document.createElement("div");
+      gsiTarget.id = "digiGsiRenderTarget";
+      document.body.appendChild(gsiTarget);
+    }
+
+    let picker = document.getElementById("digiDpInput");
+    if (!picker) {
+      picker = document.createElement("input");
+      picker.type = "file";
+      picker.id = "digiDpInput";
+      picker.accept = "image/*";
+      picker.style.display = "none";
+      picker.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            localStorage.setItem("digi_custom_dp", reader.result);
+            renderUI();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      document.body.appendChild(picker);
+    }
+
+    const user = getUser();
+    if (!user) {
+      leftEl.innerHTML = "";
+      rightEl.innerHTML = `<button type="button" class="digi-g-btn" id="digiSignInTrigger">${G_ICON}<span>Sign in</span></button>`;
+      const btn = document.getElementById("digiSignInTrigger");
+      if (btn) btn.addEventListener("click", openGoogleSignIn);
+      return;
+    }
+
+    const dp = getCustomDp() || user.picture || "";
+    const displayName = String(user.name || user.email || "Player").replace(/</g, "&lt;");
+
+    leftEl.innerHTML = `
+      <div class="digi-dp-box" id="digiChangeDpBtn" title="Change profile picture">
+        ${dp ? `<img class="digi-dp-avatar" src="${dp}" alt="Profile picture">` : `<div class="digi-dp-avatar"></div>`}
+        <span class="digi-dp-change">DP</span>
+      </div>
+      <span class="digi-name-bold">${displayName}</span>
+    `;
+    const dpBtn = document.getElementById("digiChangeDpBtn");
+    if (dpBtn) dpBtn.addEventListener("click", () => picker.click());
+
+    rightEl.innerHTML = `<button type="button" class="digi-g-only-btn" id="digiGoogleBadgeBtn" title="Signed in with Google">${G_ICON}</button>`;
+  }
+
+  async function onGoogleCredential(resp) {
+    try {
       const res = await fetch(AUTH_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential: response.credential })
+        body: JSON.stringify({ credential: resp.credential })
       });
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setMsg(data.error || "Google sign-in failed.", "error");
-        return;
-      }
+      if (!res.ok || !data.ok || !data.user) return;
       localStorage.setItem("digi_user", JSON.stringify(data.user));
-      setMsg("Signed in as " + data.user.email, "success");
-      if (modalEl) modalEl.classList.remove("open");
-    } catch (e) {
-      setMsg("Network error during Google sign-in.", "error");
-    }
+      renderUI();
+    } catch (_) {}
   }
 
-  function mountBtn() {
-    const target = document.getElementById("g_id_signin") || (modalEl && modalEl.querySelector(".modal-card"));
-    if (!target || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
-    let box = document.getElementById("digi_google_btn");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "digi_google_btn";
-      box.style.marginTop = "14px";
-      target.appendChild(box);
-    }
-    if (!box.dataset.done) {
-      box.dataset.done = "1";
-      window.google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onGoogleAuth });
-      window.google.accounts.id.renderButton(box, { theme: "filled_black", size: "large", shape: "pill" });
+  function initGsi() {
+    if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+    const host = document.getElementById("digiGsiRenderTarget");
+    if (host && !host.dataset.ready) {
+      host.dataset.ready = "1";
+      window.google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: onGoogleCredential
+      });
+      window.google.accounts.id.renderButton(host, {
+        theme: "filled_black",
+        size: "large"
+      });
     }
     return true;
   }
 
-  window.addEventListener("load", () => {
-    if (!mountBtn()) {
-      const t = setInterval(() => { if (mountBtn()) clearInterval(t); }, 250);
-      setTimeout(() => clearInterval(t), 8000);
+  window.addEventListener("DOMContentLoaded", () => {
+    renderUI();
+    if (!initGsi()) {
+      const iv = setInterval(() => {
+        if (initGsi()) clearInterval(iv);
+      }, 250);
+      setTimeout(() => clearInterval(iv), 8000);
     }
   });
 })();
