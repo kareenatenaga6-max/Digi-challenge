@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bug Hunt: Patch &amp; Conquer — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-dark: #080406;
+      --bg-card: rgba(20, 11, 15, 0.9);
+      --bg-card-alt: rgba(28, 15, 21, 0.94);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --border-crimson: rgba(225, 29, 72, 0.36);
+      --crimson: #e11d48;
+      --crimson-bright: #fb7185;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(225, 29, 72, 0.24), transparent 70%),
+        radial-gradient(circle at 85% 25%, rgba(159, 18, 57, 0.16), transparent 55%),
+        var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 22px 14px 64px;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-crimson);
+    }
+
+    .badge-live {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson-bright);
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid var(--border-crimson);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .intro-hero h1 {
+      font-size: clamp(1.75rem, 5vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin: 10px 0 12px;
+    }
+
+    .intro-hero h1 span {
+      color: #f43f5e;
+    }
+
+    .intro-hero > p {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      max-width: 66ch;
+      margin-bottom: 20px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sub-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .sub-box h2,
+    .sub-box h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--crimson-bright);
+      margin-bottom: 8px;
+    }
+
+    .tier-list,
+    .score-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tier-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tier-lvl {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 11px 18px;
+      transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48 60%, #be123c);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .btn-warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .btn-warn:hover {
+      background: rgba(251, 191, 36, 0.22);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .hud-chip strong {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box {
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--crimson-bright);
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid var(--border-crimson);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .selector-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--crimson);
+      color: #ffffff;
+      border-color: var(--crimson);
+    }
+
+    .case-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .case-brief {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .behaviours-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+
+    .behaviours-box h3 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--crimson-bright);
+      margin-bottom: 8px;
+    }
+
+    .behaviours-box ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .editor-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 230px;
+      background: #0b0709;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      tab-size: 2;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.code-editor:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+    }
+
+    .hint-panel {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-alt);
+    }
+
+    .result-box.pass {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .result-box.fail {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.09);
+    }
+
+    .result-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .result-box.pass .result-title { color: var(--ok); }
+    .result-box.fail .result-title { color: var(--err); }
+
+    .result-exp {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .breakdown-item {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .breakdown-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    .breakdown-item strong {
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Game navigation">
+      <div class="nav-group">
+        <a href="/" class="pill-link">← Arena</a>
+        <a href="/leaderboard" class="pill-link">Leaderboard</a>
+      </div>
+      <span class="badge-live">Game 01 • Bug Hunt</span>
+    </nav>
+
+    <section class="card intro-hero" id="introScreen">
+      <span class="badge-live">Detective Code Mode</span>
+      <h1>BUG HUNT: <span>PATCH &amp; CONQUER</span></h1>
+      <p>
+        Investigate faulty code snippets like a sharp systems detective. Inspect expected behaviors,
+        spot syntax slips, logic traps, or multi-bug interactions, patch the code, and submit before time runs out.
+      </p>
+
+      <div class="meta-grid">
+        <div class="sub-box">
+          <h2>Difficulty Levels</h2>
+          <ul class="tier-list">
+            <li class="tier-row"><span class="tier-lvl">Beginner</span><span>Simple syntax errors</span></li>
+            <li class="tier-row"><span class="tier-lvl">Intermediate</span><span>Logical errors</span></li>
+            <li class="tier-row"><span class="tier-lvl">Advanced</span><span>Multiple interacting bugs</span></li>
+            <li class="tier-row"><span class="tier-lvl">Expert</span><span>Complex debugging scenarios</span></li>
+          </ul>
+        </div>
+
+        <div class="sub-box">
+          <h3>Scoring System (Up to 500)</h3>
+          <ul class="score-list">
+            <li>• Correct solution: <strong>300 pts</strong></li>
+            <li>• Fast completion: <strong>Up to 100 bonus pts</strong></li>
+            <li>• No hints used: <strong>+50 bonus pts</strong></li>
+            <li>• First-attempt success: <strong>+50 bonus pts</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="startChallengeBtn">START CHALLENGE</button>
+    </section>
+
+    <section class="card hidden" id="gameScreen">
+      <div class="game-hud">
+        <div class="hud-stats">
+          <div class="hud-chip">Player: <strong id="playerLabel">Guest Coder</strong></div>
+          <div class="hud-chip">Session Score: <strong id="sessionScoreLabel">0</strong></div>
+          <div class="hud-chip">Attempts: <strong id="attemptLabel">1</strong></div>
+        </div>
+        <div class="timer-box" id="timerDisplay">03:00</div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="selector-group" id="difficultyGroup" role="group" aria-label="Difficulty level">
+          <button type="button" class="seg-btn active" data-diff="Beginner">Beginner</button>
+          <button type="button" class="seg-btn" data-diff="Intermediate">Intermediate</button>
+          <button type="button" class="seg-btn" data-diff="Advanced">Advanced</button>
+          <button type="button" class="seg-btn" data-diff="Expert">Expert</button>
+        </div>
+
+        <div class="selector-group" id="languageGroup" role="group" aria-label="Programming language">
+          <button type="button" class="seg-btn active" data-lang="Python">Python</button>
+          <button type="button" class="seg-btn" data-lang="JavaScript">JavaScript</button>
+          <button type="button" class="seg-btn" data-lang="Java">Java</button>
+          <button type="button" class="seg-btn" data-lang="C++">C++</button>
+        </div>
+      </div>
+
+      <div class="case-title" id="caseTitle">Challenge: The Broken Calculator</div>
+      <p class="case-brief" id="caseBrief">
+        A teammate wrote a small calculator helper, but addition is behaving unexpectedly. Inspect the snippet and fix it.
+      </p>
+
+      <div class="behaviours-box">
+        <h3>Expected Behaviours</h3>
+        <ul id="behavioursList"></ul>
+      </div>
+
+      <div class="editor-label-row">
+        <span>Active Language: <strong id="activeLangLabel">Python</strong></span>
+        <span>Edit code below and submit your patch</span>
+      </div>
+      <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Code editor"></textarea>
+
+      <div id="hintPanel" class="hint-panel hidden"></div>
+
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" id="submitFixBtn">SUBMIT FIX</button>
+        <button type="button" class="btn btn-warn" id="hintBtn">HINT (-50 No-Hint Bonus)</button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">RESET CODE</button>
+        <button type="button" class="btn btn-ghost" id="nextCaseBtn">NEXT CASE →</button>
+      </div>
+
+      <div id="resultBox" class="result-box hidden"></div>
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      const CHALLENGES = [
+        {
+          id: "broken-calculator",
+          difficulty: "Beginner",
+          durationSec: 180,
+          title: "Challenge: The Broken Calculator",
+          brief: "A developer wrote a small calculator, but its addition function is returning the wrong result.",
+          behaviours: [
+            "add_numbers(5, 3) / addNumbers(5, 3) must return 8.",
+            "Must add both inputs rather than subtracting them.",
+            "Must keep valid syntax so the function runs cleanly."
+          ],
+          hint: "Check the operator inside the addition function—it is subtracting (a - b) instead of adding (a + b).",
+          explanation: "The function used subtraction (a - b) instead of addition (a + b). Changing '-' to '+' fixes the calculator addition behavior.",
+          snippets: {
+            Python: "def add_numbers(a, b):\n    return a - b\n\nprint(add_numbers(5, 3))",
+            JavaScript: "function addNumbers(a, b) {\n  return a - b;\n}\n\nconsole.log(addNumbers(5, 3));",
+            Java: "public class Main {\n  static int addNumbers(int a, int b) {\n    return a - b;\n  }\n  public static void main(String[] args) {\n    System.out.println(addNumbers(5, 3));\n  }\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint addNumbers(int a, int b) {\n  return a - b;\n}\n\nint main() {\n  cout << addNumbers(5, 3) << endl;\n  return 0;\n}"
+          },
+          validate(code, lang) {
+            const clean = String(code || "");
+            if (lang === "Python") {
+              return /def\s+add_numbers\s*\(\s*a\s*,\s*b\s*\)\s*:\s*\n\s*return\s+a\s*\+\s*b/.test(clean);
+            }
+            if (lang === "JavaScript") {
+              return /function\s+addNumbers\s*\(\s*a\s*,\s*b\s*\)\s*\{\s*return\s+a\s*\+\s*b\s*;?\s*\}/.test(clean);
+            }
+            if (lang === "Java") {
+              return /addNumbers\s*\(\s*int\s+a\s*,\s*int\s+b\s*\)\s*\{[\s\S]*?return\s+a\s*\+\s*b\s*;/.test(clean);
+            }
+            return /addNumbers\s*\(\s*int\s+a\s*,\s*int\s+b\s*\)\s*\{[\s\S]*?return\s+a\s*\+\s*b\s*;/.test(clean);
+          }
+        },
+        {
+          id: "discount-threshold",
+          difficulty: "Intermediate",
+          durationSec: 210,
+          title: "Challenge: VIP Discount Gate",
+          brief: "Orders of 100 or more should qualify for the 20% discount, but high-value orders are currently missing it.",
+          behaviours: [
+            "Applies discount when total >= 100.",
+            "Uses '>' vs '>=' logic accurately at the boundary (100).",
+            "Returns discounted total accurately."
+          ],
+          hint: "Look at the comparison operator checking the minimum order threshold of 100.",
+          explanation: "Using total > 100 skipped orders equal to 100. Changing '>' to '>=' ensures boundary orders of 100 receive the discount.",
+          snippets: {
+            Python: "def apply_discount(total):\n    if total > 100:\n        return total * 0.8\n    return total\n\nprint(apply_discount(100))",
+            JavaScript: "function applyDiscount(total) {\n  if (total > 100) {\n    return total * 0.8;\n  }\n  return total;\n}\n\nconsole.log(applyDiscount(100));",
+            Java: "public class Main {\n  static double applyDiscount(double total) {\n    if (total > 100) {\n      return total * 0.8;\n    }\n    return total;\n  }\n  public static void main(String[] args) {\n    System.out.println(applyDiscount(100));\n  }\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\ndouble applyDiscount(double total) {\n  if (total > 100) {\n    return total * 0.8;\n  }\n  return total;\n}\n\nint main() {\n  cout << applyDiscount(100) << endl;\n  return 0;\n}"
+          },
+          validate(code) {
+            return /total\s*>=\s*100/.test(String(code || ""));
+          }
+        },
+        {
+          id: "array-average-guard",
+          difficulty: "Advanced",
+          durationSec: 240,
+          title: "Challenge: Safe Score Average",
+          brief: "The average calculator crashes or miscalculates when given an empty list or wrong divisor.",
+          behaviours: [
+            "Returns 0 safely when the score collection is empty.",
+            "Divides total sum by the number of elements (not a hardcoded number)."
+          ],
+          hint: "Check both the empty-input guard and the divisor used when computing the mean.",
+          explanation: "A safe average helper guards against empty inputs (returning 0) and divides the sum by the actual count/length of items.",
+          snippets: {
+            Python: "def average_score(scores):\n    total = sum(scores)\n    return total / 3\n\nprint(average_score([]))",
+            JavaScript: "function averageScore(scores) {\n  const total = scores.reduce((a, b) => a + b, 0);\n  return total / 3;\n}\n\nconsole.log(averageScore([]));",
+            Java: "public class Main {\n  static double averageScore(int[] scores) {\n    int sum = 0;\n    for (int s : scores) sum += s;\n    return sum / 3.0;\n  }\n  public static void main(String[] args) {\n    System.out.println(averageScore(new int[]{}));\n  }\n}",
+            "C++": "#include <iostream>\n#include <vector>\nusing namespace std;\n\ndouble averageScore(const vector<int>& scores) {\n  int sum = 0;\n  for (int s : scores) sum += s;\n  return sum / 3.0;\n}\n\nint main() {\n  cout << averageScore({}) << endl;\n  return 0;\n}"
+          },
+          validate(code, lang) {
+            const c = String(code || "");
+            const hasEmptyGuard = /==\s*0|len\s*\(\s*scores\s*\)\s*==\s*0|scores\.length\s*===?\s*0|scores\.empty\s*\(\s*\)/.test(c);
+            const hasDynamicDiv = lang === "Python"
+              ? /\/\s*len\s*\(\s*scores\s*\)/.test(c)
+              : /\/\s*scores\.(length|size\(\))/.test(c);
+            return hasEmptyGuard && hasDynamicDiv;
+          }
+        },
+        {
+          id: "retry-backoff-cap",
+          difficulty: "Expert",
+          durationSec: 270,
+          title: "Challenge: Exponential Retry Cap",
+          brief: "Network retries are doubling endlessly without capping at maxDelay or advancing the attempt counter.",
+          behaviours: [
+            "Caps wait time so delay never exceeds maxDelay.",
+            "Updates/increments delay or attempt progression cleanly."
+          ],
+          hint: "Ensure the delay is capped with min/max bounds and does not stay stuck or exceed maxDelay.",
+          explanation: "Capping the backoff delay prevents runaway retry waits while keeping exponential progression bounded by maxDelay.",
+          snippets: {
+            Python: "def next_delay(delay, max_delay):\n    delay = delay * 2\n    return delay\n\nprint(next_delay(800, 1000))",
+            JavaScript: "function nextDelay(delay, maxDelay) {\n  delay = delay * 2;\n  return delay;\n}\n\nconsole.log(nextDelay(800, 1000));",
+            Java: "public class Main {\n  static int nextDelay(int delay, int maxDelay) {\n    delay = delay * 2;\n    return delay;\n  }\n  public static void main(String[] args) {\n    System.out.println(nextDelay(800, 1000));\n  }\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint nextDelay(int delay, int maxDelay) {\n  delay = delay * 2;\n  return delay;\n}\n\nint main() {\n  cout << nextDelay(800, 1000) << endl;\n  return 0;\n}"
+          },
+          validate(code) {
+            const c = String(code || "");
+            return /min\s*\(|maxDelay|max_delay/.test(c) && (/<=\s*maxDelay|<=\s*max_delay|Math\.min|std::min|min\(/.test(c));
+          }
+        }
+      ];
+
+      let currentDiff = "Beginner";
+      let currentLang = "Python";
+      let currentIndex = 0;
+      let attempts = 1;
+      let hintUsed = false;
+      let sessionScore = 0;
+      let timeLeft = 180;
+      let totalDuration = 180;
+      let timerId = null;
+      let solvedCurrent = false;
+
+      const introScreen = document.getElementById("introScreen");
+      const gameScreen = document.getElementById("gameScreen");
+      const startBtn = document.getElementById("startChallengeBtn");
+      const playerLabel = document.getElementById("playerLabel");
+      const sessionScoreLabel = document.getElementById("sessionScoreLabel");
+      const attemptLabel = document.getElementById("attemptLabel");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const activeLangLabel = document.getElementById("activeLangLabel");
+      const caseTitle = document.getElementById("caseTitle");
+      const caseBrief = document.getElementById("caseBrief");
+      const behavioursList = document.getElementById("behavioursList");
+      const codeEditor = document.getElementById("codeEditor");
+      const hintPanel = document.getElementById("hintPanel");
+      const hintBtn = document.getElementById("hintBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const submitFixBtn = document.getElementById("submitFixBtn");
+      const nextCaseBtn = document.getElementById("nextCaseBtn");
+      const resultBox = document.getElementById("resultBox");
+
+      function loadPlayerName() {
+        try {
+          const raw = localStorage.getItem("digi_user");
+          if (raw) {
+            const u = JSON.parse(raw);
+            if (u && (u.name || u.email)) {
+              playerLabel.textContent = u.name || u.email;
+              return;
+            }
+          }
+        } catch (_) {}
+        playerLabel.textContent = "Guest Coder";
+      }
+
+      function getFilteredChallenges() {
+        const list = CHALLENGES.filter((c) => c.difficulty === currentDiff);
+        return list.length ? list : CHALLENGES;
+      }
+
+      function getActiveChallenge() {
+        const list = getFilteredChallenges();
+        return list[currentIndex % list.length];
+      }
+
+      function formatClock(sec) {
+        const safe = Math.max(0, sec);
+        const m = String(Math.floor(safe / 60)).padStart(2, "0");
+        const s = String(safe % 60).padStart(2, "0");
+        return m + ":" + s;
+      }
+
+      function startTimer(seconds) {
+        clearInterval(timerId);
+        totalDuration = seconds;
+        timeLeft = seconds;
+        timerDisplay.textContent = formatClock(timeLeft);
+        timerId = setInterval(() => {
+          if (solvedCurrent) {
+            clearInterval(timerId);
+            return;
+          }
+          timeLeft -= 1;
+          timerDisplay.textContent = formatClock(timeLeft);
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            showResult(false, "Time expired before a verified fix was submitted. Reset or try another round.", {
+              base: 0, speed: 0, noHint: 0, firstTry: 0, total: 0
+            });
+          }
+        }, 1000);
+      }
+
+      function renderChallenge() {
+        const ch = getActiveChallenge();
+        attempts = 1;
+        hintUsed = false;
+        solvedCurrent = false;
+        attemptLabel.textContent = "1";
+        activeLangLabel.textContent = currentLang;
+        caseTitle.textContent = ch.title + " (" + ch.difficulty + ")";
+        caseBrief.textContent = ch.brief;
+        behavioursList.innerHTML = ch.behaviours.map((b) => "<li>" + b + "</li>").join("");
+        codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
+        hintPanel.textContent = "";
+        hintPanel.classList.add("hidden");
+        resultBox.classList.add("hidden");
+        resultBox.innerHTML = "";
+        startTimer(ch.durationSec || 180);
+      }
+
+      function showResult(passed, explanationText, scoreParts) {
+        resultBox.classList.remove("hidden");
+        resultBox.classList.toggle("pass", passed);
+        resultBox.classList.toggle("fail", !passed);
+        resultBox.innerHTML = `
+          <div class="result-title">${passed ? "Patch Verified — Target Fixed!" : "Patch Rejected — Bug Still Present"}</div>
+          <p class="result-exp">${explanationText}</p>
+          <div class="breakdown-grid">
+            <div class="breakdown-item"><span>Base Fix</span><strong>${scoreParts.base} pts</strong></div>
+            <div class="breakdown-item"><span>Speed Bonus</span><strong>+${scoreParts.speed} pts</strong></div>
+            <div class="breakdown-item"><span>No Hints</span><strong>+${scoreParts.noHint} pts</strong></div>
+            <div class="breakdown-item"><span>First Attempt</span><strong>+${scoreParts.firstTry} pts</strong></div>
+            <div class="breakdown-item"><span>Round Earned</span><strong>${scoreParts.total} pts</strong></div>
+          </div>
+        `;
+      }
+
+      async function syncPointsToServer(pointsEarned) {
+        if (!pointsEarned || pointsEarned <= 0) return;
+        try {
+          const raw = localStorage.getItem("digi_user");
+          if (!raw) return;
+          const u = JSON.parse(raw);
+          if (!u || !u.email) return;
+          await fetch("/api/score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: u.email, points: pointsEarned, game: "bug-hunt" })
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      startBtn.addEventListener("click", () => {
+        loadPlayerName();
+        introScreen.classList.add("hidden");
+        gameScreen.classList.remove("hidden");
+        currentIndex = 0;
+        renderChallenge();
+      });
+
+      document.querySelectorAll("#difficultyGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#difficultyGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentDiff = btn.getAttribute("data-diff");
+          currentIndex = 0;
+          renderChallenge();
+        });
+      });
+
+      document.querySelectorAll("#languageGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLang = btn.getAttribute("data-lang");
+          document.querySelectorAll("#languageGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentLang = nextLang;
+          activeLangLabel.textContent = currentLang;
+          const ch = getActiveChallenge();
+          codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
+        });
+      });
+
+      hintBtn.addEventListener("click", () => {
+        const ch = getActiveChallenge();
+        hintUsed = true;
+        hintPanel.textContent = "Hint: " + ch.hint;
+        hintPanel.classList.remove("hidden");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        const ch = getActiveChallenge();
+        codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
+      });
+
+      nextCaseBtn.addEventListener("click", () => {
+        currentIndex += 1;
+        renderChallenge();
+      });
+
+      submitFixBtn.addEventListener("click", async () => {
+        const ch = getActiveChallenge();
+        const isValid = ch.validate(codeEditor.value, currentLang);
+        if (isValid) {
+          const base = 300;
+          const ratio = Math.max(0, Math.min(1, timeLeft / Math.max(1, totalDuration)));
+          const speed = Math.round(ratio * 100);
+          const noHint = hintUsed ? 0 : 50;
+          const firstTry = attempts === 1 ? 50 : 0;
+          const total = base + speed + noHint + firstTry;
+
+          if (!solvedCurrent) {
+            solvedCurrent = true;
+            clearInterval(timerId);
+            sessionScore += total;
+            sessionScoreLabel.textContent = String(sessionScore);
+            await syncPointsToServer(total);
+          }
+
+          showResult(true, ch.explanation, { base, speed, noHint, firstTry, total });
+        } else {
+          attempts += 1;
+          attemptLabel.textContent = String(attempts);
+          showResult(
+            false,
+            "Your code does not yet satisfy all expected behaviors for " + ch.title + ". Review the logic, inspect edge cases, or open a hint.",
+            { base: 0, speed: 0, noHint: 0, firstTry: 0, total: 0 }
+          );
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

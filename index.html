@@ -1914,5 +1914,28 @@
   });
 })();
 </script>
+<script id="digi-card-nav-script">
+(function() {
+  function wireGameCards() {
+    const cards = document.querySelectorAll("#challengeCards .mode-card, .grid .card");
+    if (!cards.length) return;
+    cards.forEach((card, idx) => {
+      if (card.dataset.gameWired) return;
+      card.dataset.gameWired = "1";
+      card.style.cursor = "pointer";
+      card.addEventListener("click", () => {
+        if (idx === 0) {
+          window.location.href = "/bug-hunt";
+        } else {
+          const titleEl = card.querySelector("h3");
+          const label = titleEl ? titleEl.textContent.trim() : "This game mode";
+          alert(label + " is scheduled next in our game rollout—Bug Hunt: Patch & Conquer is live now!");
+        }
+      });
+    });
+  }
+  window.addEventListener("DOMContentLoaded", wireGameCards);
+})();
+</script>
 </body>
 </html>

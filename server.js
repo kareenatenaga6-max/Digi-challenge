@@ -214,6 +214,11 @@ app.get("/leaderboard", (_req, res) => {
   res.sendFile(path.join(__dirname, "leaderboard.html"));
 });
 
+
+app.get("/bug-hunt", (req, res) => {
+  res.sendFile(path.join(__dirname, "bug-hunt.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });
