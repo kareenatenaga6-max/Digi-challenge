@@ -1035,11 +1035,11 @@
 
     // Request 4-digit code via external API URL (or /api/request-code), with preview PIN fallback
     requestCodeBtn.addEventListener("click", async () => {
-      const rawPhone = waPhoneInput.value.trim();
-      const digitsOnly = rawPhone.replace(/\D/g, "");
+      const localDigits = getSanitizedLocalDigits();
+      const rawPhone = buildInternationalPhone();
 
-      if (digitsOnly.length < 8) {
-        setStatus("Enter a valid phone number with country code.", "error");
+      if (!localDigits || localDigits.length < 7 || localDigits.length > 11 || !rawPhone) {
+        setStatus("Select your country and enter a valid WhatsApp number (up to 11 digits).", "error");
         return;
       }
 
@@ -1051,7 +1051,11 @@
         const res = await fetch(getEndpointUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ countryCode: getSelectedDialCode(), localPhone: localDigits, phone: rawPhone })
+          body: JSON.stringify({
+            countryCode: getSelectedDialCode(),
+            localPhone: localDigits,
+            phone: rawPhone
+          })
         });
         const data = await res.json().catch(() => ({}));
 
@@ -1075,10 +1079,10 @@
         } else {
           setStatus("Code queued for " + rawPhone + " (check server logs if WhatsApp is not linked yet).", "success");
         }
-      } catch (_) {
+      } catch (err) {
         requestCodeBtn.disabled = false;
         requestCodeBtn.textContent = "Request code";
-        setStatus("Network error while requesting code.", "error");
+        setStatus("Request failed: " + (err && err.message ? err.message : "Network error"), "error");
       }
     });
 
