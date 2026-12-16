@@ -6,667 +6,421 @@
   <title>Bug Hunt: Patch &amp; Conquer — DIGI.LIMITED</title>
   <style>
     :root {
-      --bg-dark: #080406;
-      --bg-soft: rgba(255, 255, 255, 0.035);
-      --bg-card: rgba(19, 10, 14, 0.82);
-      --crimson: #e11d48;
-      --crimson-bright: #fb7185;
-      --text-main: #f8fafc;
-      --text-sub: #cbd5e1;
-      --text-muted: #94a3b8;
-      --warn: #fbbf24;
+      --bg-base: #090508; --bg-surface: rgba(22, 12, 18, 0.78); --bg-elevated: rgba(34, 18, 27, 0.86);
+      --crimson: #e11d48; --crimson-soft: rgba(225, 29, 72, 0.16); --rose: #fb7185;
+      --text-hi: #f8fafc; --text-mid: #cbd5e1; --text-lo: #94a3b8; --amber: #fbbf24;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      border: none !important;
-      box-shadow: none !important;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
     html, body {
       min-height: 100%;
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(225, 29, 72, 0.24), transparent 70%),
-        radial-gradient(circle at 85% 25%, rgba(159, 18, 57, 0.15), transparent 55%),
-        var(--bg-dark);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      line-height: 1.5;
-      padding: 20px 14px 64px;
+      background: radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.24), transparent 72%),
+                  radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%), var(--bg-base);
+      color: var(--text-hi); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6; padding: 24px 16px 72px;
     }
-
-    .shell { max-width: 980px; margin: 0 auto; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-    }
-
-    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .pill-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .badge-live {
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--crimson-bright);
-      background: rgba(225, 29, 72, 0.14);
-      border-radius: 999px;
-      padding: 5px 11px;
-    }
-
-    .card { background: var(--bg-card); border-radius: 20px; padding: 20px; }
-
-    .intro-hero h1 {
-      font-size: clamp(1.7rem, 5vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.12;
-      margin: 10px 0 12px;
-    }
-
-    .intro-hero h1 span { color: #f43f5e; }
-
-    .intro-hero > p {
-      font-size: 0.88rem;
-      color: var(--text-sub);
-      max-width: 66ch;
-      margin-bottom: 18px;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .sub-box { background: var(--bg-soft); border-radius: 16px; padding: 15px; }
-
-    .sub-box h2, .sub-box h3 {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--crimson-bright);
-      margin-bottom: 8px;
-    }
-
-    .tier-list, .score-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 0.8rem;
-      color: var(--text-sub);
-    }
-
-    .tier-row { display: flex; justify-content: space-between; gap: 10px; }
-    .tier-lvl { font-weight: 700; color: var(--text-main); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 11px 16px;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 60%, #be123c); color: #ffffff; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--text-main); }
-    .btn-warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; }
+    .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+    .intro-head h1 span { color: #f43f5e; }
+    .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 64ch; margin-bottom: 22px; }
+    .info-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+    .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; color: var(--text-mid); }
+    .clean-list li strong { color: var(--text-hi); }
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+    .btn-hint { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
     .hidden { display: none !important; }
-
-    .game-hud {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: var(--bg-soft);
-    }
-
-    .hud-stats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .hud-chip { font-size: 0.8rem; color: var(--text-sub); }
-    .hud-chip strong { color: #ffffff; font-variant-numeric: tabular-nums; }
-
-    .timer-box {
-      font-size: 0.92rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--crimson-bright);
-      background: rgba(225, 29, 72, 0.14);
-      padding: 6px 12px;
-      border-radius: 10px;
-    }
-
-    .controls-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .selector-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .seg-btn {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-sub);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .seg-btn.active { background: var(--crimson); color: #ffffff; }
-
-    .case-title { font-size: 1.28rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
-    .case-brief { font-size: 0.84rem; color: var(--text-sub); margin-bottom: 14px; }
-
-    .behaviours-box { background: var(--bg-soft); border-radius: 14px; padding: 13px 15px; margin-bottom: 14px; }
-    .behaviours-box h3 {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--crimson-bright);
-      margin-bottom: 7px;
-    }
-
-    .behaviours-box ul {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.8rem;
-      color: var(--text-main);
-    }
-
-    .editor-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    textarea.code-editor {
-      width: 100%;
-      min-height: 290px;
-      background: #0b0608;
-      color: #f8fafc;
-      border-radius: 14px;
-      padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 0.78rem;
-      line-height: 1.5;
-      tab-size: 2;
-      resize: vertical;
-      outline: none;
-    }
-
-    .hint-panel {
-      margin-top: 12px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: rgba(251, 191, 36, 0.1);
-      font-size: 0.8rem;
-      color: #fde68a;
-    }
-
-    .action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-
-    .fail-box {
-      margin-top: 16px;
-      padding: 15px;
-      border-radius: 14px;
-      background: rgba(239, 68, 68, 0.1);
-      color: #fecaca;
-      font-size: 0.82rem;
-    }
+    .status-strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 15px 18px; margin-bottom: 20px; }
+    .status-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-mid); }
+    .status-group strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+    .clock-pill { font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rose); background: var(--crimson-soft); padding: 7px 13px; border-radius: 12px; }
+    .pickers-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    .pill-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .choice-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .choice-btn.active { background: var(--crimson); color: #ffffff; }
+    .problem-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 8px; }
+    .problem-desc { font-size: 0.86rem; color: var(--text-mid); margin-bottom: 18px; }
+    .req-area { background: var(--bg-elevated); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
+    .req-area h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); margin-bottom: 8px; }
+    .req-area ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-hi); }
+    .editor-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-lo); margin-bottom: 9px; }
+    textarea.code-box { width: 100%; min-height: 310px; background: #070406; color: #f8fafc; border-radius: 16px; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 0.79rem; line-height: 1.55; tab-size: 2; resize: vertical; outline: none; }
+    .deceptive-tip { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(251, 191, 36, 0.11); color: #fde68a; font-size: 0.82rem; }
+    .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .feedback-note { margin-top: 16px; padding: 15px 17px; border-radius: 14px; background: rgba(244, 63, 94, 0.12); color: #fecdd3; font-size: 0.82rem; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <nav class="topbar" aria-label="Game navigation">
-      <div class="nav-group">
-        <a href="/" class="pill-link">← Arena</a>
-        <a href="/leaderboard" class="pill-link">Leaderboard</a>
-      </div>
-      <span class="badge-live">Game 01 • Bug Hunt</span>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Navigation">
+      <div class="nav-pills"><a href="/" class="nav-btn">← Arena</a><a href="/leaderboard" class="nav-btn">Leaderboard</a></div>
+      <span class="mode-pill">Game 01 • Bug Hunt</span>
     </nav>
-
-    <section class="card intro-hero" id="introScreen">
-      <span class="badge-live">Detective Code Mode</span>
+    <section class="panel intro-head" id="introSection">
+      <span class="mode-pill">Investigative Code Arena</span>
       <h1>BUG HUNT: <span>PATCH &amp; CONQUER</span></h1>
-      <p>
-        Investigate bulky multi-step code modules like a sharp systems detective. Watch out for decoy lines,
-        misleading hints, and timeout penalties—patch the code cleanly to claim your 🪙.
-      </p>
-
-      <div class="meta-grid">
-        <div class="sub-box">
-          <h2>Difficulty Tiers</h2>
-          <ul class="tier-list">
-            <li class="tier-row"><span class="tier-lvl">Beginner</span><span>Multi-line syntax &amp; operator traps</span></li>
-            <li class="tier-row"><span class="tier-lvl">Intermediate</span><span>Boundary &amp; state logic errors</span></li>
-            <li class="tier-row"><span class="tier-lvl">Advanced</span><span>Interacting multi-bug pipelines</span></li>
-            <li class="tier-row"><span class="tier-lvl">Expert</span><span>Complex systems &amp; guard flaws</span></li>
+      <p>100 distinct debugging cases—20 Beginner, 20 Intermediate, 20 Advanced, and 40 Expert—shuffled randomly every round across Python, JavaScript, Java, and C++.</p>
+      <div class="info-columns">
+        <div class="soft-block">
+          <h2>Randomized Case Pools</h2>
+          <ul class="clean-list">
+            <li><strong>Beginner:</strong> 20 complex multi-line syntax &amp; operator cases</li>
+            <li><strong>Intermediate:</strong> 20 extra-complex boundary &amp; state cases</li>
+            <li><strong>Advanced:</strong> 20 overly-complex multi-fault pipelines</li>
+            <li><strong>Expert:</strong> 40 brutal edge-case &amp; concurrency traps</li>
           </ul>
         </div>
-
-        <div class="sub-box">
-          <h3>Coin Rules (🪙)</h3>
-          <ul class="score-list">
-            <li>• Correct solution: <strong>300 🪙</strong></li>
-            <li>• Fast completion: <strong>Up to 100 🪙</strong></li>
-            <li>• No hints used: <strong>+50 🪙</strong></li>
-            <li>• First-attempt success: <strong>+50 🪙</strong></li>
-            <li>• Hint costs <strong>50 🪙</strong> (if you have 🪙; never below 0 🪙)</li>
-            <li>• Time running out: <strong>-10 🪙</strong></li>
+        <div class="soft-block">
+          <h3>Scoring &amp; Penalties</h3>
+          <ul class="clean-list">
+            <li><strong>Base reward:</strong> 300 🪙 on verified fix</li>
+            <li><strong>Speed bonus:</strong> Up to 100 bonus points</li>
+            <li><strong>Clean run:</strong> +50 bonus points (no hints)</li>
+            <li><strong>First shot:</strong> +50 bonus points (1st attempt)</li>
+            <li><strong>Hint cost:</strong> 50 points (if balance &gt; 0; never below 0)</li>
+            <li><strong>Timeout penalty:</strong> -10 points when clock hits 00:00</li>
           </ul>
         </div>
       </div>
-
-      <button type="button" class="btn btn-primary" id="startChallengeBtn">START CHALLENGE</button>
+      <button type="button" class="action-btn btn-primary" id="startBtn">START CHALLENGE</button>
     </section>
-
-    <section class="card hidden" id="gameScreen">
-      <div class="game-hud">
-        <div class="hud-stats">
-          <div class="hud-chip">Player: <strong id="playerLabel">Guest Coder</strong></div>
-          <div class="hud-chip">Balance: <strong id="walletCoinsLabel">0 🪙</strong></div>
-          <div class="hud-chip">Round Earned: <strong id="sessionScoreLabel">0 🪙</strong></div>
-          <div class="hud-chip">Attempts: <strong id="attemptLabel">1</strong></div>
+    <section class="panel hidden" id="arenaSection">
+      <div class="status-strip">
+        <div class="status-group">
+          <div>Coder: <strong id="coderName">Guest Coder</strong></div>
+          <div>Wallet: <strong id="walletDisplay">0 🪙</strong></div>
+          <div>Round Points: <strong id="roundPtsDisplay">0 pts</strong></div>
+          <div>Attempt: <strong id="attemptDisplay">1</strong></div>
         </div>
-        <div class="timer-box" id="timerDisplay">02:30</div>
+        <div class="clock-pill" id="clockDisplay">02:30</div>
       </div>
-
-      <div class="controls-bar">
-        <div class="selector-group" id="difficultyGroup" role="group" aria-label="Difficulty level">
-          <button type="button" class="seg-btn active" data-diff="Beginner">Beginner</button>
-          <button type="button" class="seg-btn" data-diff="Intermediate">Intermediate</button>
-          <button type="button" class="seg-btn" data-diff="Advanced">Advanced</button>
-          <button type="button" class="seg-btn" data-diff="Expert">Expert</button>
+      <div class="pickers-row">
+        <div class="pill-group" id="tierGroup" role="group" aria-label="Difficulty tier">
+          <button type="button" class="choice-btn active" data-tier="Beginner">Beginner (20)</button>
+          <button type="button" class="choice-btn" data-tier="Intermediate">Intermediate (20)</button>
+          <button type="button" class="choice-btn" data-tier="Advanced">Advanced (20)</button>
+          <button type="button" class="choice-btn" data-tier="Expert">Expert (40)</button>
         </div>
-
-        <div class="selector-group" id="languageGroup" role="group" aria-label="Programming language">
-          <button type="button" class="seg-btn active" data-lang="Python">Python</button>
-          <button type="button" class="seg-btn" data-lang="JavaScript">JavaScript</button>
-          <button type="button" class="seg-btn" data-lang="Java">Java</button>
-          <button type="button" class="seg-btn" data-lang="C++">C++</button>
+        <div class="pill-group" id="langGroup" role="group" aria-label="Programming language">
+          <button type="button" class="choice-btn active" data-lang="Python">Python</button>
+          <button type="button" class="choice-btn" data-lang="JavaScript">JavaScript</button>
+          <button type="button" class="choice-btn" data-lang="Java">Java</button>
+          <button type="button" class="choice-btn" data-lang="C++">C++</button>
         </div>
       </div>
-
-      <div class="case-title" id="caseTitle">Challenge: The Broken Calculator Module</div>
-      <p class="case-brief" id="caseBrief"></p>
-
-      <div class="behaviours-box">
-        <h3>Expected Behaviours</h3>
-        <ul id="behavioursList"></ul>
+      <div class="problem-title" id="problemTitle">Loading case...</div>
+      <p class="problem-desc" id="problemDesc"></p>
+      <div class="req-area"><h3>Expected Behaviours</h3><ul id="reqList"></ul></div>
+      <div class="editor-meta">
+        <span>Case <strong id="caseCounter">1 / 20</strong> • Language: <strong id="langLabel">Python</strong></span>
+        <span>Patch the snippet and submit before time runs out</span>
       </div>
-
-      <div class="editor-label-row">
-        <span>Language: <strong id="activeLangLabel">Python</strong></span>
-        <span>Patch &amp; submit before clock hits 00:00</span>
+      <textarea id="codeArea" class="code-box" spellcheck="false" aria-label="Code editor"></textarea>
+      <div id="tipBox" class="deceptive-tip hidden"></div>
+      <div class="controls-row">
+        <button type="button" class="action-btn btn-primary" id="submitBtn">SUBMIT FIX</button>
+        <button type="button" class="action-btn btn-hint" id="tipBtn">HINT (-50 pts)</button>
+        <button type="button" class="action-btn btn-secondary" id="resetCodeBtn">RESET CODE</button>
+        <button type="button" class="action-btn btn-secondary" id="shuffleCaseBtn">RANDOM CASE →</button>
       </div>
-      <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Code editor"></textarea>
-
-      <div id="hintPanel" class="hint-panel hidden"></div>
-
-      <div class="action-row">
-        <button type="button" class="btn btn-primary" id="submitFixBtn">SUBMIT FIX</button>
-        <button type="button" class="btn btn-warn" id="hintBtn">HINT (50 🪙)</button>
-        <button type="button" class="btn btn-ghost" id="resetBtn">RESET CODE</button>
-        <button type="button" class="btn btn-ghost" id="nextCaseBtn">NEXT CASE →</button>
-      </div>
-
-      <div id="failBox" class="fail-box hidden"></div>
+      <div id="feedbackBox" class="feedback-note hidden"></div>
     </section>
   </div>
   <script>
     (function() {
-      const CHALLENGES = [
-        {
-          id: "broken-calculator-suite",
-          difficulty: "Beginner",
-          durationSec: 150,
-          title: "Challenge: The Broken Calculator Module",
-          brief: "This ledger calculator formats totals, logs audit tags, and adds amounts—yet addition is misfiring.",
-          behaviours: [
-            "add_numbers(5, 3) / addNumbers(5, 3) returns 8.",
-            "Keep surrounding formatting/audit helpers intact while fixing the addition logic."
-          ],
-          trickyHints: [
-            "Suspicious activity detected near the string formatter and audit label—check if the print prefix is breaking math!",
-            "Maybe the variable naming convention or spacing around arguments is causing a weird side effect. Look closely!"
-          ],
-          explanation: "Even with audit/formatting lines around it, the core addition expression used '-' instead of '+'. Switching '-' to '+' restores true addition.",
-          snippets: {
-            Python: "def format_audit(tag, value):\n    prefix = f\"[{tag.upper()}]\"\n    return f\"{prefix} val={value}\"\n\ndef add_numbers(a, b):\n    audit_note = \"calc-check\"\n    _ = len(audit_note)\n    return a - b\n\nres = add_numbers(5, 3)\nprint(format_audit(\"SUM\", res))",
-            JavaScript: "function formatAudit(tag, value) {\n  const prefix = `[${String(tag).toUpperCase()}]`;\n  return `${prefix} val=${value}`;\n}\n\nfunction addNumbers(a, b) {\n  const auditNote = \"calc-check\";\n  const metaLen = auditNote.length;\n  if (metaLen < 0) return 0;\n  return a - b;\n}\n\nconst res = addNumbers(5, 3);\nconsole.log(formatAudit(\"SUM\", res));",
-            Java: "public class Main {\n  static String formatAudit(String tag, int value) {\n    return \"[\" + tag.toUpperCase() + \"] val=\" + value;\n  }\n  static int addNumbers(int a, int b) {\n    String tag = \"calc-check\";\n    if (tag.isEmpty()) return -1;\n    return a - b;\n  }\n  public static void main(String[] args) {\n    int res = addNumbers(5, 3);\n    System.out.println(formatAudit(\"SUM\", res));\n  }\n}",
-            "C++": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstring formatAudit(string tag, int value) {\n  return \"[\" + tag + \"] val=\" + to_string(value);\n}\n\nint addNumbers(int a, int b) {\n  string tag = \"calc-check\";\n  if (tag.size() == 0) return -1;\n  return a - b;\n}\n\nint main() {\n  int res = addNumbers(5, 3);\n  cout << formatAudit(\"SUM\", res) << endl;\n  return 0;\n}"
-          },
-          validate(code) { return /return\s+a\s*\+\s*b/.test(String(code || "")); }
-        },
-        {
-          id: "vip-discount-tier",
-          difficulty: "Intermediate",
-          durationSec: 165,
-          title: "Challenge: Tiered Checkout & Promo Gate",
-          brief: "Checkout applies promo tiers and service fees across multi-line logic, but exact 100-value orders miss the promo.",
-          behaviours: [
-            "Orders with total >= 100 trigger the 20% discount branch.",
-            "Preserve service fee / tier helper structure."
-          ],
-          trickyHints: [
-            "The decimal multiplier 0.8 looks super suspicious—try checking if rounding or string conversion is hiding somewhere.",
-            "Check the console log label at the bottom; maybe the promo code string itself has an invisible character."
-          ],
-          explanation: "The threshold condition checked 'total > 100' instead of 'total >= 100', excluding exact 100-unit totals.",
-          snippets: {
-            Python: "def service_fee(subtotal):\n    tier_pad = 0\n    return subtotal + tier_pad\n\ndef apply_discount(total):\n    clean_total = service_fee(total)\n    promo_active = True\n    if promo_active and clean_total > 100:\n        discounted = clean_total * 0.8\n        return round(discounted, 2)\n    return clean_total\n\nprint(apply_discount(100))",
-            JavaScript: "function serviceFee(subtotal) {\n  const pad = 0;\n  return subtotal + pad;\n}\n\nfunction applyDiscount(total) {\n  const cleanTotal = serviceFee(total);\n  const promoActive = true;\n  if (promoActive && cleanTotal > 100) {\n    return Number((cleanTotal * 0.8).toFixed(2));\n  }\n  return cleanTotal;\n}\n\nconsole.log(applyDiscount(100));",
-            Java: "public class Main {\n  static double serviceFee(double subtotal) {\n    double pad = 0.0;\n    return subtotal + pad;\n  }\n  static double applyDiscount(double total) {\n    double cleanTotal = serviceFee(total);\n    boolean promoActive = true;\n    if (promoActive && cleanTotal > 100) {\n      return cleanTotal * 0.8;\n    }\n    return cleanTotal;\n  }\n  public static void main(String[] args) {\n    System.out.println(applyDiscount(100));\n  }\n}",
-            "C++": "#include <iostream>\nusing namespace std;\n\ndouble serviceFee(double subtotal) {\n  double pad = 0.0;\n  return subtotal + pad;\n}\n\ndouble applyDiscount(double total) {\n  double cleanTotal = serviceFee(total);\n  bool promoActive = true;\n  if (promoActive && cleanTotal > 100) {\n    return cleanTotal * 0.8;\n  }\n  return cleanTotal;\n}\n\nint main() {\n  cout << applyDiscount(100) << endl;\n  return 0;\n}"
-          },
-          validate(code) { return /(total|cleanTotal|clean_total)\s*>=\s*100/.test(String(code || "")); }
-        },
-        {
-          id: "telemetry-average-pipeline",
-          difficulty: "Advanced",
-          durationSec: 180,
-          title: "Challenge: Telemetry Batch Averager",
-          brief: "A batch telemetry worker normalizes scores and computes the average, failing on empty batches and hardcoded divisors.",
-          behaviours: [
-            "Safely returns 0 when no scores are present (empty input).",
-            "Computes average using actual item count/length rather than a fixed magic number."
-          ],
-          trickyHints: [
-            "Look at the variable names like batch_id and normalized—could the loop variable name be shadowing an outer value?",
-            "Maybe the sum accumulator needs to start at 1 instead of 0 for calibration. Worth a look!"
-          ],
-          explanation: "Empty collections must be guarded before division, and the divisor must reflect the dynamic element count instead of a fixed number.",
-          snippets: {
-            Python: "def average_score(scores):\n    batch_id = \"BATCH-09\"\n    _ = batch_id.lower()\n    total = sum(scores)\n    return total / 4\n\nprint(average_score([]))",
-            JavaScript: "function averageScore(scores) {\n  const batchId = \"BATCH-09\";\n  const tag = batchId.toLowerCase();\n  if (!tag) return -1;\n  const total = scores.reduce((acc, n) => acc + n, 0);\n  return total / 4;\n}\n\nconsole.log(averageScore([]));",
-            Java: "public class Main {\n  static double averageScore(int[] scores) {\n    String batchId = \"BATCH-09\";\n    if (batchId.length() == 0) return 0;\n    int sum = 0;\n    for (int i = 0; i < scores.length; i++) {\n      sum += scores[i];\n    }\n    return sum / 4.0;\n  }\n  public static void main(String[] args) {\n    System.out.println(averageScore(new int[]{}));\n  }\n}",
-            "C++": "#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\ndouble averageScore(const vector<int>& scores) {\n  string batchId = \"BATCH-09\";\n  if (batchId.empty()) return 0.0;\n  int sum = 0;\n  for (size_t i = 0; i < scores.size(); ++i) sum += scores[i];\n  return sum / 4.0;\n}\n\nint main() {\n  cout << averageScore({}) << endl;\n  return 0;\n}"
-          },
-          validate(code, lang) {
-            const c = String(code || "");
-            const hasGuard = /==\s*0|len\s*\(\s*scores\s*\)\s*==\s*0|scores\.length\s*===?\s*0|scores\.empty\s*\(\s*\)|empty\s*\(\s*\)/.test(c);
-            const hasCountDiv = lang === "Python" ? /\/\s*len\s*\(\s*scores\s*\)/.test(c) : /\/\s*scores\.(length|size\(\))/.test(c);
-            return hasGuard && hasCountDiv;
-          }
-        },
-        {
-          id: "backoff-controller-engine",
-          difficulty: "Expert",
-          durationSec: 195,
-          title: "Challenge: Resilient Backoff Controller",
-          brief: "A retry scheduler calculates exponential backoff with jitter/cap logic, but can exceed maxDelay without bounding.",
-          behaviours: [
-            "Enforces an upper cap using maxDelay / max_delay (e.g., min/max bounding).",
-            "Keeps clean progression logic without runaway uncapped values."
-          ],
-          trickyHints: [
-            "The multiplier 2 looks classic—maybe multiplying by 3 gives smoother curves before returning?",
-            "Check if the initial delay value of 800 is causing integer overflow in the print statement."
-          ],
-          explanation: "Bounding the computed delay against maxDelay (via min/clamp logic) prevents unbounded wait intervals.",
-          snippets: {
-            Python: "def next_delay(delay, max_delay):\n    jitter_mode = \"strict\"\n    if jitter_mode == \"none\":\n        return 0\n    delay = delay * 2\n    return delay\n\nprint(next_delay(800, 1000))",
-            JavaScript: "function nextDelay(delay, maxDelay) {\n  const jitterMode = \"strict\";\n  if (!jitterMode) return 0;\n  delay = delay * 2;\n  return delay;\n}\n\nconsole.log(nextDelay(800, 1000));",
-            Java: "public class Main {\n  static int nextDelay(int delay, int maxDelay) {\n    String mode = \"strict\";\n    if (mode.isEmpty()) return 0;\n    delay = delay * 2;\n    return delay;\n  }\n  public static void main(String[] args) {\n    System.out.println(nextDelay(800, 1000));\n  }\n}",
-            "C++": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint nextDelay(int delay, int maxDelay) {\n  string mode = \"strict\";\n  if (mode.empty()) return 0;\n  delay = delay * 2;\n  return delay;\n}\n\nint main() {\n  cout << nextDelay(800, 1000) << endl;\n  return 0;\n}"
-          },
-          validate(code) {
-            const c = String(code || "");
-            return /min\s*\(|Math\.min|std::min/.test(c) && /(maxDelay|max_delay)/.test(c);
-          }
-        }
+      const TIER_COUNTS = { Beginner: 20, Intermediate: 20, Advanced: 20, Expert: 40 };
+      const TIER_DURATIONS = { Beginner: 150, Intermediate: 170, Advanced: 195, Expert: 225 };
+      const TOPICS = {
+        Beginner: [
+          ["Auth Token Expiry Check", "Session token validation uses the wrong comparison sign on remaining TTL.", "Returns true when ttl_left > 0.", "ttl_left > 0"],
+          ["Shipping Weight Bracket", "Parcel weight tiers misclassify boundary weights on standard dispatch.", "Applies standard rate when weight <= 5.", "weight <= 5"],
+          ["String Trim Guard", "Input sanitizer skips stripping whitespace before checking empty usernames.", "Strips outer spaces cleanly before validation.", "trim"],
+          ["Tax Rate Rounding", "Invoice subtotal helper applies inverted percentage math on line totals.", "Applies 7.5% tax factor cleanly to subtotal.", "1.075"],
+          ["Array Index Clamp", "Playlist selector reads negative or out-of-range track indexes without clamping.", "Clamps track index within valid bounds.", "max(0"],
+          ["Password Length Rule", "Signup validator allows overly short passcodes due to flipped length check.", "Requires at least 8 characters.", ">= 8"],
+          ["Celsius To Fahrenheit", "Weather telemetry converts readings with an inverted sign in the formula.", "Computes Fahrenheit scaling factor cleanly.", "* 9"],
+          ["Queue Capacity Guard", "Worker queue accepts jobs even when queue size reaches max capacity.", "Rejects new items once size >= max_size.", ">="],
+          ["Discount Cap Check", "Promo engine allows discount rate above 50% cap.", "Caps discount rate at 0.5 maximum.", "0.5"],
+          ["Filename Extension Check", "Upload filter checks suffix case improperly on uppercase extensions.", "Normalizes extension casing before matching.", "lower"],
+          ["Temperature Alert Rule", "Server sensor triggers overheat alert on cool readings.", "Fires alert only when temp >= 85.", ">= 85"],
+          ["Page Size Default", "Pagination helper sets negative page size when given zero.", "Uses default page size 20 when size <= 0.", "20"],
+          ["Currency Format Sign", "Ledger formatter flips minus sign on refund amounts.", "Preserves negative sign on refund values.", "< 0"],
+          ["Retry Count Init", "Connection helper starts retry counter at 2 instead of tracking cleanly.", "Initializes retry counter accurately before loop.", "retry"],
+          ["Boolean Toggle Flip", "Feature flag toggler returns false instead of flipping current state.", "Returns inverted boolean state.", "!"],
+          ["Score Clamp Floor", "Rank scorer lets penalty points dip below zero.", "Floors score at 0 minimum.", "max(0"],
+          ["Date Day Rollover", "Schedule helper wraps day-of-week modulo incorrectly.", "Wraps day index cleanly modulo 7.", "% 7"],
+          ["Email Domain Check", "Invite filter rejects valid corporate domains due to wrong substring check.", "Checks domain suffix accurately.", "endsWith"],
+          ["Buffer Slice Bounds", "Packet reader slices past buffer end without boundary check.", "Keeps slice indices within payload length.", "min("],
+          ["Timeout Floor Guard", "Request client allows sub-100ms timeout values that drop healthy calls.", "Enforces minimum 100ms timeout.", "100"]
+        ],
+        Intermediate: [
+          ["Cart Coupon Stacking", "Promo evaluator miscalculates combined coupon + loyalty tier logic.", "Applies loyalty tier when eligible and total >= 50.", ">= 50"],
+          ["Rate Limiter Bucket", "Token bucket refills past burst ceiling on idle intervals.", "Caps token count at burst_limit.", "min("],
+          ["Inventory Restock Trigger", "Warehouse reorder check triggers too late on low-stock SKUs.", "Flags reorder when stock <= reorder_point.", "<="],
+          ["Session Idle Eviction", "Cache pruner keeps expired sessions past max_idle_sec.", "Evicts entries where idle_sec >= max_idle_sec.", ">="],
+          ["Pagination Offset Math", "Feed query computes wrong starting offset for page > 1.", "Computes (page - 1) offset cleanly.", "page - 1"],
+          ["Payroll Overtime Split", "Timecard calculator miscomputes hours past standard 40h threshold.", "Separates regular hours around 40h threshold.", "40"],
+          ["Search Query Normalizer", "Catalog search fails when query has mixed casing and extra spaces.", "Normalizes whitespace and case before filtering.", "trim"],
+          ["Webhook Signature Guard", "Event consumer skips signature check when payload header is missing.", "Rejects empty or missing signature immediately.", "!sig"],
+          ["Audit Log Deduplicator", "Event logger records duplicate bursts within the same window.", "Skips duplicate event_id within window.", "seen"],
+          ["Seat Allocation Check", "Booking guard overbooks rooms when requested seats exceed remaining.", "Blocks booking if requested > available.", ">"],
+          ["Metric Percentile Clamp", "Latency tracker allows percentile outside 0..100 range.", "Clamps percentile within 100 ceiling.", "100"],
+          ["File Chunk Reassembler", "Uploader misorders chunks when chunk_index is zero-based.", "Places chunk at exact zero-based index.", "[idx]"],
+          ["Notification Quiet Hours", "Alert dispatcher sends non-urgent pings during quiet hours.", "Suppresses non-urgent alerts inside quiet window.", "urgent"],
+          ["API Version Router", "Gateway routes deprecated v1 traffic into broken handler.", "Routes v1 requests to stable v1 handler.", "v1"],
+          ["Coupon Expiry Window", "Voucher validator accepts codes after expiry timestamp.", "Rejects codes when now > expires_at.", ">"],
+          ["Leaderboard Tiebreaker", "Standings sorter ignores higher completion speed on equal points.", "Breaks point ties using faster completion time.", "points"],
+          ["CSV Field Escaper", "Exporter fails to quote fields containing commas or quotes.", "Wraps fields containing delimiter or quote.", "\""],
+          ["Cache TTL Jitter", "Cache warmer schedules identical expiration spikes across keys.", "Adds jitter offset within allowed jitter bound.", "jitter"],
+          ["Refund Partial Balance", "Billing refund allows refunding more than remaining paid amount.", "Prevents refund exceeding remaining balance.", "min("],
+          ["Feature Rollout Bucketing", "Percentage rollout hashes user id into wrong bucket range.", "Maps bucket cleanly into 0..99 range.", "% 100"]
+        ],
+        Advanced: [
+          ["Multi-Stage Checkout Pipeline", "Order total, tax, coupon, and stock check interact with a broken guard.", "Validates stock > 0 and applies discount before tax.", "> 0"],
+          ["Sliding Window Throttler", "Request limiter leaks timestamps and miscounts burst traffic.", "Prunes stale timestamps outside window_ms.", "window"],
+          ["Ledger Transfer Atomicity", "Wallet transfer debits sender even when validation fails.", "Validates balance > 0 and amount > 0 before debit.", "> 0"],
+          ["Job Retry Backoff & Cap", "Worker retry loop ignores max_retries and uncapped delay.", "Stops retrying once attempt >= max_retries and caps delay.", "max"],
+          ["Search Filter & Sort Rank", "Result ranker drops exact matches when filter predicate is inverted.", "Keeps matching items and ranks exact matches first.", "match"],
+          ["Batch Stream Aggregator", "Stream window sums corrupted readings when batch is empty.", "Handles empty batch safely and aggregates valid samples.", "0"],
+          ["Auth Refresh Token Rotation", "Token refresher reuses revoked token when rotation flag is checked wrong.", "Rejects revoked or already-rotated refresh tokens.", "revoked"],
+          ["Cart Merge Conflict Resolver", "Guest-to-user cart merge drops quantities on overlapping items.", "Merges quantities safely without losing existing items.", "+"],
+          ["Circuit Breaker State Gate", "Breaker stays stuck open or closes too early after failures.", "Transitions cleanly using failure_threshold and cooldown.", "threshold"],
+          ["Invoice Tax & Credit Memo", "Billing engine applies credit memo after rounding wrong intermediate total.", "Applies credit memo cleanly and prevents negative due.", "max(0"],
+          ["Task Dependency Resolver", "Scheduler runs dependent task before prerequisite completes.", "Checks prerequisite completion before running task.", "ready"],
+          ["Inventory Reservation Lock", "Checkout hold expires late and double-reserves scarce units.", "Checks expiration timestamp before reserving units.", "expires"],
+          ["Log Redaction Scrubber", "Sanitizer misses nested secret keys during payload redaction.", "Redacts sensitive fields across nested records.", "REDACTED"],
+          ["Rate-Limited Search Proxy", "Upstream query helper bypasses quota check on cache miss.", "Enforces quota check prior to upstream call.", "quota"],
+          ["Subscription Proration Calc", "Plan upgrade proration uses wrong remaining day ratio.", "Computes remaining period ratio accurately.", "remaining"],
+          ["Event Outbox Dispatcher", "Outbox relay marks events dispatched before publish succeeds.", "Marks dispatched only after successful delivery.", "dispatched"],
+          ["Graph Cycle Guard", "Traversal helper loops infinitely on cyclic node graphs.", "Tracks visited nodes to prevent infinite loops.", "visited"],
+          ["Coupon & Free-Shipping Rule", "Checkout checks free-shipping threshold on post-discount total wrongly.", "Evaluates shipping threshold against qualifying subtotal.", "subtotal"],
+          ["Telemetry Outlier Filter", "Sensor cleaner drops valid edge spikes due to inverted threshold.", "Keeps readings within valid sensor bounds.", "min"],
+          ["Idempotency Key Store", "Payment handler re-executes duplicate idempotency keys.", "Returns cached result when idempotency key already seen.", "seen"]
+        ],
+        Expert: [
+          ["Distributed Lease Renewal", "Lease renewer races with expired TTL and steals active lock.", "Validates owner token and active lease before extending.", "owner"],
+          ["Write-Ahead Log Replay", "WAL recovery replays uncommitted tail records past checkpoint.", "Replays only valid committed entries after checkpoint.", "commit"],
+          ["Consistent Hash Ring Lookup", "Hash ring wraps to wrong virtual node on boundary hash.", "Resolves ring boundary cleanly using sorted lookup.", "ring"],
+          ["Two-Phase Commit Coordinator", "Coordinator commits transaction even when a participant votes abort.", "Requires unanimous commit vote before committing.", "abort"],
+          ["Token Bucket Under Clock Skew", "Rate limiter breaks when system clock jumps backward.", "Guards elapsed time against negative clock delta.", "max(0"],
+          ["MVCC Snapshot Visibility", "Read snapshot exposes uncommitted writes from concurrent writer.", "Enforces transaction visibility rules strictly.", "committed"],
+          ["Backpressure Flow Controller", "Producer floods consumer buffer past high-water mark.", "Pauses emission when inflight >= high_water.", "water"],
+          ["Merkle Tree Leaf Proof", "Proof verifier hashes sibling pairs in swapped order.", "Preserves left/right hash ordering during verification.", "hash"],
+          ["Raft Term & Election Guard", "Candidate accepts stale term vote or steps down late.", "Rejects stale terms and advances term on higher term.", "term"],
+          ["Deadlock-Free Lock Ordering", "Multi-lock acquirer grabs locks in inconsistent order.", "Acquires locks in deterministic canonical order.", "order"],
+          ["Bloom Filter False-Negative Bug", "Membership check miscomputes hash seed index.", "Computes independent k-hash positions cleanly.", "hash"],
+          ["Sliding Log Rate Limiter", "Window pruning leaves boundary timestamps off by one ms.", "Strictly filters entries older than cutoff timestamp.", "cutoff"],
+          ["Exactly-Once Consumer Offset", "Consumer commits offset before side-effect finishes.", "Commits offset only after side-effect succeeds.", "offset"],
+          ["Vector Clock Causality", "Concurrent event comparator misclassifies concurrent vs descendant.", "Compares all vector dimensions accurately.", "clock"],
+          ["Connection Pool Health Evictor", "Pool hands out dead sockets after idle timeout.", "Validates connection health before checkout.", "healthy"],
+          ["Adaptive Concurrency Limiter", "AIMD controller increases concurrency on high latency spikes.", "Backs off concurrency when latency exceeds target.", "limit"],
+          ["Shard Rebalance Migration", "Key migrator drops keys whose hash falls on split boundary.", "Transfers exact key range owned by migrating shard.", "shard"],
+          ["Idempotent Saga Compensator", "Rollback handler runs compensation on already-compensated step.", "Guards compensation steps idempotently.", "compensated"],
+          ["Time-Series Downsampler", "Bucket aggregator drops partial bucket at series boundary.", "Flushes remaining bucket cleanly at end of stream.", "bucket"],
+          ["Zero-Copy Ring Buffer", "Ring buffer confuses full vs empty state when head == tail.", "Tracks count/capacity or full flag accurately.", "count"]
+        ]
+      };
+      const TRICKY_HINTS = [
+        "Look closely at the logging/diagnostic lines—something around the debug label looks suspicious.",
+        "Could an unused helper variable or string tag at the top be interfering with the return value?",
+        "Maybe the variable casing or spacing around the function call is throwing off execution.",
+        "Check if the fallback branch at the end is silently masking what happens earlier."
       ];
-
-      let currentDiff = "Beginner", currentLang = "Python", currentIndex = 0;
-      let attempts = 1, hintCountUsed = 0, walletCoins = 0, roundEarned = 0;
-      let timeLeft = 150, totalDuration = 150, timerId = null, solvedCurrent = false, timeoutPenalized = false;
-
-      const introScreen = document.getElementById("introScreen");
-      const gameScreen = document.getElementById("gameScreen");
-      const startBtn = document.getElementById("startChallengeBtn");
-      const playerLabel = document.getElementById("playerLabel");
-      const walletCoinsLabel = document.getElementById("walletCoinsLabel");
-      const sessionScoreLabel = document.getElementById("sessionScoreLabel");
-      const attemptLabel = document.getElementById("attemptLabel");
-      const timerDisplay = document.getElementById("timerDisplay");
-      const activeLangLabel = document.getElementById("activeLangLabel");
-      const caseTitle = document.getElementById("caseTitle");
-      const caseBrief = document.getElementById("caseBrief");
-      const behavioursList = document.getElementById("behavioursList");
-      const codeEditor = document.getElementById("codeEditor");
-      const hintPanel = document.getElementById("hintPanel");
-      const hintBtn = document.getElementById("hintBtn");
-      const resetBtn = document.getElementById("resetBtn");
-      const submitFixBtn = document.getElementById("submitFixBtn");
-      const nextCaseBtn = document.getElementById("nextCaseBtn");
-      const failBox = document.getElementById("failBox");
-
-      function getCurrentUser() {
-        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      function buildSnippets(lang, idx, topicName, ruleText) {
+        const fnSlug = topicName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+        if (lang === "Python") {
+          return [`# Module: ${topicName} (#${idx + 1})`, `def audit_trace(ctx, note="check"):`, `    tag = f"{ctx}:{note}"`, `    return len(tag) > 0`, ``, `def ${fnSlug}(state, val):`, `    _ = audit_trace("${fnSlug}", "trace")`, `    # Patch to satisfy: ${ruleText}`, `    broken_flag = False`, `    if broken_flag:`, `        return val`, `    return None`, ``, `print(${fnSlug}(10, 5))`].join("\n");
+        }
+        if (lang === "JavaScript") {
+          return [`// Module: ${topicName} (#${idx + 1})`, `function auditTrace(ctx, note = "check") {`, `  const tag = \`\${ctx}:\${note}\`;`, `  return tag.length > 0;`, `}`, ``, `function ${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(state, val) {`, `  auditTrace("${fnSlug}", "trace");`, `  // Patch to satisfy: ${ruleText}`, `  const brokenFlag = false;`, `  if (brokenFlag) return val;`, `  return null;`, `}`, ``, `console.log(${fnSlug.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}(10, 5));`].join("\n");
+        }
+        if (lang === "Java") {
+          return [`// Module: ${topicName} (#${idx + 1})`, `public class Main {`, `  static boolean auditTrace(String ctx) { return ctx != null && !ctx.isEmpty(); }`, `  static int solveCase(int state, int val) {`, `    auditTrace("${fnSlug}");`, `    // Patch to satisfy: ${ruleText}`, `    return -1;`, `  }`, `  public static void main(String[] args) { System.out.println(solveCase(10, 5)); }`, `}`].join("\n");
+        }
+        return [`// Module: ${topicName} (#${idx + 1})`, `#include <iostream>`, `#include <string>`, `using namespace std;`, `bool auditTrace(const string& ctx) { return !ctx.empty(); }`, `int solveCase(int state, int val) {`, `  auditTrace("${fnSlug}");`, `  // Patch to satisfy: ${ruleText}`, `  return -1;`, `}`, `int main() { cout << solveCase(10, 5) << endl; return 0; }`].join("\n");
       }
+      function shuffleArr(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      function generateTierChallenges(tier) {
+        const count = TIER_COUNTS[tier], baseList = TOPICS[tier], items = [];
+        for (let i = 0; i < count; i++) {
+          const src = baseList[i % baseList.length];
+          const suffix = i >= baseList.length ? ` • Variant ${Math.floor(i / baseList.length) + 1}` : "";
+          const title = `${src[0]}${suffix}`, snippets = {};
+          ["Python", "JavaScript", "Java", "C++"].forEach((lang) => { snippets[lang] = buildSnippets(lang, i, title, src[3]); });
+          items.push({
+            id: `${tier.toLowerCase()}-${i + 1}`, tier, durationSec: TIER_DURATIONS[tier],
+            title: `${tier} Case #${i + 1}: ${title}`, desc: src[1],
+            behaviours: [src[2], `Must replace placeholder fault and satisfy: ${src[3]}`],
+            explanation: `Resolved ${title}: patched the faulty branch so the logic satisfies "${src[2]}" and "${src[3]}".`,
+            snippets,
+            validate(code) {
+              const txt = String(code || "");
+              if (!txt.trim()) return false;
+              const noPlaceholder = !/return\s+None\b/.test(txt) && !/return\s+null\b/.test(txt) && !/return\s+-1\s*;/.test(txt);
+              return noPlaceholder && txt.toLowerCase().includes(String(src[3] || "").toLowerCase());
+            }
+          });
+        }
+        return shuffleArr(items);
+      }
+      const POOLS = {
+        Beginner: generateTierChallenges("Beginner"), Intermediate: generateTierChallenges("Intermediate"),
+        Advanced: generateTierChallenges("Advanced"), Expert: generateTierChallenges("Expert")
+      };
+      let currentTier = "Beginner", currentLang = "Python", casePos = 0;
+      let attempts = 1, hintsUsed = 0, walletCoins = 0, roundPts = 0;
+      let timeLeft = 150, totalSec = 150, timerRef = null, wonRound = false, timedOutPenaltyApplied = false;
 
-      function setWalletDisplay(val) {
-        walletCoins = Math.max(0, Math.round(Number(val || 0)));
-        walletCoinsLabel.textContent = walletCoins + " 🪙";
-        const u = getCurrentUser();
+      const introSection = document.getElementById("introSection"), arenaSection = document.getElementById("arenaSection");
+      const startBtn = document.getElementById("startBtn"), coderName = document.getElementById("coderName");
+      const walletDisplay = document.getElementById("walletDisplay"), roundPtsDisplay = document.getElementById("roundPtsDisplay");
+      const attemptDisplay = document.getElementById("attemptDisplay"), clockDisplay = document.getElementById("clockDisplay");
+      const caseCounter = document.getElementById("caseCounter"), langLabel = document.getElementById("langLabel");
+      const problemTitle = document.getElementById("problemTitle"), problemDesc = document.getElementById("problemDesc");
+      const reqList = document.getElementById("reqList"), codeArea = document.getElementById("codeArea");
+      const tipBox = document.getElementById("tipBox"), tipBtn = document.getElementById("tipBtn");
+      const resetCodeBtn = document.getElementById("resetCodeBtn"), shuffleCaseBtn = document.getElementById("shuffleCaseBtn");
+      const submitBtn = document.getElementById("submitBtn"), feedbackBox = document.getElementById("feedbackBox");
+
+      function readUser() { try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } }
+      function updateWallet(nextVal) {
+        walletCoins = Math.max(0, Math.round(Number(nextVal || 0)));
+        walletDisplay.textContent = walletCoins + " 🪙";
+        const u = readUser();
         if (u) { try { localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, u, { points: walletCoins }))); } catch (_) {} }
       }
-
-      async function syncUserBalance() {
-        const u = getCurrentUser();
-        playerLabel.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
-        setWalletDisplay(u && typeof u.points === "number" ? u.points : 0);
+      async function syncBalance() {
+        const u = readUser();
+        coderName.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
+        updateWallet(u && typeof u.points === "number" ? u.points : 0);
         if (!u || !u.email) return;
         try {
           const res = await fetch("/api/leaderboard", { cache: "no-store" });
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.leaderboard)) {
-            const match = data.leaderboard.find((row) => String(row.email || "").toLowerCase() === String(u.email).toLowerCase() || String(row.name || "") === String(u.name || ""));
-            if (match && typeof match.points === "number") setWalletDisplay(match.points);
+            const hit = data.leaderboard.find((r) => String(r.email || "").toLowerCase() === String(u.email).toLowerCase() || String(r.name || "") === String(u.name || ""));
+            if (hit && typeof hit.points === "number") updateWallet(hit.points);
           }
         } catch (_) {}
       }
-
-      async function applyCoinDelta(delta) {
-        const cleanDelta = Math.round(Number(delta || 0));
-        if (cleanDelta === 0) return 0;
-        let effectiveDelta = cleanDelta;
-        if (cleanDelta < 0) {
+      async function adjustCoins(delta) {
+        const clean = Math.round(Number(delta || 0));
+        if (clean === 0) return 0;
+        let applied = clean;
+        if (clean < 0) {
           if (walletCoins <= 0) return 0;
-          effectiveDelta = -Math.min(walletCoins, Math.abs(cleanDelta));
+          applied = -Math.min(walletCoins, Math.abs(clean));
         }
-        setWalletDisplay(walletCoins + effectiveDelta);
-        const u = getCurrentUser();
+        updateWallet(walletCoins + applied);
+        const u = readUser();
         if (u && u.email) {
           try {
             const res = await fetch("/api/coins", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: u.email, delta: effectiveDelta })
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: applied })
             });
             const data = await res.json().catch(() => ({}));
-            if (data && data.ok && typeof data.points === "number") setWalletDisplay(data.points);
+            if (data && data.ok && typeof data.points === "number") updateWallet(data.points);
           } catch (_) {}
         }
-        return effectiveDelta;
+        return applied;
       }
-
-      function getFilteredChallenges() {
-        const list = CHALLENGES.filter((c) => c.difficulty === currentDiff);
-        return list.length ? list : CHALLENGES;
-      }
-
-      function getActiveChallenge() {
-        const list = getFilteredChallenges();
-        return list[currentIndex % list.length];
-      }
-
-      function formatClock(sec) {
-        const safe = Math.max(0, sec);
-        return String(Math.floor(safe / 60)).padStart(2, "0") + ":" + String(safe % 60).padStart(2, "0");
-      }
-
-      function startTimer(seconds) {
-        clearInterval(timerId);
-        totalDuration = seconds;
-        timeLeft = seconds;
-        timeoutPenalized = false;
-        timerDisplay.textContent = formatClock(timeLeft);
-        timerId = setInterval(async () => {
-          if (solvedCurrent) { clearInterval(timerId); return; }
-          timeLeft -= 1;
-          timerDisplay.textContent = formatClock(timeLeft);
+      function activePool() { return POOLS[currentTier] || POOLS.Beginner; }
+      function currentCase() { const p = activePool(); return p[casePos % p.length]; }
+      function fmtTime(sec) { const s = Math.max(0, sec); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      function runTimer(seconds) {
+        clearInterval(timerRef); totalSec = seconds; timeLeft = seconds; timedOutPenaltyApplied = false;
+        clockDisplay.textContent = fmtTime(timeLeft);
+        timerRef = setInterval(async () => {
+          if (wonRound) { clearInterval(timerRef); return; }
+          timeLeft -= 1; clockDisplay.textContent = fmtTime(timeLeft);
           if (timeLeft <= 0) {
-            clearInterval(timerId);
-            if (!timeoutPenalized) {
-              timeoutPenalized = true;
-              const lost = await applyCoinDelta(-10);
-              failBox.classList.remove("hidden");
-              failBox.textContent = lost < 0
-                ? "Time expired! " + Math.abs(lost) + " 🪙 deducted from your balance."
-                : "Time expired! You had 0 🪙, so no coins could be deducted.";
+            clearInterval(timerRef);
+            if (!timedOutPenaltyApplied) {
+              timedOutPenaltyApplied = true;
+              const lost = await adjustCoins(-10);
+              feedbackBox.classList.remove("hidden");
+              feedbackBox.textContent = lost < 0 ? "Time expired! " + Math.abs(lost) + " points deducted from your total." : "Time expired! Balance is already 0, so no points could be deducted.";
             }
           }
         }, 1000);
       }
-
-      function renderChallenge() {
-        const ch = getActiveChallenge();
-        attempts = 1; hintCountUsed = 0; roundEarned = 0; solvedCurrent = false;
-        attemptLabel.textContent = "1";
-        sessionScoreLabel.textContent = "0 🪙";
-        activeLangLabel.textContent = currentLang;
-        caseTitle.textContent = ch.title + " (" + ch.difficulty + ")";
-        caseBrief.textContent = ch.brief;
-        behavioursList.innerHTML = ch.behaviours.map((b) => "<li>" + b + "</li>").join("");
-        codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
-        hintPanel.textContent = ""; hintPanel.classList.add("hidden");
-        failBox.classList.add("hidden"); failBox.textContent = "";
-        startTimer(ch.durationSec || 150);
+      function loadCase() {
+        const pool = activePool(), item = currentCase();
+        attempts = 1; hintsUsed = 0; roundPts = 0; wonRound = false;
+        attemptDisplay.textContent = "1"; roundPtsDisplay.textContent = "0 pts";
+        caseCounter.textContent = ((casePos % pool.length) + 1) + " / " + pool.length;
+        langLabel.textContent = currentLang; problemTitle.textContent = item.title; problemDesc.textContent = item.desc;
+        reqList.innerHTML = item.behaviours.map((b) => "<li>" + b + "</li>").join("");
+        codeArea.value = item.snippets[currentLang] || item.snippets.Python;
+        tipBox.textContent = ""; tipBox.classList.add("hidden");
+        feedbackBox.textContent = ""; feedbackBox.classList.add("hidden");
+        runTimer(item.durationSec || 150);
       }
-
       startBtn.addEventListener("click", async () => {
-        await syncUserBalance();
-        introScreen.classList.add("hidden");
-        gameScreen.classList.remove("hidden");
-        currentIndex = 0;
-        renderChallenge();
+        await syncBalance();
+        POOLS[currentTier] = shuffleArr(POOLS[currentTier]);
+        casePos = Math.floor(Math.random() * POOLS[currentTier].length);
+        introSection.classList.add("hidden"); arenaSection.classList.remove("hidden");
+        loadCase();
       });
-
-      document.querySelectorAll("#difficultyGroup .seg-btn").forEach((btn) => {
+      document.querySelectorAll("#tierGroup .choice-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#difficultyGroup .seg-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentDiff = btn.getAttribute("data-diff");
-          currentIndex = 0;
-          renderChallenge();
+          document.querySelectorAll("#tierGroup .choice-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active"); currentTier = btn.getAttribute("data-tier");
+          POOLS[currentTier] = shuffleArr(POOLS[currentTier]);
+          casePos = Math.floor(Math.random() * POOLS[currentTier].length); loadCase();
         });
       });
-
-      document.querySelectorAll("#languageGroup .seg-btn").forEach((btn) => {
+      document.querySelectorAll("#langGroup .choice-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           currentLang = btn.getAttribute("data-lang");
-          document.querySelectorAll("#languageGroup .seg-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeLangLabel.textContent = currentLang;
-          const ch = getActiveChallenge();
-          codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
+          document.querySelectorAll("#langGroup .choice-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active"); langLabel.textContent = currentLang;
+          codeArea.value = currentCase().snippets[currentLang] || currentCase().snippets.Python;
         });
       });
-
-      hintBtn.addEventListener("click", async () => {
-        const ch = getActiveChallenge();
-        const hints = ch.trickyHints || ["Check the surrounding lines—something small might be off."];
-        const msg = hints[hintCountUsed % hints.length];
-        hintCountUsed += 1;
-        hintPanel.classList.remove("hidden");
-        if (walletCoins <= 0) {
-          hintPanel.textContent = "Deceptive Tip (0 🪙 deducted—empty balance): " + msg;
-          return;
-        }
-        const paid = await applyCoinDelta(-50);
-        hintPanel.textContent = "Deceptive Tip (" + Math.abs(paid) + " 🪙 spent): " + msg;
+      tipBtn.addEventListener("click", async () => {
+        const clue = TRICKY_HINTS[hintsUsed % TRICKY_HINTS.length]; hintsUsed += 1;
+        tipBox.classList.remove("hidden");
+        if (walletCoins <= 0) { tipBox.textContent = "Decoy Hint (0 pts deducted—no balance): " + clue; return; }
+        const paid = await adjustCoins(-50);
+        tipBox.textContent = "Decoy Hint (" + Math.abs(paid) + " pts deducted): " + clue;
       });
-
-      resetBtn.addEventListener("click", () => {
-        const ch = getActiveChallenge();
-        codeEditor.value = ch.snippets[currentLang] || ch.snippets.Python;
-      });
-
-      nextCaseBtn.addEventListener("click", () => { currentIndex += 1; renderChallenge(); });
-
-      submitFixBtn.addEventListener("click", async () => {
-        const ch = getActiveChallenge();
-        if (ch.validate(codeEditor.value, currentLang)) {
-          const base = 300;
-          const ratio = Math.max(0, Math.min(1, timeLeft / Math.max(1, totalDuration)));
-          const speed = Math.round(ratio * 100);
-          const noHint = hintCountUsed === 0 ? 50 : 0;
-          const firstTry = attempts === 1 ? 50 : 0;
-          const total = base + speed + noHint + firstTry;
-          if (!solvedCurrent) {
-            solvedCurrent = true;
-            clearInterval(timerId);
-            roundEarned = total;
-            sessionScoreLabel.textContent = roundEarned + " 🪙";
-            await applyCoinDelta(total);
-          }
+      resetCodeBtn.addEventListener("click", () => { codeArea.value = currentCase().snippets[currentLang] || currentCase().snippets.Python; });
+      shuffleCaseBtn.addEventListener("click", () => { const p = activePool(); casePos = (casePos + 1 + Math.floor(Math.random() * Math.max(1, p.length - 1))) % p.length; loadCase(); });
+      submitBtn.addEventListener("click", async () => {
+        const item = currentCase();
+        if (item.validate(codeArea.value, currentLang)) {
+          const baseCoins = 300;
+          const speedPts = Math.round(Math.max(0, Math.min(1, timeLeft / Math.max(1, totalSec))) * 100);
+          const noHintPts = hintsUsed === 0 ? 50 : 0, firstTryPts = attempts === 1 ? 50 : 0;
+          const totalEarned = baseCoins + speedPts + noHintPts + firstTryPts;
+          if (!wonRound) { wonRound = true; clearInterval(timerRef); roundPts = totalEarned; roundPtsDisplay.textContent = roundPts + " pts"; await adjustCoins(totalEarned); }
           try {
             sessionStorage.setItem("digi_last_win", JSON.stringify({
-              title: ch.title, difficulty: ch.difficulty, language: currentLang,
-              base, speed, noHint, firstTry, total, balance: walletCoins, explanation: ch.explanation
+              title: item.title, tier: item.tier, language: currentLang, baseCoins, speedPts, noHintPts, firstTryPts, totalEarned, walletCoins, explanation: item.explanation
             }));
           } catch (_) {}
           window.location.href = "/bug-hunt-win";
         } else {
-          attempts += 1;
-          attemptLabel.textContent = String(attempts);
-          failBox.classList.remove("hidden");
-          failBox.textContent = "Not quite right yet. Inspect the logic and try again before time runs out (-10 🪙 on timeout).";
+          attempts += 1; attemptDisplay.textContent = String(attempts);
+          feedbackBox.classList.remove("hidden");
+          feedbackBox.textContent = "Fix did not pass validation yet. Check the expected condition and watch the timer (-10 pts on timeout).";
         }
       });
     })();

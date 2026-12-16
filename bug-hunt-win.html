@@ -8,28 +8,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
     html, body {
       min-height: 100%;
-      background:
-        radial-gradient(ellipse 85% 50% at 50% -10%, rgba(244, 63, 94, 0.34), transparent 70%),
-        radial-gradient(circle at 80% 30%, rgba(225, 29, 72, 0.2), transparent 55%),
-        #070305;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(ellipse 85% 50% at 50% -12%, rgba(244, 63, 94, 0.34), transparent 72%),
+                  radial-gradient(circle at 80% 30%, rgba(225, 29, 72, 0.2), transparent 55%), #070305;
+      color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       display: flex; align-items: center; justify-content: center; padding: 28px 16px 56px;
     }
-    .win-stage { width: 100%; max-width: 720px; text-align: center; background: rgba(255, 255, 255, 0.025); border-radius: 28px; padding: 36px 22px; }
+    .win-stage { width: 100%; max-width: 720px; text-align: center; background: rgba(255, 255, 255, 0.03); border-radius: 28px; padding: 36px 22px; }
     .win-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #fda4af; background: rgba(225, 29, 72, 0.16); padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
-    h1 { font-size: clamp(2.1rem, 7vw, 3.3rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; background: linear-gradient(135deg, #ffffff 0%, #fda4af 55%, #fb7185 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .sub-line { font-size: 0.92rem; color: #cbd5e1; margin-bottom: 24px; }
-    .coin-hero { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 900; color: #ffffff; background: rgba(225, 29, 72, 0.14); border-radius: 20px; padding: 18px 20px; margin: 0 auto 22px; max-width: 440px; }
-    .coin-hero span { display: block; font-size: 0.78rem; font-weight: 600; color: #fda4af; margin-top: 4px; }
+    h1 { font-size: clamp(2.1rem, 7vw, 3.2rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; background: linear-gradient(135deg, #ffffff 0%, #fda4af 55%, #fb7185 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub-line { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 22px; }
+    .coin-hero { font-size: clamp(1.7rem, 5.5vw, 2.4rem); font-weight: 900; color: #ffffff; background: rgba(225, 29, 72, 0.15); border-radius: 20px; padding: 18px 20px; margin: 0 auto 20px; max-width: 440px; }
+    .coin-hero span { display: block; font-size: 0.8rem; font-weight: 600; color: #fda4af; margin-top: 4px; }
     .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
     .stat-tile { background: rgba(255, 255, 255, 0.04); border-radius: 14px; padding: 12px; }
     .stat-tile small { display: block; font-size: 0.7rem; color: #94a3b8; margin-bottom: 3px; }
-    .stat-tile strong { font-size: 0.96rem; color: #ffffff; }
-    .exp-box { text-align: left; background: rgba(255, 255, 255, 0.035); border-radius: 16px; padding: 16px 18px; margin-bottom: 24px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
-    .exp-box strong { display: block; color: #fb7185; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    .stat-tile strong { font-size: 0.92rem; color: #ffffff; }
+    .exp-box { text-align: left; background: rgba(255, 255, 255, 0.035); border-radius: 16px; padding: 16px 18px; margin-bottom: 24px; font-size: 0.82rem; color: #e2e8f0; line-height: 1.6; }
+    .exp-box strong { display: block; color: #fb7185; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
     .cta-group { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .btn-link { text-decoration: none; padding: 12px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .btn-link { text-decoration: none; padding: 12px 18px; border-radius: 12px; font-size: 0.84rem; font-weight: 700; color: #ffffff; background: rgba(255, 255, 255, 0.08); }
     .btn-link.primary { background: linear-gradient(135deg, #f43f5e, #e11d48 60%, #be123c); }
   </style>
 </head>
@@ -38,18 +35,18 @@
     <span class="win-kicker">DIGI.LIMITED • Patch Verified</span>
     <h1>MISSION ACCOMPLISHED</h1>
     <p class="sub-line" id="winMeta">Target patched cleanly in the Bug Hunt arena.</p>
-    <div class="coin-hero" id="winCoins">+300 🪙<span id="winBalanceSub">Updated Balance: 0 🪙</span></div>
+    <div class="coin-hero" id="winCoins">+300 🪙<span id="winBalanceSub">Wallet Balance: 0 🪙</span></div>
     <div class="stats-row">
-      <div class="stat-tile"><small>Base Fix</small><strong id="bBase">300 🪙</strong></div>
-      <div class="stat-tile"><small>Speed Bonus</small><strong id="bSpeed">+0 🪙</strong></div>
-      <div class="stat-tile"><small>No Hints</small><strong id="bHint">+0 🪙</strong></div>
-      <div class="stat-tile"><small>First Try</small><strong id="bFirst">+0 🪙</strong></div>
+      <div class="stat-tile"><small>Base Reward</small><strong id="bBase">300 🪙</strong></div>
+      <div class="stat-tile"><small>Speed Bonus</small><strong id="bSpeed">+0 pts</strong></div>
+      <div class="stat-tile"><small>No Hints</small><strong id="bHint">+0 pts</strong></div>
+      <div class="stat-tile"><small>First Try</small><strong id="bFirst">+0 pts</strong></div>
     </div>
     <div class="exp-box"><strong>Post-Patch Breakdown</strong><p id="winExp">Great detective work—your fix resolved the target flaw.</p></div>
     <div class="cta-group">
-      <a href="/bug-hunt" class="btn-link primary">Play Another Case</a>
-      <a href="/leaderboard" class="btn-link">View Leaderboard</a>
-      <a href="/" class="btn-link">Back to Arena</a>
+      <a href="/bug-hunt" class="btn-link primary">Next Case</a>
+      <a href="/leaderboard" class="btn-link">Leaderboard</a>
+      <a href="/" class="btn-link">Arena</a>
     </div>
   </main>
   <script>
@@ -57,15 +54,15 @@
       try {
         const raw = sessionStorage.getItem("digi_last_win");
         if (!raw) return;
-        const data = JSON.parse(raw);
-        document.getElementById("winMeta").textContent = (data.title || "Challenge") + " • " + (data.difficulty || "Mode") + " (" + (data.language || "Code") + ")";
-        document.getElementById("winCoins").firstChild.textContent = "+" + (data.total || 0) + " 🪙";
-        document.getElementById("winBalanceSub").textContent = "Updated Balance: " + (data.balance || 0) + " 🪙";
-        document.getElementById("bBase").textContent = (data.base || 0) + " 🪙";
-        document.getElementById("bSpeed").textContent = "+" + (data.speed || 0) + " 🪙";
-        document.getElementById("bHint").textContent = "+" + (data.noHint || 0) + " 🪙";
-        document.getElementById("bFirst").textContent = "+" + (data.firstTry || 0) + " 🪙";
-        if (data.explanation) document.getElementById("winExp").textContent = data.explanation;
+        const d = JSON.parse(raw);
+        document.getElementById("winMeta").textContent = (d.title || "Case") + " • " + (d.language || "Code");
+        document.getElementById("winCoins").firstChild.textContent = "+" + (d.totalEarned || 300) + " 🪙";
+        document.getElementById("winBalanceSub").textContent = "Wallet Balance: " + (d.walletCoins || 0) + " 🪙";
+        document.getElementById("bBase").textContent = (d.baseCoins || 300) + " 🪙";
+        document.getElementById("bSpeed").textContent = "+" + (d.speedPts || 0) + " pts";
+        document.getElementById("bHint").textContent = "+" + (d.noHintPts || 0) + " pts";
+        document.getElementById("bFirst").textContent = "+" + (d.firstTryPts || 0) + " pts";
+        if (d.explanation) document.getElementById("winExp").textContent = d.explanation;
       } catch (_) {}
     })();
   </script>
