@@ -1039,9 +1039,10 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.user) {
-        if (msgEl) msgEl.textContent = data.error || "Sign-in verification failed.";
-        return;
-      }
+    console.error("Auth API rejected:", res.status, data);
+    if (msgEl) msgEl.textContent = data.error || ("Sign-in verification failed (HTTP " + res.status + ").");
+    return;
+  }
       localStorage.setItem("digi_user", JSON.stringify(data.user));
       renderUI();
     } catch (_) {

@@ -76,8 +76,12 @@ app.post("/api/auth/google", async (req, res) => {
         }
       });
   } catch (err) {
-    console.error("Google sign-in error:", err && err.message ? err.message : err, "Expected aud:", GOOGLE_CLIENT_ID);
-    return res.status(401).json({ ok: false, error: "Google token verification failed." });
+    const detail = err && err.message ? err.message : String(err);
+    console.error("Google sign-in error:", detail, "Expected aud:", GOOGLE_CLIENT_ID);
+    return res.status(401).json({
+      ok: false,
+      error: "Verification failed: " + detail
+    });
   }
 });
 
