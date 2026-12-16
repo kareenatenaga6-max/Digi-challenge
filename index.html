@@ -1922,20 +1922,21 @@
 </script>
 <script id="digi-card-nav-script">
 (function() {
+  const routes = ["/bug-hunt", "/output-oracle"];
   function wireGameCards() {
     const cards = document.querySelectorAll("#challengeCards .mode-card, .grid .card");
     if (!cards.length) return;
-    cards.forEach((card, idx) => {
+    cards.forEach((card, i) => {
       if (card.dataset.gameWired) return;
       card.dataset.gameWired = "1";
       card.style.cursor = "pointer";
       card.addEventListener("click", () => {
-        if (idx === 0) {
-          window.location.href = "/bug-hunt";
+        if (routes[i]) {
+          window.location.href = routes[i];
         } else {
           const titleEl = card.querySelector("h3");
           const label = titleEl ? titleEl.textContent.trim() : "This game mode";
-          alert(label + " is coming next—Bug Hunt: Patch & Conquer is live now!");
+          alert(label + " is coming up next in the arena rollout!");
         }
       });
     });

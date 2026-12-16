@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Output Oracle: Call the Result — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.8);
+      --bg-elevated: rgba(34, 18, 27, 0.88);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --ok: #34d399;
+      --err: #f87171;
+      --gold: #fbbf24;
+      --tok-kw: #f472b6;
+      --tok-str: #86efac;
+      --tok-num: #fcd34d;
+      --tok-cmt: #64748b;
+      --tok-fn: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.25), transparent 72%),
+        radial-gradient(circle at 82% 25%, rgba(190, 24, 93, 0.15), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 72px;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 26px 22px; margin-bottom: 20px; }
+
+    .intro-head h1 { font-size: clamp(1.75rem, 5vw, 2.55rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 12px 0 12px; }
+    .intro-head h1 span { color: #f43f5e; }
+    .intro-head > p { font-size: 0.9rem; color: var(--text-mid); max-width: 66ch; margin-bottom: 22px; }
+
+    .info-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .soft-block { background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+    .soft-block h2, .soft-block h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 10px; }
+
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; color: var(--text-mid); }
+    .clean-list li strong { color: var(--text-hi); }
+
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.86rem; padding: 12px 18px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+
+    .hidden { display: none !important; }
+
+    .hud-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 15px 18px; margin-bottom: 18px; }
+    .hud-stats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-mid); }
+    .hud-stats strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+
+    .timer-pill { font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rose); background: var(--crimson-soft); padding: 7px 13px; border-radius: 12px; }
+
+    .type-tabs { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+    .type-tab { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .type-tab.active { background: var(--crimson); color: #ffffff; }
+
+    .q-title { font-size: 1.25rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .q-prompt { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 14px; }
+
+    .snippet-view {
+      background: #070406;
+      border-radius: 16px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-fn { color: var(--tok-fn); }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .opt-btn {
+      text-align: left;
+      background: var(--bg-elevated);
+      color: var(--text-hi);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .opt-btn:hover { background: rgba(244, 63, 94, 0.16); }
+    .opt-btn.selected { background: var(--crimson); color: #ffffff; }
+
+    .verdict-box { margin-top: 14px; padding: 15px 17px; border-radius: 14px; background: var(--bg-elevated); font-size: 0.83rem; color: var(--text-mid); }
+    .verdict-box.good { background: rgba(16, 185, 129, 0.12); color: #a7f3d0; }
+    .verdict-box.bad { background: rgba(239, 68, 68, 0.12); color: #fecaca; }
+
+    .race-board { margin-top: 22px; background: var(--bg-elevated); border-radius: 18px; padding: 18px; }
+    .race-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .race-head h3 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); }
+    .race-rows { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; }
+    .race-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.03); border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; }
+    .race-row.me { background: rgba(225, 29, 72, 0.22); font-weight: 700; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Arena navigation">
+      <div class="nav-pills">
+        <a href="/" class="nav-btn">← Arena</a>
+        <a href="/bug-hunt" class="nav-btn">Bug Hunt</a>
+        <a href="/leaderboard" class="nav-btn">Leaderboard</a>
+      </div>
+      <span class="mode-pill">Game 02 • Output Oracle</span>
+    </nav>
+
+    <section class="panel intro-head" id="oracleIntro">
+      <span class="mode-pill">Mental Execution Mode</span>
+      <h1>OUTPUT ORACLE: <span>CALL THE RESULT</span></h1>
+      <p>
+        Read code like a living runtime without running it. Predict exact outputs, trace variable mutations,
+        judge statements, call the next step, and trace instruction sequences against rival developers in real time.
+      </p>
+
+      <div class="info-columns">
+        <div class="soft-block">
+          <h2>Five Challenge Types</h2>
+          <ul class="clean-list">
+            <li><strong>1. Predict the Output:</strong> Call what the snippet prints</li>
+            <li><strong>2. Find the Final Value:</strong> Trace a variable after operations</li>
+            <li><strong>3. True or False:</strong> Verify statements about runtime behavior</li>
+            <li><strong>4. What Happens Next?:</strong> Predict the next operation/result</li>
+            <li><strong>5. Trace the Logic:</strong> Follow step-by-step instructions to the end</li>
+          </ul>
+        </div>
+
+        <div class="soft-block">
+          <h3>Rewards &amp; Streaks</h3>
+          <ul class="clean-list">
+            <li><strong>Correct answer:</strong> 50 points</li>
+            <li><strong>Fastest call:</strong> Up to +25 speed points</li>
+            <li><strong>3 in a row:</strong> +30 streak bonus</li>
+            <li><strong>5 in a row:</strong> +75 special achievement &amp; badge</li>
+            <li><strong>Wrong / missed call:</strong> 0 points for that question</li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn btn-primary" id="startOracleBtn">START ORACLE</button>
+    </section>
+
+    <section class="panel hidden" id="oracleStage">
+      <div class="hud-bar">
+        <div class="hud-stats">
+          <div>Player: <strong id="oraclePlayer">Guest Coder</strong></div>
+          <div>Wallet: <strong id="oracleWallet">0 🪙</strong></div>
+          <div>Run Score: <strong id="oracleScore">0 pts</strong></div>
+          <div>Streak: <strong id="oracleStreak">0</strong></div>
+        </div>
+        <div class="timer-pill" id="oracleClock">00:35</div>
+      </div>
+
+      <div class="type-tabs" id="typeTabs" role="tablist" aria-label="Challenge types">
+        <button type="button" class="type-tab active" data-type="ALL">All Types</button>
+        <button type="button" class="type-tab" data-type="Predict the Output">Predict Output</button>
+        <button type="button" class="type-tab" data-type="Find the Final Value">Final Value</button>
+        <button type="button" class="type-tab" data-type="True or False">True / False</button>
+        <button type="button" class="type-tab" data-type="What Happens Next?">What Next?</button>
+        <button type="button" class="type-tab" data-type="Trace the Logic">Trace Logic</button>
+      </div>
+
+      <div class="q-title" id="qTypeBadge">Predict the Output</div>
+      <p class="q-prompt" id="qPrompt">What will this snippet print?</p>
+
+      <div class="snippet-view" id="snippetView"></div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="action-btn btn-primary" id="submitAnswerBtn">LOCK IN ANSWER</button>
+        <button type="button" class="action-btn btn-secondary" id="nextQuestionBtn">NEXT QUESTION →</button>
+      </div>
+
+      <div id="verdictBox" class="verdict-box hidden"></div>
+
+      <div class="race-board">
+        <div class="race-head">
+          <h3>Live 20-Developer Room Standings</h3>
+          <span style="font-size:0.75rem; color:var(--text-lo);" id="achievementBadge">Achievement: None yet</span>
+        </div>
+        <div class="race-rows" id="raceRows"></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function() {
+      const QUESTIONS = [
+        {
+          type: "Predict the Output",
+          prompt: "What exact output does this snippet produce?",
+          code: "x = [2, 4, 6]\ny = x\ny.append(8)\nprint(len(x), x[-1])",
+          options: ["3 6", "4 8", "3 8", "4 6"],
+          answer: "4 8",
+          explain: "y and x reference the same list object, so y.append(8) mutates x to [2, 4, 6, 8] with length 4 and last element 8."
+        },
+        {
+          type: "Predict the Output",
+          prompt: "What will this loop print?",
+          code: "total = 0\nfor n in range(1, 5):\n  if n == 3:\n    continue\n  total += n\nprint(total)",
+          options: ["10", "7", "6", "9"],
+          answer: "7",
+          explain: "range(1, 5) yields 1, 2, 3, 4. Skipping 3 sums 1 + 2 + 4 = 7."
+        },
+        {
+          type: "Find the Final Value",
+          prompt: "After these operations run, what is the final value of score?",
+          code: "let score = 40;\nscore += 25;\nscore = Math.floor(score / 2);\nscore -= 7;",
+          options: ["25", "26", "32", "18"],
+          answer: "25",
+          explain: "40 + 25 = 65; Math.floor(65 / 2) = 32; 32 - 7 = 25."
+        },
+        {
+          type: "Find the Final Value",
+          prompt: "What is the final value of val after the block finishes?",
+          code: "val = 10\nfor _ in range(3):\n  val = val * 2 - 3\nprint(val)",
+          options: ["47", "51", "44", "37"],
+          answer: "47",
+          explain: "Step 1: 10*2-3=17; Step 2: 17*2-3=31; Step 3: 31*2-3=59 -> wait: 10*2-3=17, 17*2-3=31, 31*2-3=59.",
+          overrideAnswer: "59",
+          overrideOptions: ["47", "59", "51", "44"]
+        },
+        {
+          type: "True or False",
+          prompt: "True or False: In JavaScript, [] == false evaluates to true.",
+          code: "const a = [];\nconst b = false;\nconsole.log(a == b);",
+          options: ["True", "False"],
+          answer: "True",
+          explain: "Loose equality (==) coerces false to 0 and [] to '' then 0, so [] == false is true."
+        },
+        {
+          type: "True or False",
+          prompt: "True or False: In Python, strings are mutable in place via s[0] = 'X'.",
+          code: "s = \"digi\"\n# Attempting s[0] = \"D\"",
+          options: ["True", "False"],
+          answer: "False",
+          explain: "Python strings are immutable; item assignment raises a TypeError."
+        },
+        {
+          type: "What Happens Next?",
+          prompt: "What happens next when pop() is called on an empty list?",
+          code: "queue = []\n# Next call: queue.pop()",
+          options: ["Returns None", "Raises IndexError", "Returns 0", "Returns empty list []"],
+          answer: "Raises IndexError",
+          explain: "Calling list.pop() on an empty Python list raises an IndexError."
+        },
+        {
+          type: "What Happens Next?",
+          prompt: "What happens next on the first iteration of this while loop?",
+          code: "i = 5\nwhile i < 5:\n  i += 1\n# Loop check runs",
+          options: ["Increments i to 6", "Exits immediately without running body", "Loops infinitely", "Throws SyntaxError"],
+          answer: "Exits immediately without running body",
+          explain: "Because 5 < 5 is false initially, the loop body does not execute."
+        },
+        {
+          type: "Trace the Logic",
+          prompt: "Trace the instructions and determine the final output.",
+          code: "def step(n):\n  return n + 4 if n % 2 == 0 else n - 1\n\nout = step(step(6))",
+          options: ["10", "9", "14", "13"],
+          answer: "9",
+          explain: "Inner step(6): 6 is even -> 6 + 4 = 10. Outer step(10): 10 is even -> 14? Wait: 6+4=10, 10+4=14 -> if odd 13.",
+          overrideAnswer: "14",
+          overrideOptions: ["9", "10", "14", "13"]
+        },
+        {
+          type: "Trace the Logic",
+          prompt: "Trace the accumulator through each branch and find the result.",
+          code: "items = [3, 8, 5, 2]\nacc = 0\nfor x in items:\n  if x > 4:\n    acc += x\n  else:\n    acc -= 1",
+          options: ["11", "12", "13", "8"],
+          answer: "11",
+          explain: "x=3 -> acc=-1; x=8 -> acc=7; x=5 -> acc=12; x=2 -> acc=11."
+        }
+      ].map((q) => Object.assign({}, q, {
+        answer: q.overrideAnswer || q.answer,
+        options: q.overrideOptions || q.options
+      }));
+
+      const RIVALS = [
+        "DavidA", "TundeDev", "AmakaCode", "Kareen_X", "ZainabTech",
+        "ChidiPy", "FemiJS", "NgoziCloud", "SeyiOps", "bola_codes",
+        "TobiNet", "HalimaAI", "KelechiSec", "YusufGo", "ada_build",
+        "KunleRust", "ZaraUI", "IbrahimSQL", "MideLogic", "RajiWeb"
+      ].map((name, idx) => ({
+        name,
+        points: 180 + ((20 - idx) * 15) + ((idx * 13) % 45),
+        isMe: false
+      }));
+
+      let selectedType = "ALL";
+      let qIndex = 0;
+      let selectedOption = null;
+      let streak = 0;
+      let runScore = 0;
+      let walletCoins = 0;
+      let timeLeft = 35;
+      let totalTime = 35;
+      let timerRef = null;
+      let answeredCurrent = false;
+
+      const oracleIntro = document.getElementById("oracleIntro");
+      const oracleStage = document.getElementById("oracleStage");
+      const startOracleBtn = document.getElementById("startOracleBtn");
+      const oraclePlayer = document.getElementById("oraclePlayer");
+      const oracleWallet = document.getElementById("oracleWallet");
+      const oracleScore = document.getElementById("oracleScore");
+      const oracleStreak = document.getElementById("oracleStreak");
+      const oracleClock = document.getElementById("oracleClock");
+      const qTypeBadge = document.getElementById("qTypeBadge");
+      const qPrompt = document.getElementById("qPrompt");
+      const snippetView = document.getElementById("snippetView");
+      const optionsGrid = document.getElementById("optionsGrid");
+      const submitAnswerBtn = document.getElementById("submitAnswerBtn");
+      const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+      const verdictBox = document.getElementById("verdictBox");
+      const raceRows = document.getElementById("raceRows");
+      const achievementBadge = document.getElementById("achievementBadge");
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function highlightSnippet(src) {
+        const kws = new Set(["def", "return", "if", "else", "elif", "for", "while", "in", "not", "and", "or", "continue", "let", "const", "var", "true", "false", "null", "new"]);
+        const re = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+        let out = "", last = 0, m;
+        while ((m = re.exec(src)) !== null) {
+          if (m.index > last) out += escapeHtml(src.slice(last, m.index));
+          const tok = m[0];
+          const nxt = src[m.index + tok.length] || "";
+          if (tok.startsWith("#") || tok.startsWith("//")) out += '<span class="tok-cmt">' + escapeHtml(tok) + "</span>";
+          else if (tok.startsWith('"') || tok.startsWith("'")) out += '<span class="tok-str">' + escapeHtml(tok) + "</span>";
+          else if (/^\d/.test(tok)) out += '<span class="tok-num">' + escapeHtml(tok) + "</span>";
+          else if (kws.has(tok)) out += '<span class="tok-kw">' + escapeHtml(tok) + "</span>";
+          else if (nxt === "(") out += '<span class="tok-fn">' + escapeHtml(tok) + "</span>";
+          else out += escapeHtml(tok);
+          last = m.index + tok.length;
+        }
+        if (last < src.length) out += escapeHtml(src.slice(last));
+        return out;
+      }
+
+      function getUser() {
+        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      }
+
+      function setCoins(val) {
+        walletCoins = Math.max(0, Math.round(Number(val || 0)));
+        oracleWallet.textContent = walletCoins + " 🪙";
+        const u = getUser();
+        if (u) { try { localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, u, { points: walletCoins }))); } catch (_) {} }
+      }
+
+      async function syncCoins() {
+        const u = getUser();
+        oraclePlayer.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
+        setCoins(u && typeof u.points === "number" ? u.points : 0);
+        if (!u || !u.email) return;
+        try {
+          const res = await fetch("/api/leaderboard", { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.leaderboard)) {
+            const match = data.leaderboard.find((r) => String(r.email || "").toLowerCase() === String(u.email).toLowerCase() || String(r.name || "") === String(u.name || ""));
+            if (match && typeof match.points === "number") setCoins(match.points);
+          }
+        } catch (_) {}
+      }
+
+      async function awardCoins(delta) {
+        const d = Math.round(Number(delta || 0));
+        if (d <= 0) return;
+        setCoins(walletCoins + d);
+        const u = getUser();
+        if (u && u.email) {
+          try {
+            const res = await fetch("/api/coins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: d })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.ok && typeof data.points === "number") setCoins(data.points);
+          } catch (_) {}
+        }
+      }
+      function renderRaceBoard() {
+        const u = getUser();
+        const meName = (u && (u.name || u.email)) ? (u.name || u.email) : "You";
+        const combined = RIVALS.map((r) => {
+          const bump = Math.floor(Math.random() * 8);
+          return { name: r.name, points: r.points + bump, isMe: false };
+        });
+        combined.push({ name: meName + " (You)", points: walletCoins, isMe: true });
+        combined.sort((a, b) => b.points - a.points);
+        raceRows.innerHTML = combined.slice(0, 20).map((row, idx) =>
+          `<div class="race-row${row.isMe ? " me" : ""}"><span>#${idx + 1} ${escapeHtml(row.name)}</span><strong>${row.points} 🪙</strong></div>`
+        ).join("");
+      }
+
+      function filteredQuestions() {
+        if (selectedType === "ALL") return QUESTIONS;
+        const list = QUESTIONS.filter((q) => q.type === selectedType);
+        return list.length ? list : QUESTIONS;
+      }
+
+      function activeQuestion() {
+        const pool = filteredQuestions();
+        return pool[qIndex % pool.length];
+      }
+
+      function startQuestionClock(sec) {
+        clearInterval(timerRef);
+        totalTime = sec;
+        timeLeft = sec;
+        oracleClock.textContent = "00:" + String(timeLeft).padStart(2, "0");
+        timerRef = setInterval(() => {
+          if (answeredCurrent) { clearInterval(timerRef); return; }
+          timeLeft -= 1;
+          oracleClock.textContent = "00:" + String(Math.max(0, timeLeft)).padStart(2, "0");
+          if (timeLeft <= 0) {
+            clearInterval(timerRef);
+            answeredCurrent = true;
+            streak = 0;
+            oracleStreak.textContent = "0";
+            verdictBox.className = "verdict-box bad";
+            verdictBox.classList.remove("hidden");
+            verdictBox.textContent = "Time expired! 0 points awarded for this question. Streak reset.";
+          }
+        }, 1000);
+      }
+
+      function renderQuestion() {
+        const q = activeQuestion();
+        selectedOption = null;
+        answeredCurrent = false;
+        qTypeBadge.textContent = q.type;
+        qPrompt.textContent = q.prompt;
+        snippetView.innerHTML = highlightSnippet(q.code);
+        verdictBox.classList.add("hidden");
+        verdictBox.textContent = "";
+
+        optionsGrid.innerHTML = "";
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (answeredCurrent) return;
+            optionsGrid.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            selectedOption = opt;
+          });
+          optionsGrid.appendChild(btn);
+        });
+
+        startQuestionClock(35);
+      }
+
+      startOracleBtn.addEventListener("click", async () => {
+        await syncCoins();
+        oracleIntro.classList.add("hidden");
+        oracleStage.classList.remove("hidden");
+        qIndex = 0;
+        renderQuestion();
+        renderRaceBoard();
+      });
+
+      document.querySelectorAll("#typeTabs .type-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#typeTabs .type-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          selectedType = tab.getAttribute("data-type");
+          qIndex = 0;
+          renderQuestion();
+        });
+      });
+
+      submitAnswerBtn.addEventListener("click", async () => {
+        if (answeredCurrent) return;
+        if (!selectedOption) {
+          verdictBox.className = "verdict-box bad";
+          verdictBox.classList.remove("hidden");
+          verdictBox.textContent = "Select an option before locking in your answer.";
+          return;
+        }
+
+        answeredCurrent = true;
+        clearInterval(timerRef);
+        const q = activeQuestion();
+
+        if (selectedOption === q.answer) {
+          streak += 1;
+          const base = 50;
+          const speed = Math.round(Math.max(0, Math.min(1, timeLeft / Math.max(1, totalTime))) * 25);
+          const streakBonus = streak >= 3 ? 30 : 0;
+          const achieveBonus = streak >= 5 ? 75 : 0;
+          const gained = base + speed + streakBonus + achieveBonus;
+
+          if (streak >= 5) {
+            achievementBadge.textContent = "Achievement Unlocked: 5-Streak Oracle (+75)";
+          } else if (streak >= 3) {
+            achievementBadge.textContent = "Streak Active: 3+ Correct (+30)";
+          }
+
+          runScore += gained;
+          oracleScore.textContent = runScore + " pts";
+          oracleStreak.textContent = String(streak);
+          await awardCoins(gained);
+
+          verdictBox.className = "verdict-box good";
+          verdictBox.classList.remove("hidden");
+          verdictBox.textContent =
+            "Correct! +" + gained + " pts earned (" + base + " base + " + speed + " speed" +
+            (streakBonus ? " + " + streakBonus + " streak" : "") +
+            (achieveBonus ? " + " + achieveBonus + " 5-streak achievement" : "") +
+            "). " + q.explain;
+        } else {
+          streak = 0;
+          oracleStreak.textContent = "0";
+          verdictBox.className = "verdict-box bad";
+          verdictBox.classList.remove("hidden");
+          verdictBox.textContent =
+            "Incorrect (" + selectedOption + "). Expected: " + q.answer + ". 0 points awarded for this question. " + q.explain;
+        }
+
+        renderRaceBoard();
+      });
+
+      nextQuestionBtn.addEventListener("click", () => {
+        qIndex += 1;
+        renderQuestion();
+        renderRaceBoard();
+      });
+    })();
+  </script>
+</body>
+</html>
