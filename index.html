@@ -1259,6 +1259,67 @@
     font-size: 0.72rem;
   }
 </style>
+<style id="digi-card-upgrade-style">
+  .mode-card {
+    padding: 16px 17px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mode-kicker {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #fb7185;
+    margin-bottom: 2px;
+  }
+
+  .mode-card h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+
+  .mode-mini-thumb {
+    width: 68px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .mode-mini-thumb svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .mode-card p {
+    font-size: 0.78rem;
+    line-height: 1.52;
+    color: #cbd5e1;
+    margin: 0;
+  }
+</style>
 </head>
 <body>
   <div class="bg-animated"></div>
@@ -1307,69 +1368,138 @@
       <span>Challenge Modes</span>
     </h2>
 
-    <div class="grid">
-      <div class="card">
-        <div class="card-head">
-          <span class="black-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M19 8l-2.2 1.1A5.9 5.9 0 0 0 15 7.6V6h-2v1.2a6.4 6.4 0 0 0-2 0V6H9v1.6a5.9 5.9 0 0 0-1.8 1.5L5 8l-.9 1.8 2.2 1.1a6.3 6.3 0 0 0-.3 1.6H4v2h2c.1.6.3 1.1.5 1.6L4.3 16l.9 1.8 2.3-1.1A6 6 0 0 0 9 18.2V20h2v-1.2c.7.1 1.3.1 2 0V20h2v-1.8a6 6 0 0 0 1.5-1.5l2.3 1.1.9-1.8-2.2-1.1c.2-.5.4-1 .5-1.6h2v-2h-2c0-.5-.1-1.1-.3-1.6l2.2-1.1L19 8zM12 16.5A3.5 3.5 0 1 1 12 9.5a3.5 3.5 0 0 1 0 7z"/>
+    <div class="grid" id="challengeCards">
+      <article class="card mode-card">
+        <div class="card-top-row">
+          <div class="card-head">
+            <span class="black-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 8l-2.2 1.1A5.9 5.9 0 0 0 15 7.6V6h-2v1.2a6.4 6.4 0 0 0-2 0V6H9v1.6a5.9 5.9 0 0 0-1.8 1.5L5 8l-.9 1.8 2.2 1.1a6.3 6.3 0 0 0-.3 1.6H4v2h2c.1.6.3 1.1.5 1.6L4.3 16l.9 1.8 2.3-1.1A6 6 0 0 0 9 18.2V20h2v-1.2c.7.1 1.3.1 2 0V20h2v-1.8a6 6 0 0 0 1.5-1.5l2.3 1.1.9-1.8-2.2-1.1c.2-.5.4-1 .5-1.6h2v-2h-2c0-.5-.1-1.1-.3-1.6l2.2-1.1L19 8zM12 16.5A3.5 3.5 0 1 1 12 9.5a3.5 3.5 0 0 1 0 7z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="mode-kicker">MODE 01 • DEBUGGING</span>
+              <h3>Bug Hunt: Patch &amp; Conquer</h3>
+            </div>
+          </div>
+          <div class="mode-mini-thumb" aria-hidden="true">
+            <svg viewBox="0 0 84 44" fill="none">
+              <rect x="2" y="2" width="80" height="40" rx="8" fill="#180b10" stroke="rgba(244,63,94,0.38)"/>
+              <line x1="12" y1="14" x2="48" y2="14" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="12" y1="22" x2="66" y2="22" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="62" cy="14" r="4" fill="#fb7185"/>
+              <line x1="12" y1="30" x2="40" y2="30" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
-          </span>
-          <h3>Find the Bug</h3>
+          </div>
         </div>
-        <p>Spot broken logic, syntax slips, or edge-case traps hidden inside real snippets.</p>
-      </div>
+        <p>Dive into sneaky snippets packed with off-by-one slips, bad conditions, and silent logic traps—spot the flaw first and claim clean points.</p>
+      </article>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="black-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 6 .5.3.7.8.7 1.3V18h6v-.7c0-.5.2-1 .7-1.3A7 7 0 0 0 12 3zm-3 17h6v1.5H9V20z"/>
+      <article class="card mode-card">
+        <div class="card-top-row">
+          <div class="card-head">
+            <span class="black-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 6 .5.3.7.8.7 1.3V18h6v-.7c0-.5.2-1 .7-1.3A7 7 0 0 0 12 3zm-3 17h6v1.5H9V20z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="mode-kicker">MODE 02 • MENTAL RUNTIME</span>
+              <h3>Output Oracle: Call the Result</h3>
+            </div>
+          </div>
+          <div class="mode-mini-thumb" aria-hidden="true">
+            <svg viewBox="0 0 84 44" fill="none">
+              <rect x="2" y="2" width="80" height="40" rx="8" fill="#180b10" stroke="rgba(244,63,94,0.38)"/>
+              <path d="M13 15L21 21L13 27" stroke="#fb7185" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="26" y1="27" x2="42" y2="27" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="49" y="13" width="22" height="18" rx="4" fill="rgba(244,63,94,0.18)" stroke="#fb7185"/>
+              <circle cx="60" cy="22" r="3" fill="#fda4af"/>
             </svg>
-          </span>
-          <h3>Guess the Output</h3>
+          </div>
         </div>
-        <p>Trace execution order, types, and operators to predict exact results without running code.</p>
-      </div>
+        <p>No compiler, no shortcuts. Trace hoisting, type coercion, closures, and loop order in your head to call the exact console output.</p>
+      </article>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="black-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+      <article class="card mode-card">
+        <div class="card-top-row">
+          <div class="card-head">
+            <span class="black-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="mode-kicker">MODE 03 • SPEED SPRINT</span>
+              <h3>5-Minute Blitz: Ship Fast</h3>
+            </div>
+          </div>
+          <div class="mode-mini-thumb" aria-hidden="true">
+            <svg viewBox="0 0 84 44" fill="none">
+              <rect x="2" y="2" width="80" height="40" rx="8" fill="#180b10" stroke="rgba(244,63,94,0.38)"/>
+              <circle cx="28" cy="22" r="10" stroke="#fb7185" stroke-width="2.2"/>
+              <path d="M28 16V22L32 25" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="44" y="15" width="26" height="4" rx="2" fill="#f43f5e"/>
+              <rect x="44" y="23" width="18" height="4" rx="2" fill="#fda4af"/>
             </svg>
-          </span>
-          <h3>Code in 5 Minutes</h3>
+          </div>
         </div>
-        <p>Rapid-fire problem solving under the clock—clean, working logic beats overthinking.</p>
-      </div>
+        <p>Beat the clock with sharp, working solutions. Five tight minutes to turn a crisp problem prompt into clean code that actually runs.</p>
+      </article>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="black-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7zm3 9.7V18h-2v-1.3a1.5 1.5 0 1 1 2 0z"/>
+      <article class="card mode-card">
+        <div class="card-top-row">
+          <div class="card-head">
+            <span class="black-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7zm3 9.7V18h-2v-1.3a1.5 1.5 0 1 1 2 0z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="mode-kicker">MODE 04 • CIPHER &amp; LOGIC</span>
+              <h3>Payload Breaker: Crack the Code</h3>
+            </div>
+          </div>
+          <div class="mode-mini-thumb" aria-hidden="true">
+            <svg viewBox="0 0 84 44" fill="none">
+              <rect x="2" y="2" width="80" height="40" rx="8" fill="#180b10" stroke="rgba(244,63,94,0.38)"/>
+              <rect x="13" y="13" width="16" height="18" rx="3" fill="rgba(251,113,133,0.16)" stroke="#fb7185"/>
+              <rect x="34" y="13" width="16" height="18" rx="3" fill="rgba(251,113,133,0.16)" stroke="#fb7185"/>
+              <rect x="55" y="13" width="16" height="18" rx="3" fill="rgba(244,63,94,0.28)" stroke="#f43f5e"/>
+              <circle cx="63" cy="22" r="3" fill="#ffffff"/>
             </svg>
-          </span>
-          <h3>Decode the Code</h3>
+          </div>
         </div>
-        <p>Unpack encoded strings, ciphers, or obfuscated patterns to crack the hidden payload.</p>
-      </div>
+        <p>Unravel encoded strings, clever ciphers, and twisted transformations to recover the hidden message or secret value behind the lock.</p>
+      </article>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="black-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M18 4h-2V2H8v2H6a2 2 0 0 0-2 2v2a5 5 0 0 0 4 4.9A6 6 0 0 0 11 16v3H8v2h8v-2h-3v-3a6 6 0 0 0 3-3.1A5 5 0 0 0 20 8V6a2 2 0 0 0-2-2zM6 8V6h2v4.8A3 3 0 0 1 6 8zm12 0a3 3 0 0 1-2 2.8V6h2v2z"/>
+      <article class="card mode-card">
+        <div class="card-top-row">
+          <div class="card-head">
+            <span class="black-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M18 4h-2V2H8v2H6a2 2 0 0 0-2 2v2a5 5 0 0 0 4 4.9A6 6 0 0 0 11 16v3H8v2h8v-2h-3v-3a6 6 0 0 0 3-3.1A5 5 0 0 0 20 8V6a2 2 0 0 0-2-2zM6 8V6h2v4.8A3 3 0 0 1 6 8zm12 0a3 3 0 0 1-2 2.8V6h2v2z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="mode-kicker">MODE 05 • BUILDER SHOWCASE</span>
+              <h3>Mini-Build Forge: Create &amp; Win</h3>
+            </div>
+          </div>
+          <div class="mode-mini-thumb" aria-hidden="true">
+            <svg viewBox="0 0 84 44" fill="none">
+              <rect x="2" y="2" width="80" height="40" rx="8" fill="#180b10" stroke="rgba(244,63,94,0.38)"/>
+              <rect x="13" y="12" width="28" height="20" rx="4" stroke="#fda4af" stroke-width="1.8"/>
+              <rect x="46" y="12" width="25" height="9" rx="3" fill="rgba(244,63,94,0.25)" stroke="#fb7185"/>
+              <rect x="46" y="24" width="25" height="8" rx="3" fill="rgba(255,255,255,0.08)" stroke="#94a3b8"/>
             </svg>
-          </span>
-          <h3>Build Something Challenge</h3>
+          </div>
         </div>
-        <p>Ship a creative mini-project or tool within the round window to showcase real craft.</p>
-      </div>
+        <p>Turn a raw idea into a working mini-app, widget, or clever utility within the round window and prove your real-world building chops.</p>
+      </article>
     </div>
 
-        <section class="arena-dossier" id="about-arena" aria-label="About DIGI.LIMITED and the Coding Arena">
+    <section class="arena-dossier" id="about-arena" aria-label="About DIGI.LIMITED and the Coding Arena">
       <div class="dossier-header">
         <span class="dossier-eyebrow">DIGI.LIMITED • ARENA INTELLIGENCE</span>
         <h2>Inside the <span>DIGI.LIMITED</span> Coding Arena</h2>
