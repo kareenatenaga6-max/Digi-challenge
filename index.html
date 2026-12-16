@@ -839,39 +839,38 @@
       requestCodeBtn.textContent = "Sending code...";
       setStatus("");
 
-      let generatedCode = String(Math.floor(1000 + Math.random() * 9000));
-      let sentViaApi = false;
-
       try {
         const res = await fetch(getEndpointUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: rawPhone, code: generatedCode })
+          body: JSON.stringify({ phone: rawPhone })
         });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          if (data && /^\d{4}$/.test(String(data.code || ""))) {
-            generatedCode = String(data.code);
-          }
-          sentViaApi = true;
+        const data = await res.json().catch(() => ({}));
+
+        requestCodeBtn.disabled = false;
+
+        if (!res.ok || !data.ok) {
+          requestCodeBtn.textContent = "Request code";
+          setStatus(data.error || "Could not send verification code.", "error");
+          return;
+        }
+
+        arenaSession.phone = rawPhone;
+        arenaSession.expectedCode = null;
+        requestCodeBtn.textContent = "Resend code";
+        otpSection.classList.add("visible");
+        otpInputs.forEach((box) => (box.value = ""));
+        otpInputs[0].focus();
+
+        if (data.channel === "whatsapp-baileys") {
+          setStatus("4-digit code sent to " + rawPhone + " via WhatsApp.", "success");
+        } else {
+          setStatus("Code queued for " + rawPhone + " (check server logs if WhatsApp is not linked yet).", "success");
         }
       } catch (_) {
-        // Fallback to preview PIN when no external API is reachable
-      }
-
-      arenaSession.phone = rawPhone;
-      arenaSession.expectedCode = generatedCode;
-
-      requestCodeBtn.disabled = false;
-      requestCodeBtn.textContent = "Resend code";
-      otpSection.classList.add("visible");
-      otpInputs.forEach((box) => (box.value = ""));
-      otpInputs[0].focus();
-
-      if (sentViaApi) {
-        setStatus("4-digit code sent to " + rawPhone + " via WhatsApp/SMS.", "success");
-      } else {
-        setStatus("Code dispatched to " + rawPhone + " (Preview PIN: " + generatedCode + ").", "success");
+        requestCodeBtn.disabled = false;
+        requestCodeBtn.textContent = "Request code";
+        setStatus("Network error while requesting code.", "error");
       }
     });
 
@@ -895,30 +894,55 @@
       });
     });
 
-    function verifyCode() {
+    async function verifyCode() {
       const entered = otpInputs.map((b) => b.value).join("");
       if (entered.length < 4) {
         setStatus("Fill all 4 code bars.", "error");
         return;
       }
 
-      if (entered === arenaSession.expectedCode) {
-        arenaSession.loggedIn = true;
-        const masked = arenaSession.phone.slice(0, 4) + "***" + arenaSession.phone.slice(-3);
+      const phone = arenaSession.phone || String(waPhoneInput.value || "").trim();
+      if (!phone) {
+        setStatus("Enter your phone number and request a code first.", "error");
+        return;
+      }
 
-        try {
-          localStorage.setItem(
-            SESSION_STORAGE_KEY,
-            JSON.stringify({ loggedIn: true, phone: arenaSession.phone, masked })
-          );
-        } catch (_) {}
+      verifyCodeBtn.disabled = true;
+      setStatus("Verifying code...", "");
 
-        loginModal.classList.remove("open");
-        applyLoggedInUI(arenaSession.phone, masked);
-      } else {
-        setStatus("Code does not match. Check the 4 digits and try again.", "error");
-        otpInputs.forEach((b) => (b.value = ""));
-        otpInputs[0].focus();
+      try {
+        const res = await fetch(VERIFY_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, code: entered })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          const cleanPhone = data.phone || phone;
+          arenaSession.phone = cleanPhone;
+          arenaSession.loggedIn = true;
+          const masked = cleanPhone.slice(0, 4) + "***" + cleanPhone.slice(-3);
+
+          try {
+            localStorage.setItem(
+              SESSION_STORAGE_KEY,
+              JSON.stringify({ loggedIn: true, phone: cleanPhone, masked })
+            );
+          } catch (_) {}
+
+          setStatus("", "");
+          loginModal.classList.remove("open");
+          applyLoggedInUI(cleanPhone, masked);
+        } else {
+          setStatus(data.error || "Code does not match. Check the 4 digits and try again.", "error");
+          otpInputs.forEach((b) => (b.value = ""));
+          otpInputs[0].focus();
+        }
+      } catch (err) {
+        setStatus("Network error while verifying code.", "error");
+      } finally {
+        verifyCodeBtn.disabled = false;
       }
     }
 
