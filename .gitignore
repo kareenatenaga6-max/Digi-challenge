@@ -1,3 +1,6 @@
 node_modules/
 auth_digi_wa/
 .env
+
+.surge/
+CNAME
