@@ -1177,5 +1177,35 @@
 })();
 </script>
 
+
+<script id="digi-live-leaderboard-script">
+(function() {
+  async function loadLeaderboardRows() {
+    const tbody = document.getElementById("leaderboardBody");
+    if (!tbody) return;
+    try {
+      const res = await fetch(window.location.origin + "/api/leaderboard");
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.leaderboard) || data.leaderboard.length === 0) {
+        tbody.innerHTML = "<tr><td colspan="4">No members on the leaderboard yet. Sign in with Google to join.</td></tr>";
+        return;
+      }
+      tbody.innerHTML = data.leaderboard.map((row) => {
+        const safeName = String(row.name || "Member").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+        }[m]));
+        const safeTrack = String(row.track || "Open Track").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+        }[m]));
+        return `<tr><td>#${row.rank}</td><td>${safeName}</td><td>${safeTrack}</td><td>${row.points || 0}</td></tr>`;
+      }).join("");
+    } catch (_) {
+      tbody.innerHTML = "<tr><td colspan="4">Could not load leaderboard right now.</td></tr>";
+    }
+  }
+  window.addEventListener("DOMContentLoaded", loadLeaderboardRows);
+})();
+</script>
+
 </body>
 </html>

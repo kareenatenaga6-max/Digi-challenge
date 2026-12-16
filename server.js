@@ -126,7 +126,7 @@ function upsertGmailMember(profile) {
       ...users[idx],
       id: profile.id || users[idx].id,
       email: profile.email,
-      name: profile.name || users[idx].name || emailKey.split("@")[0],
+      name: users[idx].customName || users[idx].name || profile.name || emailKey.split("@")[0],
       picture: profile.picture || users[idx].picture || "",
       points: typeof users[idx].points === "number" ? users[idx].points : 0,
       track: users[idx].track || "Open Track",
