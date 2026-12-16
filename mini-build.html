@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Build Forge: Create &amp; Win — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.84);
+      --bg-elevated: rgba(34, 18, 27, 0.92);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --ok: #34d399;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.25), transparent 72%),
+        radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.14), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 80px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+    .ok-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok); background: rgba(52, 211, 153, 0.15); padding: 6px 12px; border-radius: 999px; }
+
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 24px 20px; margin-bottom: 20px; }
+
+    .brief-box { background: var(--bg-elevated); border-radius: 18px; padding: 18px 20px; margin-bottom: 18px; }
+    .brief-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .brief-top h1 { font-size: clamp(1.35rem, 3.6vw, 1.95rem); font-weight: 900; letter-spacing: -0.02em; }
+    .brief-top h1 span { color: var(--rose); }
+    .timer-badge { font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #ffffff; background: var(--crimson-soft); padding: 7px 14px; border-radius: 12px; }
+
+    .brief-desc { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 12px; }
+    .req-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .req-chip { font-size: 0.76rem; font-weight: 600; color: var(--text-hi); background: rgba(255, 255, 255, 0.05); padding: 6px 11px; border-radius: 10px; }
+
+    .challenge-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+    .c-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 11px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .c-btn.active { background: var(--crimson); color: #ffffff; }
+
+    /* Two main split sections: Code Editor & Live Preview */
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+    .pane { background: var(--bg-elevated); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pane-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); }
+
+    .lang-tabs { display: flex; gap: 6px; }
+    .lang-tab { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 9px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .lang-tab.active { background: #ffffff; color: #090508; }
+
+    textarea.forge-code {
+      width: 100%;
+      min-height: 290px;
+      background: #070406;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      tab-size: 2;
+      resize: vertical;
+      outline: none;
+    }
+
+    iframe.live-frame {
+      width: 100%;
+      min-height: 290px;
+      flex: 1;
+      background: #ffffff;
+      border-radius: 14px;
+    }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.85rem; padding: 12px 18px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+    .btn-publish { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
+
+    .rubric-box { background: var(--bg-elevated); border-radius: 18px; padding: 18px; margin-bottom: 18px; }
+    .rubric-box h2 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 12px; }
+    .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .r-card { background: rgba(255, 255, 255, 0.03); border-radius: 12px; padding: 11px; }
+    .r-card small { display: block; font-size: 0.7rem; color: var(--text-lo); }
+    .r-card strong { font-size: 0.96rem; color: #ffffff; }
+    .rubric-note { font-size: 0.8rem; color: var(--text-mid); }
+
+    .gallery-section h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+    .gallery-sub { font-size: 0.83rem; color: var(--text-mid); margin-bottom: 16px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .g-card { background: var(--bg-elevated); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .g-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .g-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; }
+    .g-meta { font-size: 0.74rem; color: var(--text-lo); }
+    .g-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mini-btn { background: rgba(255, 255, 255, 0.07); color: var(--text-hi); border-radius: 9px; padding: 6px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .g-comments { display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; color: var(--text-mid); }
+    .g-comment-form { display: flex; gap: 6px; }
+    .g-comment-input { flex: 1; background: rgba(0, 0, 0, 0.35); color: #ffffff; border-radius: 9px; padding: 7px 10px; font-size: 0.76rem; outline: none; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Mini-Build navigation">
+      <div class="nav-pills">
+        <a href="/" class="nav-btn">← Arena</a>
+        <a href="/bug-hunt" class="nav-btn">Bug Hunt</a>
+        <a href="/output-oracle" class="nav-btn">Output Oracle</a>
+        <a href="/blitz" class="nav-btn">5-Minute Blitz</a>
+        <a href="/payload-breaker" class="nav-btn">Payload Breaker</a>
+        <a href="/leaderboard" class="nav-btn">Leaderboard</a>
+      </div>
+      <span class="mode-pill">Game 05 • Mini-Build Forge</span>
+    </nav>
+
+    <section class="panel">
+      <div class="challenge-bar" id="challengeBar" role="group" aria-label="Build challenges">
+        <button type="button" class="c-btn active" data-c="0">Profile Card</button>
+        <button type="button" class="c-btn" data-c="1">Landing Page</button>
+        <button type="button" class="c-btn" data-c="2">Calculator</button>
+        <button type="button" class="c-btn" data-c="3">Digital Clock</button>
+        <button type="button" class="c-btn" data-c="4">Login Screen</button>
+        <button type="button" class="c-btn" data-c="5">To-do List</button>
+        <button type="button" class="c-btn" data-c="6">Mini Quiz</button>
+        <button type="button" class="c-btn" data-c="7">Weather UI</button>
+      </div>
+
+      <div class="brief-box">
+        <div class="brief-top">
+          <h1 id="briefTitle">BUILD CHALLENGE: <span>PERSONAL PROFILE CARD</span></h1>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="ok-pill">BUILD MODE</span>
+            <span class="timer-badge" id="forgeTimer">20:00</span>
+          </div>
+        </div>
+        <p class="brief-desc" id="briefDesc">
+          Create a modern personal profile card containing a profile image placeholder, a username, a short biography, a Follow button, and a clean background.
+        </p>
+        <div class="req-chips" id="reqChips"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="pane">
+          <div class="pane-head">
+            <span class="pane-title">Code Editor</span>
+            <div class="lang-tabs" id="langTabs">
+              <button type="button" class="lang-tab active" data-tab="html">HTML</button>
+              <button type="button" class="lang-tab" data-tab="css">CSS</button>
+              <button type="button" class="lang-tab" data-tab="js">JS</button>
+            </div>
+          </div>
+          <textarea id="forgeEditor" class="forge-code" spellcheck="false" aria-label="Build code editor"></textarea>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <span class="pane-title">Live Preview</span>
+            <span style="font-size:0.74rem; color:var(--ok); font-weight:700;" id="previewStatus">Auto-updating</span>
+          </div>
+          <iframe id="livePreview" class="live-frame" sandbox="allow-scripts" title="Live build preview"></iframe>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-primary" id="evaluateBtn">EVALUATE BUILD</button>
+        <button type="button" class="action-btn btn-publish" id="publishBtn">PUBLISH TO SHOWCASE GALLERY</button>
+        <button type="button" class="action-btn btn-secondary" id="resetStarterBtn">RESET STARTER</button>
+      </div>
+
+      <div class="rubric-box">
+        <h2>Merit Rubric Evaluation (Functionality, Completion, Code, Design &amp; Responsiveness)</h2>
+        <div class="rubric-grid">
+          <div class="r-card"><small>Functionality (30)</small><strong id="sFunc">—</strong></div>
+          <div class="r-card"><small>Requirements (25)</small><strong id="sReq">—</strong></div>
+          <div class="r-card"><small>Code Quality (15)</small><strong id="sCode">—</strong></div>
+          <div class="r-card"><small>Design Quality (15)</small><strong id="sDesign">—</strong></div>
+          <div class="r-card"><small>Responsiveness (15)</small><strong id="sResp">—</strong></div>
+          <div class="r-card"><small>Total Score</small><strong id="sTotal">0 / 100</strong></div>
+        </div>
+        <p class="rubric-note" id="rubricFeedback">
+          Winners are ranked by objective rubric scores (not popularity voting alone) so quality engineering wins fairly.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel gallery-section" id="showcaseSection">
+      <h2>Showcase Gallery</h2>
+      <p class="gallery-sub">
+        Browse community builds, view live previews, like standout creations, leave constructive feedback, check creator profiles, or share a link.
+      </p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </div>
+  <script>
+    (function() {
+      const BUILDS = [
+        {
+          name: "Profile Card",
+          heading: "BUILD CHALLENGE: <span>PERSONAL PROFILE CARD</span>",
+          desc: "Create a modern personal profile card containing a profile image placeholder, a username, a short biography, a Follow button, and a clean background.",
+          reqs: ["Profile image placeholder", "Username", "Short biography", "Follow button", "Clean background"],
+          keywords: ["follow", "bio", "avatar", "card"],
+          html: `<div class="profile-card">\n  <div class="avatar" aria-hidden="true">KA</div>\n  <h2>@kareen_dev</h2>\n  <p class="bio">Building bots, web apps, and clean interfaces in the terminal.</p>\n  <button id="followBtn" type="button">Follow</button>\n</div>`,
+          css: `body {\n  min-height: 100vh;\n  margin: 0;\n  display: grid;\n  place-items: center;\n  background: #f1f5f9;\n  font-family: system-ui, sans-serif;\n}\n.profile-card {\n  max-width: 340px;\n  width: 92%;\n  background: #ffffff;\n  border-radius: 20px;\n  padding: 28px 22px;\n  text-align: center;\n}\n.avatar {\n  width: 72px;\n  height: 72px;\n  border-radius: 50%;\n  margin: 0 auto 14px;\n  background: #e11d48;\n  color: #fff;\n  display: grid;\n  place-items: center;\n  font-weight: 800;\n}\n.bio { color: #475569; font-size: 0.9rem; margin: 8px 0 18px; }\nbutton { background: #0f172a; color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 700; cursor: pointer; }`,
+          js: `const btn = document.getElementById("followBtn");\nlet following = false;\nif (btn) {\n  btn.addEventListener("click", () => {\n    following = !following;\n    btn.textContent = following ? "Following ✓" : "Follow";\n  });\n}`
+        },
+        {
+          name: "Landing Page",
+          heading: "BUILD CHALLENGE: <span>PRODUCT LANDING PAGE</span>",
+          desc: "Build a crisp homepage with a hero headline, value proposition, and call-to-action button.",
+          reqs: ["Hero headline", "Value proposition", "CTA button", "Clean layout"],
+          keywords: ["hero", "get started", "launch", "build"],
+          html: `<main class="hero">\n  <h1>Ship Faster With <span>DIGI</span></h1>\n  <p>Clean tools, automated workflows, and responsive interfaces built for speed.</p>\n  <a href="#cta" class="cta" id="ctaBtn">Get Started</a>\n</main>`,
+          css: `body { margin: 0; font-family: system-ui, sans-serif; background: #0b1020; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; }\n.hero { max-width: 560px; padding: 32px; text-align: center; }\nh1 span { color: #fb7185; }\np { color: #cbd5e1; margin: 14px 0 24px; }\n.cta { display: inline-block; background: #e11d48; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; }`,
+          js: `document.getElementById("ctaBtn")?.addEventListener("click", (e) => { e.preventDefault(); e.target.textContent = "Launch Ready!"; });`
+        },
+        {
+          name: "Calculator",
+          heading: "BUILD CHALLENGE: <span>FUNCTIONAL CALCULATOR</span>",
+          desc: "Build a working calculator with numeric buttons, operators, and a live result display.",
+          reqs: ["Display screen", "Number inputs", "Math operation", "Clear/reset"],
+          keywords: ["calc", "display", "+", "="],
+          html: `<div class="calc">\n  <div id="disp" class="disp">0</div>\n  <div class="keys">\n    <button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="+">+</button>\n    <button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="-">-</button>\n    <button id="clr">C</button><button data-v="0">0</button><button id="eq">=</button><button data-v="*">*</button>\n  </div>\n</div>`,
+          css: `body { margin: 0; display: grid; place-items: center; min-height: 100vh; background: #111827; font-family: monospace; }\n.calc { width: 260px; background: #1f2937; padding: 16px; border-radius: 18px; }\n.disp { background: #030712; color: #34d399; padding: 14px; border-radius: 10px; text-align: right; font-size: 1.4rem; margin-bottom: 12px; }\n.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\nbutton { padding: 12px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }`,
+          js: `const disp = document.getElementById("disp");\ndocument.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { disp.textContent = disp.textContent === "0" ? b.dataset.v : disp.textContent + b.dataset.v; }));\ndocument.getElementById("clr")?.addEventListener("click", () => { disp.textContent = "0"; });\ndocument.getElementById("eq")?.addEventListener("click", () => { try { disp.textContent = String(Function("return " + disp.textContent)()); } catch (_) { disp.textContent = "Err"; } });`
+        },
+        {
+          name: "Digital Clock",
+          heading: "BUILD CHALLENGE: <span>LIVE DIGITAL CLOCK</span>",
+          desc: "Create a working digital clock displaying live hours, minutes, and seconds.",
+          reqs: ["Live time readout", "Updates every second", "Clean typography"],
+          keywords: ["clock", "time", "interval", ":"],
+          html: `<div class="clock-wrap">\n  <div id="clock" class="clock">00:00:00</div>\n  <div id="dateStr" class="sub">Local System Clock</div>\n</div>`,
+          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090d16; color: #f8fafc; font-family: ui-monospace, monospace; }\n.clock-wrap { text-align: center; padding: 32px; background: #131b2e; border-radius: 20px; }\n.clock { font-size: 2.6rem; font-weight: 800; color: #38bdf8; }\n.sub { color: #94a3b8; margin-top: 8px; font-size: 0.85rem; }`,
+          js: `function tick() { const now = new Date(); const el = document.getElementById("clock"); if (el) el.textContent = now.toTimeString().slice(0, 8); }\ntick(); setInterval(tick, 1000);`
+        },
+        {
+          name: "Login Screen",
+          heading: "BUILD CHALLENGE: <span>MODERN LOGIN SCREEN</span>",
+          desc: "Design a clean login form with email/username input, password input, and submit action.",
+          reqs: ["Email/user field", "Password field", "Submit button", "Feedback state"],
+          keywords: ["login", "password", "form", "sign in"],
+          html: `<form class="login-card" id="loginForm">\n  <h2>Sign In</h2>\n  <input type="text" id="userInp" placeholder="Username or email" required />\n  <input type="password" id="passInp" placeholder="Password" required />\n  <button type="submit">Sign In</button>\n  <p id="msg"></p>\n</form>`,
+          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; font-family: system-ui, sans-serif; }\n.login-card { width: 320px; background: #1e293b; color: #fff; padding: 24px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; }\ninput { padding: 11px 12px; border-radius: 10px; border: 0; background: #0f172a; color: #fff; }\nbutton { padding: 11px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
+          js: `document.getElementById("loginForm")?.addEventListener("submit", (e) => { e.preventDefault(); const u = document.getElementById("userInp")?.value || "coder"; document.getElementById("msg").textContent = "Authenticated as " + u; });`
+        },
+        {
+          name: "To-do List",
+          heading: "BUILD CHALLENGE: <span>TASK TO-DO MANAGER</span>",
+          desc: "Build a task list where users can add new tasks and mark items complete.",
+          reqs: ["Task input", "Add button", "Task list items", "Interactive state"],
+          keywords: ["todo", "task", "add", "list"],
+          html: `<div class="todo-box">\n  <h2>Tasks</h2>\n  <div class="row"><input id="taskInp" placeholder="New task..." /><button id="addBtn" type="button">Add</button></div>\n  <ul id="taskList"><li>Ship Mini-Build Forge</li></ul>\n</div>`,
+          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #11131a; color: #f8fafc; font-family: system-ui, sans-serif; }\n.todo-box { width: 340px; background: #1b2030; padding: 22px; border-radius: 18px; }\n.row { display: flex; gap: 8px; margin-bottom: 12px; }\ninput { flex: 1; padding: 10px; border-radius: 10px; border: 0; }\nbutton { padding: 10px 14px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
+          js: `document.getElementById("addBtn")?.addEventListener("click", () => { const inp = document.getElementById("taskInp"); const list = document.getElementById("taskList"); if (inp && inp.value.trim() && list) { const li = document.createElement("li"); li.textContent = inp.value.trim(); list.appendChild(li); inp.value = ""; } });`
+        },
+        {
+          name: "Mini Quiz",
+          heading: "BUILD CHALLENGE: <span>INTERACTIVE MINI QUIZ</span>",
+          desc: "Create a quick multiple-choice quiz card that checks the selected answer and shows a result.",
+          reqs: ["Question prompt", "Answer choices", "Check answer button", "Result readout"],
+          keywords: ["quiz", "answer", "correct", "score"],
+          html: `<div class="quiz">\n  <h3>What is 2 + 2 * 3?</h3>\n  <label><input type="radio" name="q1" value="12" /> 12</label><br/>\n  <label><input type="radio" name="q1" value="8" /> 8</label><br/>\n  <button id="checkQ" type="button">Check Answer</button>\n  <p id="qRes"></p>\n</div>`,
+          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c1220; color: #fff; font-family: system-ui, sans-serif; }\n.quiz { max-width: 340px; background: #172036; padding: 22px; border-radius: 18px; }\nbutton { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 10px; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
+          js: `document.getElementById("checkQ")?.addEventListener("click", () => { const picked = document.querySelector("input[name='q1']:checked"); const out = document.getElementById("qRes"); if (!out) return; out.textContent = picked && picked.value === "8" ? "Correct! Multiplication comes first." : "Try again—check operator order."; });`
+        },
+        {
+          name: "Weather UI",
+          heading: "BUILD CHALLENGE: <span>WEATHER DASHBOARD UI</span>",
+          desc: "Build a clean weather card displaying temperature, city name, and condition summary.",
+          reqs: ["City & temperature", "Weather condition", "Clean card design"],
+          keywords: ["weather", "temp", "forecast", "c"],
+          html: `<div class="weather">\n  <div class="city">Abuja • Clear Sky</div>\n  <div class="temp">31°C</div>\n  <div class="meta">Humidity 58% • Wind 12 km/h</div>\n</div>`,
+          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #0f172a, #1e293b); color: #fff; font-family: system-ui, sans-serif; }\n.weather { width: 300px; background: rgba(255,255,255,0.08); padding: 24px; border-radius: 22px; text-align: center; }\n.temp { font-size: 3rem; font-weight: 900; color: #fbbf24; margin: 8px 0; }\n.meta { font-size: 0.85rem; color: #cbd5e1; }`,
+          js: `document.querySelector(".weather")?.addEventListener("click", () => { const t = document.querySelector(".temp"); if (t) t.textContent = t.textContent === "31°C" ? "88°F" : "31°C"; });`
+        }
+      ];
+
+      let activeBuildIdx = 0;
+      let activeTab = "html";
+      let latestScore = 0;
+      let forgeSecLeft = 1200;
+      const codeState = BUILDS.map((b) => ({ html: b.html, css: b.css, js: b.js }));
+
+      const briefTitle = document.getElementById("briefTitle");
+      const briefDesc = document.getElementById("briefDesc");
+      const reqChips = document.getElementById("reqChips");
+      const forgeTimer = document.getElementById("forgeTimer");
+      const forgeEditor = document.getElementById("forgeEditor");
+      const livePreview = document.getElementById("livePreview");
+      const evaluateBtn = document.getElementById("evaluateBtn");
+      const publishBtn = document.getElementById("publishBtn");
+      const resetStarterBtn = document.getElementById("resetStarterBtn");
+      const galleryGrid = document.getElementById("galleryGrid");
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildSrcDoc(st) {
+        return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"/><style>${st.css || ""}</style></head><body>${st.html || ""}<script>${st.js || ""}<\/script></body></html>`;
+      }
+
+      function refreshPreview() {
+        livePreview.srcdoc = buildSrcDoc(codeState[activeBuildIdx]);
+      }
+
+      function loadBuild(idx) {
+        activeBuildIdx = idx;
+        const b = BUILDS[idx];
+        briefTitle.innerHTML = b.heading;
+        briefDesc.textContent = b.desc;
+        reqChips.innerHTML = b.reqs.map((r) => '<span class="req-chip">• ' + escapeHtml(r) + "</span>").join("");
+        forgeEditor.value = codeState[idx][activeTab];
+        refreshPreview();
+      }
+
+      setInterval(() => {
+        forgeSecLeft = Math.max(0, forgeSecLeft - 1);
+        const m = String(Math.floor(forgeSecLeft / 60)).padStart(2, "0");
+        const s = String(forgeSecLeft % 60).padStart(2, "0");
+        forgeTimer.textContent = m + ":" + s;
+      }, 1000);
+
+      document.querySelectorAll("#challengeBar .c-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#challengeBar .c-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          loadBuild(Number(btn.getAttribute("data-c")));
+        });
+      });
+
+      document.querySelectorAll("#langTabs .lang-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#langTabs .lang-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeTab = tab.getAttribute("data-tab");
+          forgeEditor.value = codeState[activeBuildIdx][activeTab];
+        });
+      });
+
+      forgeEditor.addEventListener("input", () => {
+        codeState[activeBuildIdx][activeTab] = forgeEditor.value;
+        refreshPreview();
+      });
+
+      resetStarterBtn.addEventListener("click", () => {
+        const b = BUILDS[activeBuildIdx];
+        codeState[activeBuildIdx] = { html: b.html, css: b.css, js: b.js };
+        forgeEditor.value = codeState[activeBuildIdx][activeTab];
+        refreshPreview();
+      });
+
+      function evaluateRubric() {
+        const st = codeState[activeBuildIdx];
+        const b = BUILDS[activeBuildIdx];
+        const hasJs = st.js.trim().length >= 25 && /(addEventListener|=>|function|onclick)/.test(st.js);
+        const funcPts = hasJs ? 30 : (st.js.trim().length > 0 ? 18 : 8);
+
+        const combined = (st.html + " " + st.css + " " + st.js).toLowerCase();
+        const tagCount = (st.html.match(/<[a-z0-9]+/gi) || []).length;
+        const reqPts = Math.min(25, Math.max(10, Math.round((Math.min(6, tagCount) / 6) * 25)));
+
+        const cleanLines = (st.html + st.css + st.js).split("\n").length;
+        const codePts = cleanLines >= 8 ? 15 : 10;
+
+        const hasStyle = st.css.trim().length >= 30 && /(background|color|padding|border-radius|display)/.test(st.css);
+        const designPts = hasStyle ? 15 : 8;
+
+        const hasResponsive = /(max-width|min-width|width\s*:\s*\d+%|grid|flex|clamp\()/i.test(st.css);
+        const respPts = hasResponsive ? 15 : 9;
+
+        const total = funcPts + reqPts + codePts + designPts + respPts;
+        latestScore = total;
+
+        document.getElementById("sFunc").textContent = funcPts + " / 30";
+        document.getElementById("sReq").textContent = reqPts + " / 25";
+        document.getElementById("sCode").textContent = codePts + " / 15";
+        document.getElementById("sDesign").textContent = designPts + " / 15";
+        document.getElementById("sResp").textContent = respPts + " / 15";
+        document.getElementById("sTotal").textContent = total + " / 100";
+        document.getElementById("rubricFeedback").textContent =
+          "Evaluated " + b.name + " (" + total + "/100): scored on functionality, requirement coverage, code structure, styling, and layout responsiveness.";
+      }
+
+      evaluateBtn.addEventListener("click", evaluateRubric);
+
+      function getUser() {
+        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      }
+
+      function loadGallery() {
+        try {
+          const raw = localStorage.getItem("digi_forge_gallery");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (_) {}
+        return [
+          {
+            id: "seed-1",
+            title: "Neon Profile Card",
+            creator: "David Amdii",
+            bio: "CEO • DIGI.Academy",
+            challenge: "Profile Card",
+            score: 94,
+            views: 42,
+            likes: 18,
+            comments: ["Clean card spacing and crisp button toggle."],
+            code: codeState[0]
+          },
+          {
+            id: "seed-2",
+            title: "Precision Grid Calculator",
+            creator: "Kareen Atenaga",
+            bio: "M.D. • DIGI.limited",
+            challenge: "Calculator",
+            score: 96,
+            views: 58,
+            likes: 24,
+            comments: ["Responsive layout works smoothly on mobile screens."],
+            code: codeState[2]
+          }
+        ];
+      }
+
+      let galleryItems = loadGallery();
+
+      function saveGallery() {
+        try { localStorage.setItem("digi_forge_gallery", JSON.stringify(galleryItems)); } catch (_) {}
+      }
+
+      function renderGallery() {
+        galleryGrid.innerHTML = "";
+        galleryItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "g-card";
+          const commentsHtml = (item.comments || []).map((c) => "<div>• " + escapeHtml(c) + "</div>").join("");
+          card.innerHTML =
+            '<div class="g-top"><div><div class="g-title">' + escapeHtml(item.title) + '</div>' +
+            '<div class="g-meta">By <strong>' + escapeHtml(item.creator) + '</strong> (' + escapeHtml(item.bio || "Creator") + ') • Rubric: ' + item.score + '/100</div></div>' +
+            '<span class="mode-pill">' + escapeHtml(item.challenge) + '</span></div>' +
+            '<div class="g-actions">' +
+            '<button type="button" class="mini-btn act-view">View (' + item.views + ')</button>' +
+            '<button type="button" class="mini-btn act-like">Like (' + item.likes + ')</button>' +
+            '<button type="button" class="mini-btn act-share">Share</button>' +
+            '</div>' +
+            '<div class="g-comments">' + commentsHtml + '</div>' +
+            '<form class="g-comment-form"><input type="text" class="g-comment-input" placeholder="Add a comment..." /><button type="submit" class="mini-btn">Post</button></form>';
+
+          card.querySelector(".act-view").addEventListener("click", () => {
+            item.views += 1;
+            saveGallery();
+            codeState[activeBuildIdx] = Object.assign({}, item.code);
+            forgeEditor.value = codeState[activeBuildIdx][activeTab];
+            refreshPreview();
+            renderGallery();
+          });
+
+          card.querySelector(".act-like").addEventListener("click", () => {
+            item.likes += 1;
+            saveGallery();
+            renderGallery();
+          });
+
+          card.querySelector(".act-share").addEventListener("click", async () => {
+            const shareUrl = window.location.origin + "/mini-build?build=" + encodeURIComponent(item.id);
+            try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+            alert("Share link ready: " + shareUrl);
+          });
+
+          card.querySelector(".g-comment-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = card.querySelector(".g-comment-input");
+            const txt = (inp && inp.value || "").trim();
+            if (!txt) return;
+            item.comments = item.comments || [];
+            item.comments.push(txt);
+            saveGallery();
+            renderGallery();
+          });
+
+          galleryGrid.appendChild(card);
+        });
+      }
+
+      publishBtn.addEventListener("click", async () => {
+        evaluateRubric();
+        const u = getUser();
+        const creator = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Builder";
+        const b = BUILDS[activeBuildIdx];
+        const entry = {
+          id: "build-" + Date.now(),
+          title: b.name + " Build",
+          creator,
+          bio: "DIGI.LIMITED Forge Creator",
+          challenge: b.name,
+          score: latestScore || 80,
+          views: 1,
+          likes: 0,
+          comments: [],
+          code: Object.assign({}, codeState[activeBuildIdx])
+        };
+        galleryItems.unshift(entry);
+        saveGallery();
+        renderGallery();
+
+        const bonus = Math.max(50, latestScore * 2);
+        if (u && u.email) {
+          try {
+            await fetch("/api/coins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: bonus })
+            });
+          } catch (_) {}
+        }
+        alert("Published " + entry.title + " to the Showcase Gallery! +" + bonus + " 🪙 awarded.");
+      });
+
+      loadBuild(0);
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>

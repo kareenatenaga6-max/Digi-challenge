@@ -273,6 +273,11 @@ app.get("/payload-breaker", (req, res) => {
   res.sendFile(path.join(__dirname, "payload-breaker.html"));
 });
 
+
+app.get("/mini-build", (req, res) => {
+  res.sendFile(path.join(__dirname, "mini-build.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });
