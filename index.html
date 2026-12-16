@@ -525,8 +525,9 @@
 
 
 
+
 <style id="digi-google-main-style">
-  /* Remove borders across page elements for a clean borderless look */
+  /* Clean borderless look across page elements */
   *, *::before, *::after {
     border: none !important;
     box-shadow: none !important;
@@ -568,6 +569,7 @@
     color: #ffffff;
     border-radius: 999px;
     font-size: 9px;
+    font-weight: 700;
     padding: 1px 5px;
     line-height: 1.2;
   }
@@ -577,20 +579,12 @@
     color: #ffffff;
     line-height: 1.2;
   }
-  #digiAshLogoutBtn {
-    background: #3a3d45;
-    color: #e5e7eb;
-    border-radius: 8px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  #digiAshLogoutBtn:hover {
-    background: #4b4f59;
-  }
-  #digiBottomYellowSlot {
-    margin: 14px 0 24px 0;
+
+  #digiGoogleAuthSlot {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 999;
     display: flex;
     align-items: center;
   }
@@ -603,7 +597,7 @@
     border-radius: 999px;
     padding: 7px 14px;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
   }
   .digi-g-only-btn {
@@ -617,6 +611,31 @@
     cursor: pointer;
     padding: 0;
   }
+
+  #digiBottomLeftLogoutWrap {
+    margin: 22px 0 28px 0;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  #digiAshLogoutBtn {
+    background: #484c56;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  #digiAshLogoutBtn:hover {
+    background: #5b606d;
+  }
+  #digiAshLogoutBtn:active {
+    background: #353840;
+  }
+
   #digiGsiRenderTarget {
     position: fixed;
     left: -9999px;
@@ -799,6 +818,7 @@
 
 
 
+
 <script id="digi-google-main-script">
 (function() {
   const CLIENT_ID = "618834279963-9ka9rt4jf3810vt2n678qoo5dnq4dj8n.apps.googleusercontent.com";
@@ -848,15 +868,14 @@
     return { parent: document.body, before: null };
   }
 
-  function findYellowBottomAnchor() {
-    const all = Array.from(document.querySelectorAll("footer, p, div, span"));
-    const yearEl = all.find((el) => el.children.length === 0 && /@2026/.test(el.textContent || ""));
-    if (yearEl && yearEl.parentNode) {
-      return { parent: yearEl.parentNode, before: yearEl.nextSibling };
-    }
+  function findBottomLeftAnchor() {
     const footer = document.querySelector("footer");
-    if (footer) {
-      return { parent: footer, before: null };
+    if (footer && footer.parentNode) {
+      return { parent: footer.parentNode, before: footer.nextSibling };
+    }
+    const container = document.querySelector(".container");
+    if (container && container.parentNode) {
+      return { parent: container.parentNode, before: container.nextSibling };
     }
     return { parent: document.body, before: null };
   }
@@ -872,14 +891,21 @@
       greenLoc.parent.insertBefore(greenSlot, greenLoc.before);
     }
 
-    const yellowLoc = findYellowBottomAnchor();
-    let yellowSlot = document.getElementById("digiBottomYellowSlot");
-    if (!yellowSlot) {
-      yellowSlot = document.createElement("div");
-      yellowSlot.id = "digiBottomYellowSlot";
+    let topRightSlot = document.getElementById("digiGoogleAuthSlot");
+    if (!topRightSlot) {
+      topRightSlot = document.createElement("div");
+      topRightSlot.id = "digiGoogleAuthSlot";
+      document.body.appendChild(topRightSlot);
     }
-    if (yellowSlot.parentNode !== yellowLoc.parent || yellowSlot.nextSibling !== yellowLoc.before) {
-      yellowLoc.parent.insertBefore(yellowSlot, yellowLoc.before);
+
+    const bottomLoc = findBottomLeftAnchor();
+    let bottomLeftSlot = document.getElementById("digiBottomLeftLogoutWrap");
+    if (!bottomLeftSlot) {
+      bottomLeftSlot = document.createElement("div");
+      bottomLeftSlot.id = "digiBottomLeftLogoutWrap";
+    }
+    if (bottomLeftSlot.parentNode !== bottomLoc.parent || bottomLeftSlot.nextSibling !== bottomLoc.before) {
+      bottomLoc.parent.insertBefore(bottomLeftSlot, bottomLoc.before);
     }
 
     let gsiTarget = document.getElementById("digiGsiRenderTarget");
@@ -914,7 +940,8 @@
     const user = getUser();
     if (!user) {
       greenSlot.innerHTML = "";
-      yellowSlot.innerHTML = `<button type="button" class="digi-g-btn" id="digiSignInTrigger">${G_ICON}<span>Sign in</span></button>`;
+      bottomLeftSlot.innerHTML = "";
+      topRightSlot.innerHTML = `<button type="button" class="digi-g-btn" id="digiSignInTrigger">${G_ICON}<span>Sign in</span></button>`;
       const btn = document.getElementById("digiSignInTrigger");
       if (btn) btn.addEventListener("click", openGoogleSignIn);
       return;
@@ -931,15 +958,15 @@
         </div>
         <span class="digi-name-bold">${displayName}</span>
       </div>
-      <button type="button" id="digiAshLogoutBtn">Log out</button>
     `;
-
     const dpBtn = document.getElementById("digiChangeDpBtn");
     if (dpBtn) dpBtn.addEventListener("click", () => picker.click());
+
+    topRightSlot.innerHTML = `<button type="button" class="digi-g-only-btn" id="digiGoogleBadgeBtn" title="Signed in with Google">${G_ICON}</button>`;
+
+    bottomLeftSlot.innerHTML = `<button type="button" id="digiAshLogoutBtn">LOG OUT</button>`;
     const outBtn = document.getElementById("digiAshLogoutBtn");
     if (outBtn) outBtn.addEventListener("click", logoutUser);
-
-    yellowSlot.innerHTML = `<button type="button" class="digi-g-only-btn" id="digiGoogleBadgeBtn" title="Signed in with Google">${G_ICON}</button>`;
   }
 
   async function onGoogleCredential(resp) {
