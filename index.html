@@ -198,7 +198,6 @@
       line-height: 1.65;
       margin-bottom: 1.75rem;
     }
-
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -445,7 +444,6 @@
       outline: none;
       margin-bottom: 1rem;
     }
-
     .phone-input:focus {
       border-color: var(--wa-green);
     }
@@ -739,6 +737,10 @@
   </div>
 
   <script>
+    // Set your external backend endpoint URL here when ready, e.g.:
+    // const OTP_API_URL = "/api/request-code";
+    const OTP_API_URL = "/api/request-code";
+
     // In-memory state only (no localStorage or sessionStorage)
     const arenaSession = {
       phone: null,
@@ -761,9 +763,52 @@
     const arenaStatus = document.getElementById("arenaStatus");
     const leaderboardBody = document.getElementById("leaderboardBody");
 
+
+    const SESSION_STORAGE_KEY = "digi_challenge_member_session";
+
+    function applyLoggedInUI(phone, masked) {
+      openLoginBtn.style.display = "none";
+      memberLabel.textContent = "Group Member (" + masked + ")";
+      memberPill.classList.add("active");
+
+      arenaStatus.innerHTML =
+        "<strong>Verified Group Session Active:</strong> Logged in as <strong>" +
+        phone +
+        "</strong>. Your group points and challenge entries are active for this session.";
+      arenaStatus.classList.add("active");
+
+      const existingRow = document.getElementById("activeMemberRow");
+      if (!existingRow) {
+        const row = document.createElement("tr");
+        row.id = "activeMemberRow";
+        row.innerHTML =
+          "<td>4</td><td>" + masked + " (You)</td><td>Active Group Member</td><td>0 pts</td>";
+        leaderboardBody.appendChild(row);
+      }
+    }
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.loggedIn && saved.phone && saved.masked) {
+          arenaSession.phone = saved.phone;
+          arenaSession.loggedIn = true;
+          applyLoggedInUI(saved.phone, saved.masked);
+        }
+      } catch (_) {}
+    }
+
     function setStatus(msg, type = "") {
       loginStatus.textContent = msg;
       loginStatus.className = "status-msg" + (type ? " " + type : "");
+    }
+
+    function getEndpointUrl() {
+      const configured = String(OTP_API_URL || "").trim();
+      if (configured) return configured;
+      return "/api/request-code";
     }
 
     openLoginBtn.addEventListener("click", () => {
@@ -779,7 +824,7 @@
       if (e.target === loginModal) loginModal.classList.remove("open");
     });
 
-    // Request 4-digit code (connects to /api/request-code if your WhatsApp bot server is running, with instant demo fallback)
+    // Request 4-digit code via external API URL (or /api/request-code), with preview PIN fallback
     requestCodeBtn.addEventListener("click", async () => {
       const rawPhone = waPhoneInput.value.trim();
       const digitsOnly = rawPhone.replace(/\D/g, "");
@@ -793,21 +838,28 @@
       requestCodeBtn.textContent = "Sending code...";
       setStatus("");
 
-      const generatedCode = String(Math.floor(1000 + Math.random() * 9000));
-      arenaSession.phone = rawPhone;
-      arenaSession.expectedCode = generatedCode;
+      let generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+      let sentViaApi = false;
 
-      let sentViaBackend = false;
       try {
-        const res = await fetch("/api/request-code", {
+        const res = await fetch(getEndpointUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ phone: rawPhone, code: generatedCode })
         });
-        if (res.ok) sentViaBackend = true;
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data && /^\d{4}$/.test(String(data.code || ""))) {
+            generatedCode = String(data.code);
+          }
+          sentViaApi = true;
+        }
       } catch (_) {
-        // Static/local preview mode when no backend server is attached yet
+        // Fallback to preview PIN when no external API is reachable
       }
+
+      arenaSession.phone = rawPhone;
+      arenaSession.expectedCode = generatedCode;
 
       requestCodeBtn.disabled = false;
       requestCodeBtn.textContent = "Resend code";
@@ -815,7 +867,7 @@
       otpInputs.forEach((box) => (box.value = ""));
       otpInputs[0].focus();
 
-      if (sentViaBackend) {
+      if (sentViaApi) {
         setStatus("4-digit code sent to " + rawPhone + " via WhatsApp/SMS.", "success");
       } else {
         setStatus("Code dispatched to " + rawPhone + " (Preview PIN: " + generatedCode + ").", "success");
@@ -853,25 +905,15 @@
         arenaSession.loggedIn = true;
         const masked = arenaSession.phone.slice(0, 4) + "***" + arenaSession.phone.slice(-3);
 
+        try {
+          localStorage.setItem(
+            SESSION_STORAGE_KEY,
+            JSON.stringify({ loggedIn: true, phone: arenaSession.phone, masked })
+          );
+        } catch (_) {}
+
         loginModal.classList.remove("open");
-        openLoginBtn.style.display = "none";
-        memberLabel.textContent = "Group Member (" + masked + ")";
-        memberPill.classList.add("active");
-
-        arenaStatus.innerHTML =
-          "<strong>Verified Group Session Active:</strong> Logged in as <strong>" +
-          arenaSession.phone +
-          "</strong>. Your group points and challenge entries are active for this session.";
-        arenaStatus.classList.add("active");
-
-        const existingRow = document.getElementById("activeMemberRow");
-        if (!existingRow) {
-          const row = document.createElement("tr");
-          row.id = "activeMemberRow";
-          row.innerHTML =
-            "<td>4</td><td>" + masked + " (You)</td><td>Active Group Member</td><td>0 pts</td>";
-          leaderboardBody.appendChild(row);
-        }
+        applyLoggedInUI(arenaSession.phone, masked);
       } else {
         setStatus("Code does not match. Check the 4 digits and try again.", "error");
         otpInputs.forEach((b) => (b.value = ""));
@@ -893,9 +935,14 @@
       waPhoneInput.value = "";
       setStatus("");
 
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+
       const existingRow = document.getElementById("activeMemberRow");
       if (existingRow) existingRow.remove();
     });
+    restoreSession();
   </script>
 </body>
 </html>
