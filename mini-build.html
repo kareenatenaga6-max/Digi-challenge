@@ -124,31 +124,7 @@
     .hidden { display: none !important; }
   </style>
 
-  <style id="digi-no-curved-boxes">
-    * {
-      border-radius: 0 !important;
-    }
-    .panel,
-    .brief-box,
-    .pane,
-    .rubric-box,
-    .r-card,
-    .g-card {
-      background: transparent !important;
-      padding-left: 4px !important;
-      padding-right: 4px !important;
-    }
-    .g-card,
-    .r-card {
-      padding-top: 12px !important;
-      padding-bottom: 12px !important;
-    }
-    .g-comment-input {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-  </style>
-
-</head>
+  </head>
 <body>
   <div class="wrap">
     <nav class="top-bar" aria-label="Mini-Build navigation">
@@ -502,10 +478,7 @@
           card.querySelector(".act-view").addEventListener("click", () => {
             item.views += 1;
             saveGallery();
-            codeState[activeBuildIdx] = Object.assign({}, item.code);
-            forgeEditor.value = codeState[activeBuildIdx][activeTab];
-            refreshPreview();
-            renderGallery();
+            window.location.href = "/mini-build-view?id=" + encodeURIComponent(item.id);
           });
 
           card.querySelector(".act-like").addEventListener("click", () => {

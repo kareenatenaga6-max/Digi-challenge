@@ -278,6 +278,11 @@ app.get("/mini-build", (req, res) => {
   res.sendFile(path.join(__dirname, "mini-build.html"));
 });
 
+
+app.get("/mini-build-view", (req, res) => {
+  res.sendFile(path.join(__dirname, "mini-build-view.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });

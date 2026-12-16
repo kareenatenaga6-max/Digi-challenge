@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showcase Build Viewer — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.86);
+      --bg-elevated: rgba(34, 18, 27, 0.92);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.25), transparent 72%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      padding: 24px 16px 72px;
+    }
+
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.07); padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .card { background: var(--bg-surface); border-radius: 24px; padding: 24px 20px; }
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .head h1 { font-size: clamp(1.35rem, 3.8vw, 1.9rem); font-weight: 900; }
+    .meta { font-size: 0.82rem; color: var(--text-mid); margin-top: 4px; }
+
+    iframe.stage {
+      width: 100%;
+      min-height: 420px;
+      background: #ffffff;
+      border-radius: 18px;
+      margin-bottom: 18px;
+    }
+
+    .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .src-box { background: var(--bg-elevated); border-radius: 16px; padding: 14px; }
+    .src-box h2 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); margin-bottom: 8px; }
+    .src-box pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.76rem; color: var(--text-mid); white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar">
+      <a href="/mini-build" class="nav-btn">← Back to Mini-Build Forge</a>
+      <span class="mode-pill">Showcase Viewer</span>
+    </nav>
+
+    <section class="card">
+      <div class="head">
+        <div>
+          <h1 id="buildTitle">Loading Build...</h1>
+          <div class="meta" id="buildMeta"></div>
+        </div>
+        <span class="mode-pill" id="buildScore">0 / 100</span>
+      </div>
+
+      <iframe id="buildFrame" class="stage" sandbox="allow-scripts" title="Published build preview"></iframe>
+
+      <div class="src-grid">
+        <div class="src-box"><h2>HTML</h2><pre id="srcHtml"></pre></div>
+        <div class="src-box"><h2>CSS</h2><pre id="srcCss"></pre></div>
+        <div class="src-box"><h2>JavaScript</h2><pre id="srcJs"></pre></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      let item = null;
+      try {
+        const raw = localStorage.getItem("digi_forge_gallery");
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          item = list.find((x) => x && x.id === id) || list[0] || null;
+        }
+      } catch (_) {}
+
+      const fallbackCode = {
+        html: `<div style="font-family:system-ui;padding:24px;"><h2>Profile Card</h2><p>@kareen_dev — DIGI.limited</p></div>`,
+        css: `body{display:grid;place-items:center;min-height:100vh;margin:0;background:#f8fafc;}`,
+        js: `console.log("Showcase viewer ready");`
+      };
+
+      const code = (item && item.code) ? item.code : fallbackCode;
+      document.getElementById("buildTitle").textContent = (item && item.title) ? item.title : "Showcase Build";
+      document.getElementById("buildMeta").textContent = item
+        ? "Creator: " + item.creator + " (" + (item.bio || "Creator") + ") • Category: " + item.challenge + " • Views: " + item.views
+        : "Published community project";
+      document.getElementById("buildScore").textContent = (item && item.score ? item.score : 90) + " / 100";
+
+      document.getElementById("srcHtml").textContent = code.html || "";
+      document.getElementById("srcCss").textContent = code.css || "";
+      document.getElementById("srcJs").textContent = code.js || "";
+
+      document.getElementById("buildFrame").srcdoc =
+        `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"/><style>${code.css || ""}</style></head><body>${code.html || ""}<script>${code.js || ""}<\/script></body></html>`;
+    })();
+  </script>
+</body>
+</html>
