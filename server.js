@@ -41,39 +41,56 @@ function normalizePhoneDigits(phoneOrObj, maybeCountryCode) {
   return digits;
 }
 
+let pairingRequested = false;
+
 async function startWhatsApp() {
   const { state, saveCreds } = await useMultiFileAuthState("./auth_digi_wa");
   const { version } = await fetchLatestBaileysVersion();
+  const pairingPhone = normalizePhoneDigits(process.env.WA_PAIRING_PHONE || "09033641117");
 
   const sock = makeWASocket({
     version,
     auth: state,
-    logger: P({ level: "silent" })
+    logger: P({ level: "silent" }),
+    browser: ["Ubuntu", "Chrome", "22.04.4"]
   });
 
   waSocket = sock;
   sock.ev.on("creds.update", saveCreds);
 
+  if (pairingPhone && !state.creds.registered && !pairingRequested && typeof sock.requestPairingCode === "function") {
+    pairingRequested = true;
+    setTimeout(async () => {
+      try {
+        const pairCode = await sock.requestPairingCode(pairingPhone);
+        console.log("\n==========================================");
+        console.log("PAIRING CODE FOR +" + pairingPhone + ":", pairCode);
+        console.log("==========================================\n");
+      } catch (err) {
+        pairingRequested = false;
+        console.error("Pairing code error:", err && err.message ? err.message : err);
+      }
+    }, 3000);
+  }
+
   sock.ev.on("connection.update", ({ connection, lastDisconnect, qr }) => {
-    if (qr) {
-      console.log("Scan this WhatsApp QR code to link the DIGI.LIMITED sender account:");
+    if (qr && !pairingPhone) {
+      console.log("Scan this WhatsApp QR code:");
       qrcode.generate(qr, { small: true });
     }
-
     if (connection === "open") {
       waReady = true;
       console.log("WhatsApp connected and ready to send 4-digit login codes.");
     } else if (connection === "close") {
       waReady = false;
+      pairingRequested = false;
       const statusCode =
         lastDisconnect && lastDisconnect.error instanceof Boom
           ? lastDisconnect.error.output && lastDisconnect.error.output.statusCode
           : null;
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
       console.log("WhatsApp connection closed. Reconnecting:", shouldReconnect);
-      if (shouldReconnect) {
-        startWhatsApp();
-      }
+      if (shouldReconnect) startWhatsApp();
     }
   });
 }
