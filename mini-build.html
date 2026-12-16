@@ -209,6 +209,7 @@
     </section>
 
     </div>
+  
   <script>
     (function() {
       const BUILDS = [
@@ -217,86 +218,77 @@
           heading: "BUILD CHALLENGE: <span>PERSONAL PROFILE CARD</span>",
           desc: "Create a modern personal profile card containing a profile image placeholder, a username, a short biography, a Follow button, and a clean background.",
           reqs: ["Profile image placeholder", "Username", "Short biography", "Follow button", "Clean background"],
-          keywords: ["follow", "bio", "avatar", "card"],
-          html: `<div class="profile-card">\n  <div class="avatar" aria-hidden="true">KA</div>\n  <h2>@kareen_dev</h2>\n  <p class="bio">Building bots, web apps, and clean interfaces in the terminal.</p>\n  <button id="followBtn" type="button">Follow</button>\n</div>`,
-          css: `body {\n  min-height: 100vh;\n  margin: 0;\n  display: grid;\n  place-items: center;\n  background: #f1f5f9;\n  font-family: system-ui, sans-serif;\n}\n.profile-card {\n  max-width: 340px;\n  width: 92%;\n  background: #ffffff;\n  border-radius: 20px;\n  padding: 28px 22px;\n  text-align: center;\n}\n.avatar {\n  width: 72px;\n  height: 72px;\n  border-radius: 50%;\n  margin: 0 auto 14px;\n  background: #e11d48;\n  color: #fff;\n  display: grid;\n  place-items: center;\n  font-weight: 800;\n}\n.bio { color: #475569; font-size: 0.9rem; margin: 8px 0 18px; }\nbutton { background: #0f172a; color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 700; cursor: pointer; }`,
-          js: `const btn = document.getElementById("followBtn");\nlet following = false;\nif (btn) {\n  btn.addEventListener("click", () => {\n    following = !following;\n    btn.textContent = following ? "Following ✓" : "Follow";\n  });\n}`
+          html: "<div class=\"profile-card\">\n  <div class=\"avatar\">KA</div>\n  <h2>@kareen_dev</h2>\n  <p class=\"bio\">Building bots, web apps, and clean interfaces in the terminal.</p>\n  <button id=\"followBtn\" type=\"button\">Follow</button>\n</div>",
+          css: "body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #f1f5f9; font-family: system-ui, sans-serif; }\n.profile-card { max-width: 340px; width: 92%; background: #ffffff; border-radius: 20px; padding: 28px 22px; text-align: center; }\n.avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px; background: #e11d48; color: #fff; display: grid; place-items: center; font-weight: 800; }\n.bio { color: #475569; font-size: 0.9rem; margin: 8px 0 18px; }\nbutton { background: #0f172a; color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 700; cursor: pointer; }",
+          js: "const btn = document.getElementById(\"followBtn\");\nlet following = false;\nif (btn) { btn.addEventListener(\"click\", () => { following = !following; btn.textContent = following ? \"Following ✓\" : \"Follow\"; }); }"
         },
         {
           name: "Landing Page",
           heading: "BUILD CHALLENGE: <span>PRODUCT LANDING PAGE</span>",
           desc: "Build a crisp homepage with a hero headline, value proposition, and call-to-action button.",
           reqs: ["Hero headline", "Value proposition", "CTA button", "Clean layout"],
-          keywords: ["hero", "get started", "launch", "build"],
-          html: `<main class="hero">\n  <h1>Ship Faster With <span>DIGI</span></h1>\n  <p>Clean tools, automated workflows, and responsive interfaces built for speed.</p>\n  <a href="#cta" class="cta" id="ctaBtn">Get Started</a>\n</main>`,
-          css: `body { margin: 0; font-family: system-ui, sans-serif; background: #0b1020; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; }\n.hero { max-width: 560px; padding: 32px; text-align: center; }\nh1 span { color: #fb7185; }\np { color: #cbd5e1; margin: 14px 0 24px; }\n.cta { display: inline-block; background: #e11d48; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; }`,
-          js: `document.getElementById("ctaBtn")?.addEventListener("click", (e) => { e.preventDefault(); e.target.textContent = "Launch Ready!"; });`
+          html: "<main class=\"hero\">\n  <h1>Ship Faster With <span>DIGI</span></h1>\n  <p>Clean tools, automated workflows, and responsive interfaces built for speed.</p>\n  <a href=\"#cta\" class=\"cta\" id=\"ctaBtn\">Get Started</a>\n</main>",
+          css: "body { margin: 0; font-family: system-ui, sans-serif; background: #0b1020; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; }\n.hero { max-width: 560px; padding: 32px; text-align: center; }\nh1 span { color: #fb7185; }\np { color: #cbd5e1; margin: 14px 0 24px; }\n.cta { display: inline-block; background: #e11d48; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 12px; font-weight: 700; }",
+          js: "document.getElementById(\"ctaBtn\")?.addEventListener(\"click\", (e) => { e.preventDefault(); e.target.textContent = \"Launch Ready!\"; });"
         },
         {
           name: "Calculator",
           heading: "BUILD CHALLENGE: <span>FUNCTIONAL CALCULATOR</span>",
           desc: "Build a working calculator with numeric buttons, operators, and a live result display.",
           reqs: ["Display screen", "Number inputs", "Math operation", "Clear/reset"],
-          keywords: ["calc", "display", "+", "="],
-          html: `<div class="calc">\n  <div id="disp" class="disp">0</div>\n  <div class="keys">\n    <button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="+">+</button>\n    <button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="-">-</button>\n    <button id="clr">C</button><button data-v="0">0</button><button id="eq">=</button><button data-v="*">*</button>\n  </div>\n</div>`,
-          css: `body { margin: 0; display: grid; place-items: center; min-height: 100vh; background: #111827; font-family: monospace; }\n.calc { width: 260px; background: #1f2937; padding: 16px; border-radius: 18px; }\n.disp { background: #030712; color: #34d399; padding: 14px; border-radius: 10px; text-align: right; font-size: 1.4rem; margin-bottom: 12px; }\n.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\nbutton { padding: 12px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }`,
-          js: `const disp = document.getElementById("disp");\ndocument.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { disp.textContent = disp.textContent === "0" ? b.dataset.v : disp.textContent + b.dataset.v; }));\ndocument.getElementById("clr")?.addEventListener("click", () => { disp.textContent = "0"; });\ndocument.getElementById("eq")?.addEventListener("click", () => { try { disp.textContent = String(Function("return " + disp.textContent)()); } catch (_) { disp.textContent = "Err"; } });`
+          html: "<div class=\"calc\">\n  <div id=\"disp\" class=\"disp\">0</div>\n  <div class=\"keys\">\n    <button data-v=\"7\">7</button><button data-v=\"8\">8</button><button data-v=\"9\">9</button><button data-v=\"+\">+</button>\n    <button data-v=\"4\">4</button><button data-v=\"5\">5</button><button data-v=\"6\">6</button><button data-v=\"-\">-</button>\n    <button id=\"clr\">C</button><button data-v=\"0\">0</button><button id=\"eq\">=</button><button data-v=\"*\">*</button>\n  </div>\n</div>",
+          css: "body { margin: 0; display: grid; place-items: center; min-height: 100vh; background: #111827; font-family: monospace; }\n.calc { width: 260px; background: #1f2937; padding: 16px; border-radius: 18px; }\n.disp { background: #030712; color: #34d399; padding: 14px; border-radius: 10px; text-align: right; font-size: 1.4rem; margin-bottom: 12px; }\n.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\nbutton { padding: 12px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }",
+          js: "const disp = document.getElementById(\"disp\");\ndocument.querySelectorAll(\"[data-v]\").forEach((b) => b.addEventListener(\"click\", () => { disp.textContent = disp.textContent === \"0\" ? b.dataset.v : disp.textContent + b.dataset.v; }));\ndocument.getElementById(\"clr\")?.addEventListener(\"click\", () => { disp.textContent = \"0\"; });\ndocument.getElementById(\"eq\")?.addEventListener(\"click\", () => { try { disp.textContent = String(Function(\"return \" + disp.textContent)()); } catch (_) { disp.textContent = \"Err\"; } });"
         },
         {
           name: "Digital Clock",
           heading: "BUILD CHALLENGE: <span>LIVE DIGITAL CLOCK</span>",
           desc: "Create a working digital clock displaying live hours, minutes, and seconds.",
           reqs: ["Live time readout", "Updates every second", "Clean typography"],
-          keywords: ["clock", "time", "interval", ":"],
-          html: `<div class="clock-wrap">\n  <div id="clock" class="clock">00:00:00</div>\n  <div id="dateStr" class="sub">Local System Clock</div>\n</div>`,
-          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090d16; color: #f8fafc; font-family: ui-monospace, monospace; }\n.clock-wrap { text-align: center; padding: 32px; background: #131b2e; border-radius: 20px; }\n.clock { font-size: 2.6rem; font-weight: 800; color: #38bdf8; }\n.sub { color: #94a3b8; margin-top: 8px; font-size: 0.85rem; }`,
-          js: `function tick() { const now = new Date(); const el = document.getElementById("clock"); if (el) el.textContent = now.toTimeString().slice(0, 8); }\ntick(); setInterval(tick, 1000);`
+          html: "<div class=\"clock-wrap\">\n  <div id=\"clock\" class=\"clock\">00:00:00</div>\n  <div class=\"sub\">Local System Clock</div>\n</div>",
+          css: "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090d16; color: #f8fafc; font-family: ui-monospace, monospace; }\n.clock-wrap { text-align: center; padding: 32px; background: #131b2e; border-radius: 20px; }\n.clock { font-size: 2.6rem; font-weight: 800; color: #38bdf8; }\n.sub { color: #94a3b8; margin-top: 8px; font-size: 0.85rem; }",
+          js: "function tick() { const now = new Date(); const el = document.getElementById(\"clock\"); if (el) el.textContent = now.toTimeString().slice(0, 8); }\ntick(); setInterval(tick, 1000);"
         },
         {
           name: "Login Screen",
           heading: "BUILD CHALLENGE: <span>MODERN LOGIN SCREEN</span>",
           desc: "Design a clean login form with email/username input, password input, and submit action.",
           reqs: ["Email/user field", "Password field", "Submit button", "Feedback state"],
-          keywords: ["login", "password", "form", "sign in"],
-          html: `<form class="login-card" id="loginForm">\n  <h2>Sign In</h2>\n  <input type="text" id="userInp" placeholder="Username or email" required />\n  <input type="password" id="passInp" placeholder="Password" required />\n  <button type="submit">Sign In</button>\n  <p id="msg"></p>\n</form>`,
-          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; font-family: system-ui, sans-serif; }\n.login-card { width: 320px; background: #1e293b; color: #fff; padding: 24px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; }\ninput { padding: 11px 12px; border-radius: 10px; border: 0; background: #0f172a; color: #fff; }\nbutton { padding: 11px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
-          js: `document.getElementById("loginForm")?.addEventListener("submit", (e) => { e.preventDefault(); const u = document.getElementById("userInp")?.value || "coder"; document.getElementById("msg").textContent = "Authenticated as " + u; });`
+          html: "<form class=\"login-card\" id=\"loginForm\">\n  <h2>Sign In</h2>\n  <input type=\"text\" id=\"userInp\" placeholder=\"Username or email\" required />\n  <input type=\"password\" id=\"passInp\" placeholder=\"Password\" required />\n  <button type=\"submit\">Sign In</button>\n  <p id=\"msg\"></p>\n</form>",
+          css: "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; font-family: system-ui, sans-serif; }\n.login-card { width: 320px; background: #1e293b; color: #fff; padding: 24px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; }\ninput { padding: 11px 12px; border-radius: 10px; border: 0; background: #0f172a; color: #fff; }\nbutton { padding: 11px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }",
+          js: "document.getElementById(\"loginForm\")?.addEventListener(\"submit\", (e) => { e.preventDefault(); const u = document.getElementById(\"userInp\")?.value || \"coder\"; document.getElementById(\"msg\").textContent = \"Authenticated as \" + u; });"
         },
         {
           name: "To-do List",
           heading: "BUILD CHALLENGE: <span>TASK TO-DO MANAGER</span>",
           desc: "Build a task list where users can add new tasks and mark items complete.",
           reqs: ["Task input", "Add button", "Task list items", "Interactive state"],
-          keywords: ["todo", "task", "add", "list"],
-          html: `<div class="todo-box">\n  <h2>Tasks</h2>\n  <div class="row"><input id="taskInp" placeholder="New task..." /><button id="addBtn" type="button">Add</button></div>\n  <ul id="taskList"><li>Ship Mini-Build Forge</li></ul>\n</div>`,
-          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #11131a; color: #f8fafc; font-family: system-ui, sans-serif; }\n.todo-box { width: 340px; background: #1b2030; padding: 22px; border-radius: 18px; }\n.row { display: flex; gap: 8px; margin-bottom: 12px; }\ninput { flex: 1; padding: 10px; border-radius: 10px; border: 0; }\nbutton { padding: 10px 14px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
-          js: `document.getElementById("addBtn")?.addEventListener("click", () => { const inp = document.getElementById("taskInp"); const list = document.getElementById("taskList"); if (inp && inp.value.trim() && list) { const li = document.createElement("li"); li.textContent = inp.value.trim(); list.appendChild(li); inp.value = ""; } });`
+          html: "<div class=\"todo-box\">\n  <h2>Tasks</h2>\n  <div class=\"row\"><input id=\"taskInp\" placeholder=\"New task...\" /><button id=\"addBtn\" type=\"button\">Add</button></div>\n  <ul id=\"taskList\"><li>Ship Mini-Build Forge</li></ul>\n</div>",
+          css: "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #11131a; color: #f8fafc; font-family: system-ui, sans-serif; }\n.todo-box { width: 340px; background: #1b2030; padding: 22px; border-radius: 18px; }\n.row { display: flex; gap: 8px; margin-bottom: 12px; }\ninput { flex: 1; padding: 10px; border-radius: 10px; border: 0; }\nbutton { padding: 10px 14px; border-radius: 10px; border: 0; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }",
+          js: "document.getElementById(\"addBtn\")?.addEventListener(\"click\", () => { const inp = document.getElementById(\"taskInp\"); const list = document.getElementById(\"taskList\"); if (inp && inp.value.trim() && list) { const li = document.createElement(\"li\"); li.textContent = inp.value.trim(); list.appendChild(li); inp.value = \"\"; } });"
         },
         {
           name: "Mini Quiz",
           heading: "BUILD CHALLENGE: <span>INTERACTIVE MINI QUIZ</span>",
           desc: "Create a quick multiple-choice quiz card that checks the selected answer and shows a result.",
           reqs: ["Question prompt", "Answer choices", "Check answer button", "Result readout"],
-          keywords: ["quiz", "answer", "correct", "score"],
-          html: `<div class="quiz">\n  <h3>What is 2 + 2 * 3?</h3>\n  <label><input type="radio" name="q1" value="12" /> 12</label><br/>\n  <label><input type="radio" name="q1" value="8" /> 8</label><br/>\n  <button id="checkQ" type="button">Check Answer</button>\n  <p id="qRes"></p>\n</div>`,
-          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c1220; color: #fff; font-family: system-ui, sans-serif; }\n.quiz { max-width: 340px; background: #172036; padding: 22px; border-radius: 18px; }\nbutton { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 10px; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }`,
-          js: `document.getElementById("checkQ")?.addEventListener("click", () => { const picked = document.querySelector("input[name='q1']:checked"); const out = document.getElementById("qRes"); if (!out) return; out.textContent = picked && picked.value === "8" ? "Correct! Multiplication comes first." : "Try again—check operator order."; });`
+          html: "<div class=\"quiz\">\n  <h3>What is 2 + 2 * 3?</h3>\n  <label><input type=\"radio\" name=\"q1\" value=\"12\" /> 12</label><br/>\n  <label><input type=\"radio\" name=\"q1\" value=\"8\" /> 8</label><br/>\n  <button id=\"checkQ\" type=\"button\">Check Answer</button>\n  <p id=\"qRes\"></p>\n</div>",
+          css: "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c1220; color: #fff; font-family: system-ui, sans-serif; }\n.quiz { max-width: 340px; background: #172036; padding: 22px; border-radius: 18px; }\nbutton { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 10px; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer; }",
+          js: "document.getElementById(\"checkQ\")?.addEventListener(\"click\", () => { const picked = document.querySelector(\"input[name='q1']:checked\"); const out = document.getElementById(\"qRes\"); if (!out) return; out.textContent = picked && picked.value === \"8\" ? \"Correct! Multiplication comes first.\" : \"Try again—check operator order.\"; });"
         },
         {
           name: "Weather UI",
           heading: "BUILD CHALLENGE: <span>WEATHER DASHBOARD UI</span>",
           desc: "Build a clean weather card displaying temperature, city name, and condition summary.",
           reqs: ["City & temperature", "Weather condition", "Clean card design"],
-          keywords: ["weather", "temp", "forecast", "c"],
-          html: `<div class="weather">\n  <div class="city">Abuja • Clear Sky</div>\n  <div class="temp">31°C</div>\n  <div class="meta">Humidity 58% • Wind 12 km/h</div>\n</div>`,
-          css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #0f172a, #1e293b); color: #fff; font-family: system-ui, sans-serif; }\n.weather { width: 300px; background: rgba(255,255,255,0.08); padding: 24px; border-radius: 22px; text-align: center; }\n.temp { font-size: 3rem; font-weight: 900; color: #fbbf24; margin: 8px 0; }\n.meta { font-size: 0.85rem; color: #cbd5e1; }`,
-          js: `document.querySelector(".weather")?.addEventListener("click", () => { const t = document.querySelector(".temp"); if (t) t.textContent = t.textContent === "31°C" ? "88°F" : "31°C"; });`
+          html: "<div class=\"weather\">\n  <div class=\"city\">Abuja • Clear Sky</div>\n  <div class=\"temp\">31°C</div>\n  <div class=\"meta\">Humidity 58% • Wind 12 km/h</div>\n</div>",
+          css: "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #0f172a, #1e293b); color: #fff; font-family: system-ui, sans-serif; }\n.weather { width: 300px; background: rgba(255,255,255,0.08); padding: 24px; border-radius: 22px; text-align: center; }\n.temp { font-size: 3rem; font-weight: 900; color: #fbbf24; margin: 8px 0; }\n.meta { font-size: 0.85rem; color: #cbd5e1; }",
+          js: "document.querySelector(\".weather\")?.addEventListener(\"click\", () => { const t = document.querySelector(\".temp\"); if (t) t.textContent = t.textContent === \"31°C\" ? \"88°F\" : \"31°C\"; });"
         }
       ];
 
       let activeBuildIdx = 0;
       let activeTab = "html";
-      let latestScore = 0;
       let forgeSecLeft = 1200;
       const codeState = BUILDS.map((b) => ({ html: b.html, css: b.css, js: b.js }));
 
@@ -307,67 +299,89 @@
       const forgeEditor = document.getElementById("forgeEditor");
       const livePreview = document.getElementById("livePreview");
       const evaluateBtn = document.getElementById("evaluateBtn");
-      const publishBtn = document.getElementById("publishBtn");
       const resetStarterBtn = document.getElementById("resetStarterBtn");
-      });
 
-          card.querySelector(".act-share").addEventListener("click", async () => {
-            const shareUrl = window.location.origin + "/mini-build?build=" + encodeURIComponent(item.id);
-            try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
-            alert("Share link ready: " + shareUrl);
-          });
-
-          card.querySelector(".g-comment-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const inp = card.querySelector(".g-comment-input");
-            const txt = (inp && inp.value || "").trim();
-            if (!txt) return;
-            item.comments = item.comments || [];
-            item.comments.push(txt);
-            saveGallery();
-            renderGallery();
-          });
-
-          galleryGrid.appendChild(card);
-        });
+      function refreshPreview() {
+        const st = codeState[activeBuildIdx];
+        livePreview.srcdoc =
+          "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"/><style>" +
+          (st.css || "") +
+          "</style></head><body>" +
+          (st.html || "") +
+          "<script>" +
+          (st.js || "") +
+          "<\/script></body></html>";
       }
 
-      publishBtn.addEventListener("click", async () => {
-        evaluateRubric();
-        const u = getUser();
-        const creator = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Builder";
-        const b = BUILDS[activeBuildIdx];
-        const entry = {
-          id: "build-" + Date.now(),
-          title: b.name + " Build",
-          creator,
-          bio: "DIGI.LIMITED Forge Creator",
-          challenge: b.name,
-          score: latestScore || 80,
-          views: 1,
-          likes: 0,
-          comments: [],
-          code: Object.assign({}, codeState[activeBuildIdx])
-        };
-        galleryItems.unshift(entry);
-        saveGallery();
-        renderGallery();
+      function loadBuild(idx) {
+        activeBuildIdx = idx;
+        const b = BUILDS[idx];
+        briefTitle.innerHTML = b.heading;
+        briefDesc.textContent = b.desc;
+        reqChips.innerHTML = b.reqs.map((r) => "<span class=\"req-chip\">• " + r + "</span>").join("");
+        forgeEditor.value = codeState[idx][activeTab];
+        refreshPreview();
+      }
 
-        const bonus = Math.max(50, latestScore * 2);
-        if (u && u.email) {
-          try {
-            await fetch("/api/coins", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: u.email, delta: bonus })
-            });
-          } catch (_) {}
-        }
-        alert("Published " + entry.title + " to the Showcase Gallery! +" + bonus + " 🪙 awarded.");
+      setInterval(() => {
+        forgeSecLeft = Math.max(0, forgeSecLeft - 1);
+        const m = String(Math.floor(forgeSecLeft / 60)).padStart(2, "0");
+        const s = String(forgeSecLeft % 60).padStart(2, "0");
+        forgeTimer.textContent = m + ":" + s;
+      }, 1000);
+
+      document.querySelectorAll("#challengeBar .c-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#challengeBar .c-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          loadBuild(Number(btn.getAttribute("data-c")));
+        });
+      });
+
+      document.querySelectorAll("#langTabs .lang-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#langTabs .lang-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeTab = tab.getAttribute("data-tab");
+          forgeEditor.value = codeState[activeBuildIdx][activeTab];
+        });
+      });
+
+      forgeEditor.addEventListener("input", () => {
+        codeState[activeBuildIdx][activeTab] = forgeEditor.value;
+        refreshPreview();
+      });
+
+      resetStarterBtn.addEventListener("click", () => {
+        const b = BUILDS[activeBuildIdx];
+        codeState[activeBuildIdx] = { html: b.html, css: b.css, js: b.js };
+        forgeEditor.value = codeState[activeBuildIdx][activeTab];
+        refreshPreview();
+      });
+
+      evaluateBtn.addEventListener("click", () => {
+        const st = codeState[activeBuildIdx];
+        const b = BUILDS[activeBuildIdx];
+        const hasJs = st.js.trim().length >= 20;
+        const funcPts = hasJs ? 30 : 12;
+        const tagCount = (st.html.match(/<[a-z0-9]+/gi) || []).length;
+        const reqPts = Math.min(25, Math.max(10, Math.round((Math.min(6, tagCount) / 6) * 25)));
+        const codePts = (st.html + st.css + st.js).split("\n").length >= 8 ? 15 : 10;
+        const designPts = st.css.trim().length >= 25 ? 15 : 8;
+        const respPts = /(max-width|min-width|width\s*:\s*\d+%|grid|flex|clamp\()/i.test(st.css) ? 15 : 9;
+        const total = funcPts + reqPts + codePts + designPts + respPts;
+
+        document.getElementById("sFunc").textContent = funcPts + " / 30";
+        document.getElementById("sReq").textContent = reqPts + " / 25";
+        document.getElementById("sCode").textContent = codePts + " / 15";
+        document.getElementById("sDesign").textContent = designPts + " / 15";
+        document.getElementById("sResp").textContent = respPts + " / 15";
+        document.getElementById("sTotal").textContent = total + " / 100";
+        document.getElementById("rubricFeedback").textContent =
+          "Evaluated " + b.name + " (" + total + "/100): functionality, requirement coverage, code quality, styling, and responsiveness.";
       });
 
       loadBuild(0);
-      renderGallery();
     })();
   </script>
 </body>
