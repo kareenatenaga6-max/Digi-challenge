@@ -5,184 +5,422 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Official Leaderboard — DIGI.LIMITED</title>
   <style>
-    *, *::before, *::after {
+    :root {
+      --bg-base: #090507;
+      --bg-glow-top: rgba(185, 28, 46, 0.22);
+      --bg-glow-side: rgba(127, 17, 29, 0.14);
+      --surface: rgba(18, 12, 15, 0.88);
+      --surface-row: rgba(26, 17, 21, 0.72);
+      --surface-row-hover: rgba(42, 24, 30, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(225, 29, 72, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #fb923c;
+    }
+
+    * {
       box-sizing: border-box;
-      border: none !important;
-      box-shadow: none !important;
-    }
-    body {
       margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #2a090e 0%, #110608 60%, #090304 100%);
-      color: #ffffff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 24px 16px 48px;
+      padding: 0;
     }
-    .lb-wrap {
-      max-width: 860px;
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -8%, var(--bg-glow-top), transparent 70%),
+        radial-gradient(circle at 88% 22%, var(--bg-glow-side), transparent 55%);
+      padding: 28px 20px 64px;
+    }
+
+    .page-shell {
+      max-width: 1040px;
       margin: 0 auto;
     }
-    .lb-top-bar {
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 16px;
       flex-wrap: wrap;
+      margin-bottom: 36px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .lb-back-btn {
+
+    .back-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: #242731;
-      color: #ffffff;
+      gap: 10px;
       text-decoration: none;
-      padding: 9px 16px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
       border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-accent);
+      transform: translateY(-1px);
+    }
+
+    .back-arrow {
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .standings-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fb7185;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero-head {
+      margin-bottom: 28px;
+    }
+
+    .hero-head h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .hero-head p {
+      max-width: 62ch;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      text-align: left;
+    }
+
+    thead th {
+      padding: 16px 22px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    thead th.num-col,
+    tbody td.num-col {
+      text-align: right;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.16s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-row-hover);
+    }
+
+    tbody td {
+      padding: 18px 22px;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .rank-1 {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+    }
+
+    .rank-2 {
+      background: rgba(203, 213, 225, 0.14);
+      color: var(--silver);
+    }
+
+    .rank-3 {
+      background: rgba(251, 146, 60, 0.16);
+      color: var(--bronze);
+    }
+
+    .member-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 0.9rem;
       font-weight: 700;
     }
-    .lb-back-btn:hover {
-      background: #323644;
-    }
-    .lb-brand {
-      font-size: 0.85rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #ff4d67;
-      text-transform: uppercase;
-    }
-    .lb-hero {
-      margin-bottom: 24px;
-    }
-    .lb-title {
-      margin: 0 0 8px;
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .lb-subtitle {
-      margin: 0;
-      color: #cbd5e1;
-      font-size: 0.98rem;
-      line-height: 1.5;
-    }
-    .lb-panel {
-      background: rgba(20, 12, 15, 0.72);
-      border-radius: 16px;
-      padding: 18px;
-      overflow-x: auto;
-    }
-    table.lb-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-    table.lb-table th {
-      padding: 12px 14px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #ff5c77;
-    }
-    table.lb-table td {
-      padding: 14px;
-      font-size: 0.95rem;
-      color: #f8fafc;
-      vertical-align: middle;
-    }
-    table.lb-table tbody tr:nth-child(even) {
-      background: rgba(255, 255, 255, 0.03);
-    }
-    .lb-member-cell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-    }
-    .lb-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #262a36;
-      flex-shrink: 0;
-    }
-    .lb-points {
-      font-weight: 800;
+
+    .member-name {
+      font-weight: 600;
       color: #ffffff;
-      white-space: nowrap;
+      letter-spacing: -0.01em;
     }
-    .lb-empty {
-      padding: 28px 14px;
+
+    .track-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .points-val {
+      font-weight: 700;
+      font-size: 0.98rem;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .state-row td {
       text-align: center;
-      color: #cbd5e1;
+      padding: 36px 20px;
+      color: var(--text-muted);
       font-size: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 14px 48px;
+      }
+
+      .topbar {
+        margin-bottom: 26px;
+        padding-bottom: 14px;
+      }
+
+      .back-btn {
+        padding: 9px 15px;
+        font-size: 0.86rem;
+      }
+
+      .standings-kicker {
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        padding: 5px 10px;
+      }
+
+      .hero-head p {
+        font-size: 0.94rem;
+      }
+
+      table {
+        min-width: 100%;
+      }
+
+      thead th,
+      tbody td {
+        padding: 14px 12px;
+      }
+
+      thead th {
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+      }
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.8rem;
+      }
+
+      .member-cell {
+        gap: 10px;
+      }
+
+      .member-name {
+        font-size: 0.9rem;
+      }
+
+      .track-pill {
+        padding: 4px 9px;
+        font-size: 0.78rem;
+      }
+
+      .points-val {
+        font-size: 0.88rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="lb-wrap">
-    <div class="lb-top-bar">
-      <a class="lb-back-btn" href="/">← Back to Arena</a>
-      <span class="lb-brand">DIGI.LIMITED Official Standings</span>
-    </div>
+  <div class="page-shell">
+    <nav class="topbar" aria-label="Leaderboard navigation">
+      <a href="/" class="back-btn">
+        <span class="back-arrow" aria-hidden="true">←</span>
+        <span>Back to Arena</span>
+      </a>
+      <span class="standings-kicker">DIGI.LIMITED Official Standings</span>
+    </nav>
 
-    <div class="lb-hero">
-      <h1 class="lb-title">Official Leaderboard</h1>
-      <p class="lb-subtitle">Public rankings for Gmail-registered members and their available points.</p>
-    </div>
+    <header class="hero-head">
+      <h1>Official Leaderboard</h1>
+      <p>Public rankings for Gmail-registered members and their available points across the coding challenge arena.</p>
+    </header>
 
-    <div class="lb-panel">
-      <table class="lb-table">
-        <thead>
-          <tr>
-            <th>Rank</th>
-            <th>Member</th>
-            <th>Track</th>
-            <th>Points</th>
-          </tr>
-        </thead>
-        <tbody id="officialLeaderboardBody">
-          <tr>
-            <td colspan="4" class="lb-empty">Loading official standings...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <main class="board-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Member</th>
+              <th>Track</th>
+              <th class="num-col">Points</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardRows">
+            <tr class="state-row">
+              <td colspan="4">Loading standings...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
   </div>
 
   <script>
-    (async function() {
-      const tbody = document.getElementById("officialLeaderboardBody");
-      function esc(str) {
-        return String(str || "").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
+    (function() {
+      const tbody = document.getElementById("leaderboardRows");
+
+      function esc(val) {
+        return String(val || "").replace(/[&<>"']/g, function(ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch];
+        });
       }
-      try {
-        const res = await fetch("/api/leaderboard", { cache: "no-store" });
-        const data = await res.json();
-        const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-        if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="lb-empty">No Gmail-registered members on the leaderboard yet. Sign in with Google to register.</td></tr>';
+
+      function initials(name) {
+        const clean = String(name || "M").trim();
+        return (clean[0] || "M").toUpperCase();
+      }
+
+      function renderRows(list) {
+        if (!Array.isArray(list) || list.length === 0) {
+          tbody.innerHTML = '<tr class="state-row"><td colspan="4">No members on the leaderboard yet. Sign in on the main arena page to register.</td></tr>';
           return;
         }
-        tbody.innerHTML = list.map((row) => {
-          const avatarHtml = row.picture
-            ? '<img class="lb-avatar" src="' + esc(row.picture) + '" alt="">'
-            : '<span class="lb-avatar" style="display:inline-block;"></span>';
-          return '<tr>' +
-            '<td><strong>#' + esc(row.rank) + '</strong></td>' +
-            '<td><div class="lb-member-cell">' + avatarHtml + '<span>' + esc(row.name) + '</span></div></td>' +
-            '<td>' + esc(row.track || "Open Track") + '</td>' +
-            '<td class="lb-points">' + Number(row.points || 0) + ' pts</td>' +
-          '</tr>';
+
+        tbody.innerHTML = list.map(function(item, idx) {
+          const rank = Number(item.rank || idx + 1);
+          const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+          const name = esc(item.name || "Member");
+          const track = esc(item.track || "Open Track");
+          const points = Number(item.points || 0);
+          const pic = item.picture ? String(item.picture).trim() : "";
+
+          const avatarHtml = pic
+            ? '<img class="avatar" src="' + esc(pic) + '" alt="' + name + '" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';"><span class="avatar" style="display:none;" aria-hidden="true">' + esc(initials(name)) + '</span>'
+            : '<span class="avatar" aria-hidden="true">' + esc(initials(name)) + '</span>';
+
+          return [
+            "<tr>",
+            '<td><span class="rank-badge ' + rankClass + '">#' + rank + "</span></td>",
+            '<td><div class="member-cell">' + avatarHtml + '<span class="member-name">' + name + "</span></div></td>",
+            '<td><span class="track-pill">' + track + "</span></td>",
+            '<td class="num-col"><span class="points-val">' + points + " pts</span></td>",
+            "</tr>"
+          ].join("");
         }).join("");
-      } catch (_) {
-        tbody.innerHTML = '<tr><td colspan="4" class="lb-empty">Could not load leaderboard right now.</td></tr>';
       }
+
+      async function loadBoard() {
+        try {
+          const res = await fetch("/api/leaderboard", { cache: "no-store" });
+          const data = await res.json();
+          if (!res.ok || !data || !data.ok) {
+            throw new Error("Bad response");
+          }
+          renderRows(data.leaderboard || []);
+        } catch (_) {
+          tbody.innerHTML = '<tr class="state-row"><td colspan="4">Unable to load leaderboard standings right now.</td></tr>';
+        }
+      }
+
+      loadBoard();
     })();
   </script>
 </body>
