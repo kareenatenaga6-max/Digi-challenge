@@ -1327,114 +1327,43 @@
     }
   </style>
 <style id="digi-xmas-theme">
-  body.xmas-art {
-    background-color: #160307;
-  }
-  body.xmas-art .bg-animated {
-    background:
-      radial-gradient(circle at 20% 15%, rgba(255, 58, 78, 0.30), transparent 45%),
-      radial-gradient(circle at 82% 25%, rgba(250, 204, 21, 0.11), transparent 42%),
-      radial-gradient(circle at 50% 82%, rgba(225, 29, 72, 0.25), transparent 55%),
-      linear-gradient(155deg, #1d0409 0%, #3a0711 48%, #100205 100%) !important;
-  }
-  #digi-xmas-garland {
-    position: relative;
-    width: 100%;
-    height: 68px;
-    pointer-events: none;
-    overflow: visible;
-    z-index: 4;
-  }
-  .xmas-bulb {
-    position: absolute;
-    top: 26px;
-    width: 9px;
-    height: 13px;
-    border-radius: 50%;
-    animation: xmasGlow 1.9s ease-in-out infinite alternate;
-  }
-  .xmas-ornament {
-    position: absolute;
-    top: 12px;
-    width: 34px;
-    height: 40px;
-    pointer-events: none;
-  }
-  @keyframes xmasGlow {
-    0% { opacity: 0.55; transform: scale(0.92); }
-    100% { opacity: 1; transform: scale(1.1); }
-  }
-  .xmas-hero-box {
-    position: relative;
-  }
-  #digi-xmas-hat {
-    position: absolute;
-    top: -24px;
-    left: -8px;
-    width: 44px;
-    height: 36px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .xmas-btn-wrap {
-    position: relative;
-    display: inline-block;
-  }
-  .xmas-btn-snow {
-    position: absolute;
-    top: -6px;
-    left: 8%;
-    right: 8%;
-    height: 10px;
-    border-radius: 999px;
-    background: #ffffff;
-    pointer-events: none;
-    z-index: 3;
-  }
-  #digi-xmas-scene {
-    width: 100%;
-    max-width: 1100px;
-    margin: 12px auto 6px;
-    padding: 0 4%;
-    pointer-events: none;
-  }
   .xmas-flake {
     position: fixed;
-    top: -16px;
-    color: rgba(255, 255, 255, 0.72);
+    top: -18px;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.85),
+      0 0 14px rgba(186, 230, 253, 0.65);
     pointer-events: none;
     user-select: none;
     z-index: 2;
-    animation: xmasSnow linear infinite;
+    animation: xmasSnowDrift linear infinite, xmasSnowGlow 2.4s ease-in-out infinite alternate;
   }
-  @keyframes xmasSnow {
-    0% { transform: translateY(-16px) translateX(0); opacity: 0.8; }
-    50% { transform: translateY(50vh) translateX(10px); opacity: 0.55; }
-    100% { transform: translateY(105vh) translateX(-10px); opacity: 0.2; }
+
+  @keyframes xmasSnowDrift {
+    0% { transform: translateY(-18px) translateX(0); }
+    50% { transform: translateY(50vh) translateX(12px); }
+    100% { transform: translateY(105vh) translateX(-10px); }
+  }
+
+  @keyframes xmasSnowGlow {
+    0% {
+      opacity: 0.65;
+      text-shadow:
+        0 0 4px rgba(255, 255, 255, 0.65),
+        0 0 10px rgba(186, 230, 253, 0.45);
+    }
+    100% {
+      opacity: 1;
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, 0.95),
+        0 0 18px rgba(186, 230, 253, 0.85);
+    }
   }
 </style>
 </head>
 <body>
-<div id="digi-xmas-garland" aria-hidden="true">
-  <svg viewBox="0 0 1200 68" width="100%" height="68" preserveAspectRatio="none">
-    <path d="M0,12 Q150,36 300,12 T600,12 T900,12 T1200,12" stroke="#15803d" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <path d="M0,16 Q150,40 300,16 T600,16 T900,16 T1200,16" stroke="#166534" stroke-width="6" fill="none" stroke-linecap="round"/>
-  </svg>
-  <svg class="xmas-ornament" style="left:10%;top:18px;" viewBox="0 0 40 46">
-    <line x1="20" y1="0" x2="20" y2="9" stroke="#e2e8f0" stroke-width="2"/>
-    <rect x="16" y="8" width="8" height="4" rx="1" fill="#eab308"/>
-    <circle cx="20" cy="27" r="15" fill="#dc2626"/>
-    <circle cx="15" cy="22" r="4" fill="#fca5a5" opacity="0.55"/>
-  </svg>
-  <svg class="xmas-ornament" style="right:12%;top:18px;" viewBox="0 0 40 46">
-    <line x1="20" y1="0" x2="20" y2="9" stroke="#e2e8f0" stroke-width="2"/>
-    <rect x="16" y="8" width="8" height="4" rx="1" fill="#eab308"/>
-    <circle cx="20" cy="27" r="15" fill="#b91c1c"/>
-    <circle cx="15" cy="22" r="4" fill="#fde68a" opacity="0.5"/>
-  </svg>
-</div>
-
-  <div class="bg-animated"></div>
+<div class="bg-animated"></div>
   <div class="bg-grid"></div>
 
   <div class="container">
@@ -1466,33 +1395,12 @@
         speed, compete across five challenge modes, climb the leaderboard, and fight for the top prize.
       </p>
       <div class="actions">
-        <span class="xmas-btn-wrap"><span class="xmas-btn-snow" aria-hidden="true"></span><a href="#challenges" class="btn btn-primary">Explore Challenges</a></span>
+        <a href="#challenges" class="btn btn-primary">Explore Challenges</a>
         <a href="#leaderboard" class="btn btn-secondary">View Leaderboard</a>
       </div>
     </section>
 
-    <div id="digi-xmas-scene" aria-hidden="true">
-  <svg viewBox="0 0 900 110" width="100%" height="96" preserveAspectRatio="none">
-    <path d="M0,55 Q220,25 450,52 T900,45 L900,110 L0,110 Z" fill="rgba(255,255,255,0.90)"/>
-    <rect x="40" y="34" width="38" height="36" rx="5" fill="#dc2626"/>
-    <rect x="57" y="34" width="4" height="36" fill="#facc15"/>
-    <rect x="40" y="50" width="38" height="4" fill="#facc15"/>
-    <rect x="88" y="44" width="28" height="26" rx="4" fill="#16a34a"/>
-    <rect x="100" y="44" width="4" height="26" fill="#fde047"/>
-    <circle cx="805" cy="64" r="22" fill="#ffffff"/>
-    <circle cx="805" cy="34" r="14" fill="#ffffff"/>
-    <rect x="789" y="18" width="32" height="4" rx="2" fill="#1e293b"/>
-    <rect x="794" y="6" width="22" height="13" rx="2" fill="#1e293b"/>
-    <rect x="794" y="16" width="22" height="3" fill="#ef4444"/>
-    <polygon points="805,35 818,38 805,41" fill="#f97316"/>
-    <circle cx="800" cy="31" r="1.8" fill="#0f172a"/>
-    <circle cx="810" cy="31" r="1.8" fill="#0f172a"/>
-    <circle cx="805" cy="57" r="2.2" fill="#0f172a"/>
-    <circle cx="805" cy="67" r="2.2" fill="#0f172a"/>
-    <rect x="793" y="45" width="24" height="5" rx="2.5" fill="#ef4444"/>
-  </svg>
-</div>
-<h2 class="section-title" id="challenges">
+    <h2 class="section-title" id="challenges">
       <span class="black-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M12 2c2.5 3.4 2 6.2.4 8.2 1.8-.3 3.1-1.7 3.5-3.6C18.5 8.8 20 11.7 20 14.5 20 18.6 16.4 22 12 22s-8-3.4-8-7.5c0-3.7 2.8-7.3 8-12.5z"/>
@@ -2096,33 +2004,14 @@
 </script>
 <script id="digi-xmas-script">
 (function() {
-  document.body.classList.add("xmas-art");
-  var garland = document.getElementById("digi-xmas-garland");
-  if (garland) {
-    var colors = ["#ff3b5c", "#facc15", "#34d399", "#38bdf8", "#fb7185"];
-    for (var i = 0; i < 14; i++) {
-      var b = document.createElement("span");
-      b.className = "xmas-bulb";
-      b.style.left = (6 + i * 6.6) + "%";
-      b.style.background = colors[i % colors.length];
-      b.style.animationDelay = (i * 0.16) + "s";
-      garland.appendChild(b);
-    }
-  }
-  var h1 = document.querySelector("h1");
-  if (h1 && h1.parentElement && !document.getElementById("digi-xmas-hat")) {
-    h1.parentElement.classList.add("xmas-hero-box");
-    var hatSvg = "<svg id="digi-xmas-hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M10,36 Q18,8 44,10 Q32,22 48,36 Z" fill="#dc2626"/><rect x="8" y="34" width="42" height="9" rx="4.5" fill="#f8fafc"/><circle cx="48" cy="11" r="6" fill="#f8fafc"/></svg>";
-    h1.parentElement.insertAdjacentHTML("afterbegin", hatSvg);
-  }
-  for (var j = 0; j < 12; j++) {
+  for (var i = 0; i < 16; i++) {
     var f = document.createElement("span");
     f.className = "xmas-flake";
     f.textContent = "❄";
-    f.style.left = ((j * 8.1) % 95) + "%";
-    f.style.fontSize = (10 + (j % 3) * 3) + "px";
-    f.style.animationDuration = (9 + (j % 5) * 2.4) + "s";
-    f.style.animationDelay = "-" + (j * 1.1) + "s";
+    f.style.left = ((i * 6.4) % 96) + "%";
+    f.style.fontSize = (11 + (i % 4) * 3) + "px";
+    f.style.animationDuration = (8.5 + (i % 5) * 2.2) + "s, " + (2.0 + (i % 3) * 0.6) + "s";
+    f.style.animationDelay = "-" + (i * 1.15) + "s, -" + (i * 0.4) + "s";
     document.body.appendChild(f);
   }
 })();
