@@ -1326,8 +1326,102 @@
       box-shadow: none !important;
     }
   </style>
+<style id="digi-xmas-theme">
+  body.xmas-active {
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255, 55, 75, 0.28), transparent 45%),
+      radial-gradient(circle at 80% 25%, rgba(250, 204, 21, 0.10), transparent 40%),
+      radial-gradient(circle at 50% 85%, rgba(225, 29, 72, 0.24), transparent 55%),
+      linear-gradient(160deg, #1b0408 0%, #3b0711 45%, #120306 100%) !important;
+  }
+
+  #digi-xmas-garland {
+    position: relative;
+    width: 100%;
+    height: 54px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(10, 42, 22, 0.96) 0%, rgba(18, 68, 34, 0.88) 70%, transparent 100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .xmas-bulb {
+    position: absolute;
+    top: 22px;
+    width: 10px;
+    height: 14px;
+    border-radius: 50% 50% 45% 45%;
+    animation: xmasBlink 1.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes xmasBlink {
+    0% { opacity: 0.55; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+
+  .xmas-hero-wrap {
+    position: relative;
+  }
+
+  #digi-xmas-hat {
+    position: absolute;
+    top: -26px;
+    left: -10px;
+    font-size: 2.1rem;
+    transform: rotate(-18deg);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .xmas-cta-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .xmas-snow-cap {
+    position: absolute;
+    top: -7px;
+    left: 6%;
+    right: 6%;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  #digi-xmas-bottom {
+    position: relative;
+    margin: 18px 0 10px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .xmas-flake {
+    position: fixed;
+    top: -20px;
+    color: rgba(255, 255, 255, 0.78);
+    pointer-events: none;
+    z-index: 2;
+    animation: xmasFall linear infinite;
+  }
+
+  @keyframes xmasFall {
+    0% { transform: translateY(-20px) translateX(0px); }
+    50% { transform: translateY(50vh) translateX(12px); }
+    100% { transform: translateY(105vh) translateX(-10px); }
+  }
+</style>
 </head>
-<body>
+<body class="xmas-active">
+<div id="digi-xmas-garland" aria-hidden="true"></div>
+
   <div class="bg-animated"></div>
   <div class="bg-grid"></div>
 
@@ -1360,7 +1454,7 @@
         speed, compete across five challenge modes, climb the leaderboard, and fight for the top prize.
       </p>
       <div class="actions">
-        <a href="#challenges" class="btn btn-primary">Explore Challenges</a>
+        <span class="xmas-cta-wrap"><span class="xmas-snow-cap" aria-hidden="true"></span><a href="#challenges" class="btn btn-primary">Explore Challenges</a></span>
         <a href="#leaderboard" class="btn btn-secondary">View Leaderboard</a>
       </div>
     </section>
@@ -1370,7 +1464,8 @@
         <svg viewBox="0 0 24 24">
           <path d="M12 2c2.5 3.4 2 6.2.4 8.2 1.8-.3 3.1-1.7 3.5-3.6C18.5 8.8 20 11.7 20 14.5 20 18.6 16.4 22 12 22s-8-3.4-8-7.5c0-3.7 2.8-7.3 8-12.5z"/>
         </svg>
-      </span>
+      <div id="digi-xmas-bottom"><span style="font-size:1.3rem;">🎁 🎄 ☃️</span><span style="font-size:0.82rem;color:#f8fafc;font-weight:700;">Season Festive Edition • DIGI.LIMITED</span></div>
+</span>
       <span>Challenge Modes</span>
     </h2>
 
@@ -1965,6 +2060,42 @@
     });
   }
   window.addEventListener("DOMContentLoaded", wireGameCards);
+})();
+</script>
+<script id="digi-xmas-script">
+(function() {
+  const garland = document.getElementById("digi-xmas-garland");
+  if (garland) {
+    const colors = ["#ff3b5c", "#facc15", "#34d399", "#38bdf8", "#fb7185"];
+    for (let i = 0; i < 16; i++) {
+      const bulb = document.createElement("span");
+      bulb.className = "xmas-bulb";
+      bulb.style.left = (4 + i * 6) + "%";
+      bulb.style.background = colors[i % colors.length];
+      bulb.style.animationDelay = (i * 0.14) + "s";
+      garland.appendChild(bulb);
+    }
+  }
+
+  const h1 = document.querySelector("h1");
+  if (h1 && !document.getElementById("digi-xmas-hat")) {
+    h1.parentElement.classList.add("xmas-hero-wrap");
+    const hat = document.createElement("span");
+    hat.id = "digi-xmas-hat";
+    hat.textContent = "🎅";
+    h1.parentElement.insertBefore(hat, h1);
+  }
+
+  for (let s = 0; s < 18; s++) {
+    const flake = document.createElement("span");
+    flake.className = "xmas-flake";
+    flake.textContent = s % 2 === 0 ? "❄" : "•";
+    flake.style.left = ((s * 5.7) % 98) + "%";
+    flake.style.fontSize = (11 + (s % 4) * 4) + "px";
+    flake.style.animationDuration = (8 + (s % 6) * 2.2) + "s";
+    flake.style.animationDelay = "-" + (s * 0.9) + "s";
+    document.body.appendChild(flake);
+  }
 })();
 </script>
 </body>
