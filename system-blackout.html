@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Blackout: Incident Simulator — DIGI.LIMITED</title>
+  <style>
+    :root {
+      --bg-base: #090508;
+      --bg-surface: rgba(22, 12, 18, 0.84);
+      --bg-elevated: rgba(34, 18, 27, 0.92);
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.16);
+      --rose: #fb7185;
+      --text-hi: #f8fafc;
+      --text-mid: #cbd5e1;
+      --text-lo: #94a3b8;
+      --ok: #34d399;
+      --err: #f87171;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: none !important; box-shadow: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -12%, rgba(225, 29, 72, 0.26), transparent 72%),
+        radial-gradient(circle at 85% 24%, rgba(190, 24, 93, 0.15), transparent 55%),
+        var(--bg-base);
+      color: var(--text-hi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 76px;
+    }
+
+    .wrap { max-width: 1020px; margin: 0 auto; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { text-decoration: none; color: var(--text-hi); background: rgba(255, 255, 255, 0.06); padding: 9px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .mode-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); background: var(--crimson-soft); padding: 6px 12px; border-radius: 999px; }
+
+    .panel { background: var(--bg-surface); border-radius: 24px; padding: 24px 20px; margin-bottom: 20px; }
+
+    .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .head-row h1 { font-size: clamp(1.55rem, 4.2vw, 2.25rem); font-weight: 900; letter-spacing: -0.025em; }
+    .head-row h1 span { color: #f43f5e; }
+    .sub-copy { font-size: 0.88rem; color: var(--text-mid); max-width: 66ch; margin-top: 6px; }
+
+    .uptime-box { background: var(--bg-elevated); border-radius: 18px; padding: 12px 18px; text-align: right; min-width: 165px; }
+    .uptime-box small { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-lo); }
+    .uptime-val { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ok); }
+    .uptime-val.danger { color: var(--err); }
+
+    .hud-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg-elevated); border-radius: 18px; padding: 13px 16px; margin-bottom: 18px; font-size: 0.81rem; color: var(--text-mid); }
+    .hud-strip strong { color: var(--text-hi); font-variant-numeric: tabular-nums; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .metric-card { background: var(--bg-elevated); border-radius: 18px; padding: 15px 16px; }
+    .metric-card small { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-lo); margin-bottom: 4px; }
+    .metric-card strong { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .incident-banner { background: var(--bg-elevated); border-radius: 18px; padding: 16px 18px; margin-bottom: 18px; }
+    .incident-banner h2 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 6px; }
+    .incident-banner p { font-size: 0.86rem; color: var(--text-mid); }
+
+    .term-box { background: #070406; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .term-log { max-height: 220px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; line-height: 1.55; color: var(--text-mid); margin-bottom: 12px; white-space: pre-wrap; }
+    .term-line-ok { color: var(--ok); }
+    .term-line-err { color: var(--err); }
+    .term-line-warn { color: var(--gold); }
+
+    .cmd-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cmd-input { flex: 1; min-width: 210px; background: var(--bg-elevated); color: #ffffff; border-radius: 14px; padding: 11px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.84rem; outline: none; }
+
+    .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border-radius: 14px; font-weight: 700; font-size: 0.82rem; padding: 11px 16px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f43f5e, #e11d48 65%, #be123c); color: #ffffff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-hi); }
+
+    .quick-cmds { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .q-btn { background: rgba(255, 255, 255, 0.06); color: var(--text-mid); border-radius: 10px; padding: 6px 11px; font-family: ui-monospace, monospace; font-size: 0.74rem; cursor: pointer; }
+    .q-btn:hover { background: rgba(244, 63, 94, 0.18); color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-bar" aria-label="Arena navigation">
+      <div class="nav-pills">
+        <a href="/" class="nav-btn">← Arena</a>
+        <a href="/bug-hunt" class="nav-btn">Bug Hunt</a>
+        <a href="/output-oracle" class="nav-btn">Output Oracle</a>
+        <a href="/blitz" class="nav-btn">5-Minute Blitz</a>
+        <a href="/payload-breaker" class="nav-btn">Payload Breaker</a>
+        <a href="/mini-build" class="nav-btn">Mini-Build Forge</a>
+      </div>
+      <span class="mode-pill">Game 06 • System Blackout</span>
+    </nav>
+
+    <section class="panel">
+      <div class="head-row">
+        <div>
+          <span class="mode-pill">Live Incident Simulator</span>
+          <h1>SYSTEM <span>BLACKOUT</span></h1>
+          <p class="sub-copy">
+            Production telemetry is degrading. Inspect live metrics, run diagnostic commands, and execute the right
+            remediation command to stabilize every subsystem before uptime drops to 0.0%.
+          </p>
+        </div>
+        <div class="uptime-box">
+          <small>Cluster Uptime</small>
+          <div class="uptime-val" id="uptimeVal">100.0%</div>
+        </div>
+      </div>
+
+      <div class="hud-strip">
+        <div>Engineer: <strong id="sbEngineer">Guest Coder</strong></div>
+        <div>Wallet: <strong id="sbWallet">0 🪙</strong></div>
+        <div>Score: <strong id="sbScore">0 pts</strong></div>
+        <div>Resolved: <strong id="sbResolved">0 / 4</strong></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <small>Latency</small>
+          <strong id="mLatency" style="color:var(--ok);">42 ms</strong>
+        </div>
+        <div class="metric-card">
+          <small>Memory Usage</small>
+          <strong id="mMemory" style="color:var(--ok);">44%</strong>
+        </div>
+        <div class="metric-card">
+          <small>Error Rate</small>
+          <strong id="mErrors" style="color:var(--ok);">0.2%</strong>
+        </div>
+        <div class="metric-card">
+          <small>Active Fault</small>
+          <strong id="mFault" style="color:var(--rose);">Initializing</strong>
+        </div>
+      </div>
+
+      <div class="incident-banner">
+        <h2 id="incTitle">ACTIVE INCIDENT</h2>
+        <p id="incDesc">Inspect the fault and run a diagnostic or fix command below.</p>
+      </div>
+
+      <div class="term-box">
+        <div class="term-log" id="termLog"></div>
+        <form class="cmd-row" id="cmdForm">
+          <input type="text" id="cmdInput" class="cmd-input" placeholder="Type command (e.g., help, status, top -m, fix latency)..." autocomplete="off" />
+          <button type="submit" class="action-btn btn-primary">RUN CMD</button>
+          <button type="button" class="action-btn btn-secondary" id="resetSimBtn">RESET SIM</button>
+        </form>
+        <div class="quick-cmds" id="quickCmds">
+          <button type="button" class="q-btn" data-cmd="help">help</button>
+          <button type="button" class="q-btn" data-cmd="status">status</button>
+          <button type="button" class="q-btn" data-cmd="top -m">top -m</button>
+          <button type="button" class="q-btn" data-cmd="curl /health">curl /health</button>
+          <button type="button" class="q-btn" data-cmd="cat config.env">cat config.env</button>
+          <button type="button" class="q-btn" data-cmd="fix latency">fix latency</button>
+          <button type="button" class="q-btn" data-cmd="gc --flush">gc --flush</button>
+          <button type="button" class="q-btn" data-cmd="patch route">patch route</button>
+          <button type="button" class="q-btn" data-cmd="reload cfg">reload cfg</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function() {
+      const INCIDENTS = [
+        {
+          id: "latency",
+          code: "INC-01: HIGH LATENCY SPIKE",
+          desc: "API response latency is spiking above 1,800ms due to an unthrottled worker queue. Inspect status and run the latency fix command.",
+          diagCmd: "status",
+          diagOut: "Worker pool queue depth = 412 (threshold 64). Recommended fix: fix latency",
+          fixCmd: "fix latency",
+          fixOut: "Worker queue throttled and pool balanced. Latency stabilized.",
+          latency: "1,840 ms",
+          memory: "58%",
+          errors: "4.8%"
+        },
+        {
+          id: "route",
+          code: "INC-02: BROKEN ROUTE (/api/v1/feed)",
+          desc: "Requests to /api/v1/feed are returning HTTP 502. Probe health/route first, then apply the route patch.",
+          diagCmd: "curl /health",
+          diagOut: "GET /api/v1/feed -> 502 Bad Gateway (upstream handler mismatch). Recommended fix: patch route",
+          fixCmd: "patch route",
+          fixOut: "Route handler /api/v1/feed repointed and verified HTTP 200.",
+          latency: "310 ms",
+          memory: "52%",
+          errors: "29.4%"
+        },
+        {
+          id: "memory",
+          code: "INC-03: MEMORY LEAK SPIKE",
+          desc: "Heap memory has climbed past 91% from retained buffers. Inspect processes with top -m and flush garbage collection.",
+          diagCmd: "top -m",
+          diagOut: "node-worker heap at 91.4% (retained cache buffers). Recommended fix: gc --flush",
+          fixCmd: "gc --flush",
+          fixOut: "Stale cache buffers cleared and GC reclaimed heap. Memory back to 43%.",
+          latency: "240 ms",
+          memory: "91%",
+          errors: "6.2%"
+        },
+        {
+          id: "config",
+          code: "INC-04: BAD CONFIG FLAG",
+          desc: "A bad environment flag (AUTH_STRICT_MODE=corrupt) is rejecting valid sessions. Inspect config.env and reload config.",
+          diagCmd: "cat config.env",
+          diagOut: "AUTH_STRICT_MODE=corrupt | CACHE_TTL=-1. Recommended fix: reload cfg",
+          fixCmd: "reload cfg",
+          fixOut: "Sanitized config.env applied and service reloaded cleanly.",
+          latency: "115 ms",
+          memory: "46%",
+          errors: "14.1%"
+        }
+      ];
+
+      let incIdx = 0;
+      let resolvedCount = 0;
+      let uptime = 100.0;
+      let score = 0;
+      let walletCoins = 0;
+      let gameOver = false;
+      let loopRef = null;
+
+      const sbEngineer = document.getElementById("sbEngineer");
+      const sbWallet = document.getElementById("sbWallet");
+      const sbScore = document.getElementById("sbScore");
+      const sbResolved = document.getElementById("sbResolved");
+      const uptimeVal = document.getElementById("uptimeVal");
+      const mLatency = document.getElementById("mLatency");
+      const mMemory = document.getElementById("mMemory");
+      const mErrors = document.getElementById("mErrors");
+      const mFault = document.getElementById("mFault");
+      const incTitle = document.getElementById("incTitle");
+      const incDesc = document.getElementById("incDesc");
+      const termLog = document.getElementById("termLog");
+      const cmdForm = document.getElementById("cmdForm");
+      const cmdInput = document.getElementById("cmdInput");
+      const resetSimBtn = document.getElementById("resetSimBtn");
+
+      function logLine(text, cls) {
+        const div = document.createElement("div");
+        if (cls) div.className = cls;
+        div.textContent = text;
+        termLog.appendChild(div);
+        termLog.scrollTop = termLog.scrollHeight;
+      }
+
+      function getUser() {
+        try { const raw = localStorage.getItem("digi_user"); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+      }
+
+      function setWallet(val) {
+        walletCoins = Math.max(0, Math.round(Number(val || 0)));
+        sbWallet.textContent = walletCoins + " 🪙";
+        const u = getUser();
+        if (u) { try { localStorage.setItem("digi_user", JSON.stringify(Object.assign({}, u, { points: walletCoins }))); } catch (_) {} }
+      }
+
+      async function syncWallet() {
+        const u = getUser();
+        sbEngineer.textContent = (u && (u.name || u.email)) ? (u.name || u.email) : "Guest Coder";
+        setWallet(u && typeof u.points === "number" ? u.points : 0);
+        if (!u || !u.email) return;
+        try {
+          const res = await fetch("/api/leaderboard", { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.leaderboard)) {
+            const hit = data.leaderboard.find((r) => String(r.email || "").toLowerCase() === String(u.email).toLowerCase() || String(r.name || "") === String(u.name || ""));
+            if (hit && typeof hit.points === "number") setWallet(hit.points);
+          }
+        } catch (_) {}
+      }
+
+      async function awardPoints(pts) {
+        const p = Math.round(Number(pts || 0));
+        if (p <= 0) return;
+        score += p;
+        sbScore.textContent = score + " pts";
+        setWallet(walletCoins + p);
+        const u = getUser();
+        if (u && u.email) {
+          try {
+            const res = await fetch("/api/coins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: u.email, delta: p })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.ok && typeof data.points === "number") setWallet(data.points);
+          } catch (_) {}
+        }
+      }
+
+      function activeIncident() {
+        return INCIDENTS[incIdx % INCIDENTS.length];
+      }
+
+      function applyIncidentTelemetry() {
+        const inc = activeIncident();
+        mFault.textContent = inc.code;
+        mLatency.textContent = inc.latency;
+        mMemory.textContent = inc.memory;
+        mErrors.textContent = inc.errors;
+        mLatency.style.color = inc.id === "latency" ? "var(--err)" : "var(--gold)";
+        mMemory.style.color = inc.id === "memory" ? "var(--err)" : "var(--gold)";
+        mErrors.style.color = "var(--err)";
+        incTitle.textContent = inc.code;
+        incDesc.textContent = inc.desc;
+      }
+
+      function startTelemetryDrain() {
+        clearInterval(loopRef);
+        loopRef = setInterval(() => {
+          if (gameOver || resolvedCount >= INCIDENTS.length) return;
+          uptime = Math.max(0, Number((uptime - 0.8).toFixed(1)));
+          uptimeVal.textContent = uptime.toFixed(1) + "%";
+          uptimeVal.classList.toggle("danger", uptime < 50);
+          if (uptime <= 0) {
+            gameOver = true;
+            clearInterval(loopRef);
+            logLine("[BLACKOUT] Cluster uptime reached 0.0%. Click RESET SIM to try again.", "term-line-err");
+          }
+        }, 1000);
+      }
+
+      async function runCommand(raw) {
+        const cmd = String(raw || "").trim();
+        if (!cmd) return;
+        logLine("$ " + cmd, "term-line-warn");
+
+        if (cmd === "help") {
+          logLine("Commands: help | status | top -m | curl /health | cat config.env | fix latency | patch route | gc --flush | reload cfg");
+          return;
+        }
+
+        if (gameOver) {
+          logLine("Simulation ended. Click RESET SIM to start a new run.", "term-line-err");
+          return;
+        }
+
+        const inc = activeIncident();
+        if (cmd === inc.diagCmd) {
+          logLine("[DIAG] " + inc.diagOut, "term-line-warn");
+          return;
+        }
+
+        if (cmd === inc.fixCmd) {
+          resolvedCount += 1;
+          sbResolved.textContent = resolvedCount + " / " + INCIDENTS.length;
+          const gained = 150 + Math.round(uptime);
+          await awardPoints(gained);
+          logLine("[RESOLVED] " + inc.fixOut + " (+" + gained + " pts)", "term-line-ok");
+
+          if (resolvedCount >= INCIDENTS.length) {
+            gameOver = true;
+            clearInterval(loopRef);
+            mLatency.textContent = "38 ms";
+            mMemory.textContent = "41%";
+            mErrors.textContent = "0.0%";
+            mFault.textContent = "ALL NOMINAL";
+            mLatency.style.color = "var(--ok)";
+            mMemory.style.color = "var(--ok)";
+            mErrors.style.color = "var(--ok)";
+            logLine("[VICTORY] All 4 production incidents stabilized before blackout!", "term-line-ok");
+            return;
+          }
+
+          incIdx += 1;
+          applyIncidentTelemetry();
+          return;
+        }
+
+        logLine("Command had no effect on " + inc.code + ". Try diagnostic or remediation command.", "term-line-err");
+      }
+
+      function resetSim() {
+        incIdx = 0;
+        resolvedCount = 0;
+        uptime = 100.0;
+        score = 0;
+        gameOver = false;
+        sbScore.textContent = "0 pts";
+        sbResolved.textContent = "0 / " + INCIDENTS.length;
+        uptimeVal.textContent = "100.0%";
+        uptimeVal.classList.remove("danger");
+        termLog.innerHTML = "";
+        logLine("[BOOT] System Blackout simulator initialized. Type 'help' for commands.", "term-line-ok");
+        applyIncidentTelemetry();
+        startTelemetryDrain();
+      }
+
+      cmdForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = cmdInput.value;
+        cmdInput.value = "";
+        runCommand(val);
+      });
+
+      document.querySelectorAll("#quickCmds .q-btn").forEach((b) => {
+        b.addEventListener("click", () => runCommand(b.getAttribute("data-cmd")));
+      });
+
+      resetSimBtn.addEventListener("click", resetSim);
+
+      syncWallet().then(resetSim);
+    })();
+  </script>
+</body>
+</html>

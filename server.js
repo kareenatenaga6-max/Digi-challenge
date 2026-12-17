@@ -279,6 +279,11 @@ app.get("/mini-build", (req, res) => {
 });
 
 
+
+app.get("/system-blackout", (req, res) => {
+  res.sendFile(path.join(__dirname, "system-blackout.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`DIGI.LIMITED server running at http://localhost:${PORT}`);
 });
